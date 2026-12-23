@@ -1,0 +1,111 @@
+# Tarn: game specification
+
+A pile of river stones skips exactly as many places as it is tall and must land on another pile. Finish with one cairn.
+
+This describes what the game does. The code in `game/js` is the final word wherever the two differ.
+
+## Boards
+
+| Field | Meaning |
+|---|---|
+| `w`, `h` | Columns and rows |
+| `c` | Stones on each cell, left to right, top to bottom. 0 is open water |
+| `rock` | Cells with a spire. A pile cannot skip across one. No stones stand on them |
+| `root` | Cell of the mossy pile. It never moves, but others may land on it |
+| `white` | Cell of the pile whose top stone is quartz. Nothing may land on it. The quartz travels with its pile |
+| `ring` | The only cell where the final cairn may stand |
+| `sol` | One stored answer, as moves |
+| `ends` | How many different cells the cairn can finish on. Used by the end line |
+
+Missing fields mean the board does not have that thing.
+
+Cells are numbered from 0. Boards have a key: `p0` to `p15` are the path, `d20270104` is the daily for that date, `e1` upwards are endless, `b1` upwards are bonus boards.
+
+## Rules
+
+A **move** is `[cell, direction]`. Directions: 0 right, 1 down, 2 left, 3 up.
+
+1. A pile of *n* stones moves exactly *n* cells in a straight line.
+2. It must land inside the board, on a cell that already holds stones, and not on the quartz pile.
+3. It may skip over water and other piles. It may not skip over a spire.
+4. The mossy pile cannot move.
+5. The moving pile goes on top. Stones keep their order. If the moving pile carried the quartz, the joined pile now does.
+
+**Solved:** one pile is left, and it stands on `ring` if the board has one.
+**Stuck:** not solved and no legal move.
+**`note`:** `12 - min(12, height of the joined pile)`. It sets the pitch, so taller is lower.
+**`way()`:** the cell the cairn stands on. The game counts how many different ones a player has found.
+
+`tests/reference_port.py` is these rules in about 60 lines.
+
+## Touch
+
+- **Drag:** press a pile (nearest within 0.66 of a cell), drag more than 14 px, and the longer axis picks the direction. Let go past 16 px to send it.
+- **Tap:** a press that moves less than 12 px selects the pile. Tap a ring to send it there.
+- While a pile is held or selected, every reachable landing shows a ring and every skip a mark. Skips are numbered along the direction being aimed.
+- A move that cannot land leans that way and comes back, with a soft low tone. Nothing is lost.
+
+## One board from start to finish
+
+| State | What happens | Leaves when |
+|---|---|---|
+| `play` | The player moves. Undo is under the thumb | The last move solves the board and everything has come to rest |
+| `hush` | Everything holds still, 0.45 s (0.3 s with reduced motion) | Time is up |
+| `release` | The big moment. A tap after 1.2 s skips to the end of it | Its own length, see `LOOK_MOTION_SOUND.md` |
+| `keep` | The finished picture, one line of text, and Again, Next, Picture | The player chooses |
+
+- **Next** goes to the following path board, then to endless. After a daily it returns to the first unfinished path board.
+- **Undo** removes the last move and replays the rest from the start of the board, so what is on screen always matches the rules.
+- **Restart** (the round arrow in the bar) takes back every move.
+- **No move left:** the undo button warms and slowly pulses. Nothing else happens.
+- **First two boards:** a ghost thumb shows the next stored move after 1.1 s without a touch, or 3.2 s once the player has started. It stops for good if the player leaves the stored answer.
+
+### The end line
+
+| When | Text |
+|---|---|
+| `ends` is 1 | The only place it could rest |
+| All found | Every resting place found: *N* |
+| Some found | Resting places found: *n* of *N* |
+| Not known, first time | Come back and rest it somewhere else |
+| Not known, later | It has rested in *n* places |
+
+## The boards sheet
+
+Today's board, the 16 path boards, endless boards, two lights (colour sets) and a bonus board. Finished boards show their picture, so the sheet is also the album. Nothing is locked: any path board can be opened at any time.
+
+The daily uses the phone's own date. The sheet says "The same board for everyone. A day you miss is only a day you missed."
+
+Buttons marked **AD** are placeholders and give the reward at once.
+
+## The picture
+
+A finished board can be saved as a 1080 × 1350 picture, redrawn from a few saved numbers.
+
+## What is saved
+
+`localStorage`, each value as JSON. Everything is wrapped so the game still runs if storage is blocked.
+
+| Key | Value |
+|---|---|
+| `calm.tarn.now` | `{key, hist, over}`: the open board and its moves. Written after every move |
+| `calm.tarn.done` | For each finished board: `ways` (every different finish found), `keep` (the numbers that redraw its picture), `best`, `fresh` |
+| `calm.tarn.far` | Highest endless board finished |
+| `calm.tarn.light`, `calm.tarn.own.<light>` | Light in use, and lights owned |
+| `calm.tarn.bonus` | Bonus boards given so far |
+| `calm.muted`, `calm.prefs`, `calm.log` | Sound, the four switches, the play log |
+
+## Switches
+
+These are experiments, shown only when `APP.dev` is true. The defaults are what I recommend.
+
+| Switch | Default | On |
+|---|---|---|
+| `sign` | on | Undo warms when no move is left |
+| `early` | off | Undo warms as soon as the board is lost, even if moves remain |
+| `snap` | off | Notes wait for the next sixteenth at 84 beats a minute |
+| `long` | off | Things take longer to settle |
+
+## Random numbers and new boards
+
+`seeded(seed)` in `kit.js` is a 32-bit xorshift. `game.make(kind, n)` in `game.js` builds a daily, endless or bonus board: it makes boards that are solvable by construction, lets a greedy bot try each one, and keeps the first where always taking the biggest gain fails.

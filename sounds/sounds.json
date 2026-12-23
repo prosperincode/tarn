@@ -1,0 +1,1488 @@
+{
+ "game": "tarn",
+ "note": "Every file is normalised to -1 dB. playAtGain gives the level the web build plays it at when vol is params.vol; scale in proportion for other volumes. The web build has the master gain (0.5) already included. freq values are the exact pitches; file names are rounded.",
+ "sounds": [
+  {
+   "file": "chord_0294hz_3200ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 294,
+    "vol": 0.09,
+    "dur": 3.2,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2,
+      0.2,
+      0.5
+     ]
+    ]
+   },
+   "seconds": 2.69,
+   "playAtGain": 0.05386,
+   "loop": false,
+   "states": [
+    "release"
+   ]
+  },
+  {
+   "file": "chord_0370hz_3200ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 370.41678866909274,
+    "vol": 0.09,
+    "dur": 3.2,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2,
+      0.2,
+      0.5
+     ]
+    ]
+   },
+   "seconds": 3.13,
+   "playAtGain": 0.05377,
+   "loop": false,
+   "states": [
+    "release"
+   ]
+  },
+  {
+   "file": "chord_0494hz_3200ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 494.44709216918415,
+    "vol": 0.09,
+    "dur": 3.2,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2,
+      0.2,
+      0.5
+     ]
+    ]
+   },
+   "seconds": 3.08,
+   "playAtGain": 0.05389,
+   "loop": false,
+   "states": [
+    "release"
+   ]
+  },
+  {
+   "file": "chord_0741hz_3200ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 740.8335773381855,
+    "vol": 0.09,
+    "dur": 3.2,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2,
+      0.2,
+      0.5
+     ]
+    ]
+   },
+   "seconds": 3.25,
+   "playAtGain": 0.05425,
+   "loop": false,
+   "states": [
+    "release"
+   ]
+  },
+  {
+   "file": "click_1200hz.wav",
+   "synth": "noise",
+   "params": {
+    "dur": 0.05,
+    "vol": 0.12,
+    "centreHz": 1200,
+    "q": 1.4
+   },
+   "seconds": 0.05,
+   "playAtGain": 0.01964,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "click_1500hz.wav",
+   "synth": "noise",
+   "params": {
+    "dur": 0.05,
+    "vol": 0.12,
+    "centreHz": 1500,
+    "q": 1.4
+   },
+   "seconds": 0.06,
+   "playAtGain": 0.01842,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "click_1800hz.wav",
+   "synth": "noise",
+   "params": {
+    "dur": 0.05,
+    "vol": 0.12,
+    "centreHz": 1800,
+    "q": 1.4
+   },
+   "seconds": 0.05,
+   "playAtGain": 0.02042,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "click_900hz.wav",
+   "synth": "noise",
+   "params": {
+    "dur": 0.05,
+    "vol": 0.12,
+    "centreHz": 900,
+    "q": 1.4
+   },
+   "seconds": 0.05,
+   "playAtGain": 0.01296,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "deep_0074hz_4500ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 73.5,
+    "vol": 0.26,
+    "dur": 4.5,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2,
+      0.3,
+      0.7
+     ],
+     [
+      3,
+      0.12,
+      0.5
+     ]
+    ]
+   },
+   "seconds": 3.73,
+   "playAtGain": 0.16406,
+   "loop": false,
+   "states": [
+    "release"
+   ]
+  },
+  {
+   "file": "drone_play.wav",
+   "synth": "drone",
+   "params": {
+    "freqs": [
+     73.42,
+     110,
+     146.83
+    ],
+    "vol": 0.028
+   },
+   "seconds": 30.0,
+   "playAtGain": 0.04355,
+   "loop": true,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "drone_release.wav",
+   "synth": "drone",
+   "params": {
+    "freqs": [
+     73.42,
+     110,
+     146.83,
+     220
+    ],
+    "vol": 0.03
+   },
+   "seconds": 30.0,
+   "playAtGain": 0.0558,
+   "loop": true,
+   "states": [
+    "release"
+   ]
+  },
+  {
+   "file": "drop_0740hz_550ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 739.9888454232688,
+    "vol": 0.1,
+    "dur": 0.55,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2,
+      0.18,
+      0.4
+     ]
+    ]
+   },
+   "seconds": 1.87,
+   "playAtGain": 0.05879,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "drop_0880hz_550ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 880,
+    "vol": 0.1,
+    "dur": 0.55,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2,
+      0.18,
+      0.4
+     ]
+    ]
+   },
+   "seconds": 1.96,
+   "playAtGain": 0.05876,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "drop_0988hz_550ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 987.766602512248,
+    "vol": 0.1,
+    "dur": 0.55,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2,
+      0.18,
+      0.4
+     ]
+    ]
+   },
+   "seconds": 1.91,
+   "playAtGain": 0.05901,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "drop_1109hz_550ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 1108.7305239074883,
+    "vol": 0.1,
+    "dur": 0.55,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2,
+      0.18,
+      0.4
+     ]
+    ]
+   },
+   "seconds": 1.91,
+   "playAtGain": 0.05926,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "pure_0074hz_1600ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 73.5,
+    "vol": 0.13,
+    "dur": 1.6,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   },
+   "seconds": 2.13,
+   "playAtGain": 0.07207,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "pure_0093hz_1600ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 92.60419716727318,
+    "vol": 0.13,
+    "dur": 1.6,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   },
+   "seconds": 2.06,
+   "playAtGain": 0.07298,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "pure_0110hz_1600ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 110.12557015043609,
+    "vol": 0.13,
+    "dur": 1.6,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   },
+   "seconds": 1.91,
+   "playAtGain": 0.0724,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "pure_0124hz_1600ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 123.61177304229604,
+    "vol": 0.13,
+    "dur": 1.6,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   },
+   "seconds": 2.11,
+   "playAtGain": 0.07323,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "pure_0147hz_1600ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 147,
+    "vol": 0.13,
+    "dur": 1.6,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   },
+   "seconds": 2.17,
+   "playAtGain": 0.07296,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "pure_0165hz_1600ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 165.00192110147782,
+    "vol": 0.13,
+    "dur": 1.6,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   },
+   "seconds": 2.04,
+   "playAtGain": 0.07305,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "pure_0185hz_1600ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 185.20839433454637,
+    "vol": 0.13,
+    "dur": 1.6,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   },
+   "seconds": 2.08,
+   "playAtGain": 0.07351,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "pure_0220hz_1600ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 220.2511403008722,
+    "vol": 0.13,
+    "dur": 1.6,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   },
+   "seconds": 2.12,
+   "playAtGain": 0.07196,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "pure_0659hz_120ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 659.25511382574,
+    "vol": 0.022,
+    "dur": 0.12,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   },
+   "seconds": 1.65,
+   "playAtGain": 0.01206,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "pure_0740hz_300ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 739.9888454232688,
+    "vol": 0.03,
+    "dur": 0.3,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   },
+   "seconds": 1.8,
+   "playAtGain": 0.01672,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "refuse.wav",
+   "synth": "tone",
+   "params": {
+    "freq": 104,
+    "dur": 0.16,
+    "wave": "sine",
+    "vol": 0.09,
+    "slide": 0.8
+   },
+   "seconds": 0.15,
+   "playAtGain": 0.04604,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0147hz_1250ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 147,
+    "vol": 0.26,
+    "dur": 1.25,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.89,
+   "playAtGain": 0.19325,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0185hz_1250ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 185.20839433454637,
+    "vol": 0.26,
+    "dur": 1.25,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.93,
+   "playAtGain": 0.19975,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0220hz_1250ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 220.25114030087218,
+    "vol": 0.26,
+    "dur": 1.25,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.91,
+   "playAtGain": 0.20336,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0247hz_1250ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 247.22354608459207,
+    "vol": 0.26,
+    "dur": 1.25,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 2.01,
+   "playAtGain": 0.2067,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0294hz_1250ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 294,
+    "vol": 0.26,
+    "dur": 1.25,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 2.0,
+   "playAtGain": 0.21054,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0294hz_1500ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 294,
+    "vol": 0.12,
+    "dur": 1.5,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 2.12,
+   "playAtGain": 0.09753,
+   "loop": false,
+   "states": [
+    "release"
+   ]
+  },
+  {
+   "file": "stone_0330hz_1250ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 330.00384220295564,
+    "vol": 0.26,
+    "dur": 1.25,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.87,
+   "playAtGain": 0.2116,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0370hz_1250ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 370.41678866909274,
+    "vol": 0.26,
+    "dur": 1.25,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.95,
+   "playAtGain": 0.21295,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0370hz_1500ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 370.41678866909274,
+    "vol": 0.12,
+    "dur": 1.5,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 2.13,
+   "playAtGain": 0.09794,
+   "loop": false,
+   "states": [
+    "release"
+   ]
+  },
+  {
+   "file": "stone_0370hz_250ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 370.41678866909274,
+    "vol": 0.045,
+    "dur": 0.25,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.68,
+   "playAtGain": 0.03666,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0441hz_1250ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 440.5022806017444,
+    "vol": 0.26,
+    "dur": 1.25,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 2.03,
+   "playAtGain": 0.18873,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0441hz_1500ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 440.50228060174436,
+    "vol": 0.12,
+    "dur": 1.5,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 2.11,
+   "playAtGain": 0.08928,
+   "loop": false,
+   "states": [
+    "release"
+   ]
+  },
+  {
+   "file": "stone_0441hz_250ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 440.5022806017444,
+    "vol": 0.045,
+    "dur": 0.25,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.7,
+   "playAtGain": 0.03267,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0494hz_1250ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 494.44709216918415,
+    "vol": 0.26,
+    "dur": 1.25,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.96,
+   "playAtGain": 0.19536,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0494hz_1500ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 494.44709216918415,
+    "vol": 0.12,
+    "dur": 1.5,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 2.07,
+   "playAtGain": 0.09189,
+   "loop": false,
+   "states": [
+    "release"
+   ]
+  },
+  {
+   "file": "stone_0494hz_250ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 494.44709216918415,
+    "vol": 0.045,
+    "dur": 0.25,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.77,
+   "playAtGain": 0.02984,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0494hz_300ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 493.8833012561241,
+    "vol": 0.025,
+    "dur": 0.3,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.79,
+   "playAtGain": 0.01652,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0588hz_1250ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 588,
+    "vol": 0.26,
+    "dur": 1.25,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.82,
+   "playAtGain": 0.1988,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0588hz_1500ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 588,
+    "vol": 0.12,
+    "dur": 1.5,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 2.06,
+   "playAtGain": 0.0928,
+   "loop": false,
+   "states": [
+    "release"
+   ]
+  },
+  {
+   "file": "stone_0588hz_250ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 588,
+    "vol": 0.045,
+    "dur": 0.25,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.78,
+   "playAtGain": 0.03053,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0660hz_1500ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 660.0076844059113,
+    "vol": 0.12,
+    "dur": 1.5,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 2.02,
+   "playAtGain": 0.09215,
+   "loop": false,
+   "states": [
+    "release"
+   ]
+  },
+  {
+   "file": "stone_0660hz_250ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 660.0076844059112,
+    "vol": 0.045,
+    "dur": 0.25,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.74,
+   "playAtGain": 0.03215,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0741hz_1500ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 740.8335773381855,
+    "vol": 0.12,
+    "dur": 1.5,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.89,
+   "playAtGain": 0.09506,
+   "loop": false,
+   "states": [
+    "release"
+   ]
+  },
+  {
+   "file": "stone_0881hz_1500ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 881.0045612034888,
+    "vol": 0.12,
+    "dur": 1.5,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.86,
+   "playAtGain": 0.09567,
+   "loop": false,
+   "states": [
+    "release"
+   ]
+  },
+  {
+   "file": "stone_0988hz_550ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 987.766602512248,
+    "vol": 0.1,
+    "dur": 0.55,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.82,
+   "playAtGain": 0.07834,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_0989hz_1500ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 988.8941843383683,
+    "vol": 0.12,
+    "dur": 1.5,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.95,
+   "playAtGain": 0.09486,
+   "loop": false,
+   "states": [
+    "release"
+   ]
+  },
+  {
+   "file": "stone_1109hz_550ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 1108.7305239074883,
+    "vol": 0.1,
+    "dur": 0.55,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.85,
+   "playAtGain": 0.07969,
+   "loop": false,
+   "states": [
+    "play"
+   ]
+  },
+  {
+   "file": "stone_1176hz_1500ms.wav",
+   "synth": "bell",
+   "params": {
+    "freq": 1176,
+    "vol": 0.12,
+    "dur": 1.5,
+    "partials": [
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      2.76,
+      0.34,
+      0.32
+     ],
+     [
+      5.4,
+      0.13,
+      0.14
+     ]
+    ]
+   },
+   "seconds": 1.99,
+   "playAtGain": 0.09612,
+   "loop": false,
+   "states": [
+    "release"
+   ]
+  }
+ ]
+}

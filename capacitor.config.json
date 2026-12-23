@@ -1,0 +1,12 @@
+{
+  "appId": "com.prosperincode.tarn",
+  "appName": "Tarn",
+  "webDir": "game",
+  "backgroundColor": "#22323f",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
