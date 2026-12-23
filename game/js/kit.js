@@ -238,6 +238,7 @@ class Show {
     this.sim = new this.def.Sim(this.spec);
     for (const m of this.hist) this.sim.apply(m);
     this.stuck = false;
+    this.over = false;
     this.sync(false);
     this.save();
   }
@@ -457,7 +458,7 @@ class Show {
   /* one quiet control while playing: undo, under the thumb. It warms when no move is left */
   bottom(ctx) {
     const W = this.W,
-      H = this.H,
+      H = this.H - (this.foot || 0),
       A = this.def.art.LIGHTS[this.light],
       ink = A.ui || A.ink;
     if (this.state === 'play') {

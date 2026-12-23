@@ -1,35 +1,76 @@
 'use strict';
 /* ===================================================================== PICTURE (no rules) */
+/* Three matters of taste, kept in one place so they are easy to change.
+   dawn: how much of the sunrise happens while you play, 0 (none, as before) to 1. The rest is kept for the release
+   paint: 0 is a natural lake, 1 a painted one
+   shore: 'same' is one lake for every board, 'each' gives every board its own hills */
+const LOOK = { dawn: 0.55, paint: 0, shore: 'same' };
 const TarnArt = (() => {
+  /* A light is three moments: before the board is touched (0), the last pile but one (about 0.55), and the sun or moon up (1).
+     light(name, p) blends between them, so the sky, the water and the stones always agree on the hour. */
   const LIGHTS = {
     dawn: {
-      sky0: '#8fa3b8',
-      sky1: '#d9c9c3',
-      sky2: '#f7dcb9',
-      sun: '#fff3dc',
-      hill: ['#a3abbc', '#7f8ca2', '#5b6b83'],
-      near: '#e9cfb6',
-      mid: '#93a4b4',
-      deep: '#2f4658',
-      mist: '#f0dfd0',
-      rim: '#ffe9c9',
       ink: '#22323f',
       ui: '#fdf5ea',
+      rim: '#ffe9c9',
+      at: [
+        {
+          sky0: '#4d6283', sky1: '#a59fb8', sky2: '#e6bda8', sun: '#ffd3a4', mist: '#d8c0bf', deep: '#22384c', mid: '#7089a0',
+          key: '#c9b4bd', amb: '#93a5c2', hill: ['#a3a0ba', '#7f86a5', '#56668a', '#33455f'], glow: 0.34, disc: 0, star: 0, sunY: 0.03,
+        },
+        {
+          sky0: '#5a7599', sky1: '#d0b3b5', sky2: '#fccb98', sun: '#ffdca6', mist: '#efd0b6', deep: '#254052', mid: '#8297a6',
+          key: '#f3c49c', amb: '#a0b1c8', hill: ['#b9a7b4', '#8f8da4', '#616d8b', '#364a60'], glow: 0.66, disc: 0.5, star: 0, sunY: 0.085,
+        },
+        {
+          sky0: '#6288b0', sky1: '#e8bfb0', sky2: '#ffd2a0', sun: '#ffecd2', mist: '#fcdcc2', deep: '#26495c', mid: '#8ea4ae',
+          key: '#ffdcae', amb: '#a9bcd0', hill: ['#cbb0ac', '#a1969f', '#6e788d', '#3a5062'], glow: 1, disc: 1, star: 0, sunY: 0.262,
+        },
+      ],
     },
     moon: {
-      sky0: '#0f1a30',
-      sky1: '#283a5a',
-      sky2: '#6d7fa0',
-      sun: '#f4f6ff',
-      hill: ['#33466a', '#22324f', '#142036'],
-      near: '#7f93b5',
-      mid: '#2c4164',
-      deep: '#0b1426',
-      mist: '#8fa3c6',
-      rim: '#dfe9ff',
       ink: '#e6edfb',
+      rim: '#dfe9ff',
+      at: [
+        {
+          sky0: '#131d3a', sky1: '#2f3b66', sky2: '#6a658f', sun: '#c9d3f2', mist: '#5f6890', deep: '#13213c', mid: '#3b507c',
+          key: '#7683ab', amb: '#7e92c0', hill: ['#454f7c', '#323d66', '#212c4d', '#111a30'], glow: 0.26, disc: 0, star: 0.45, sunY: 0.03,
+        },
+        {
+          sky0: '#111d39', sky1: '#2d4169', sky2: '#6b7ea6', sun: '#dbe5fc', mist: '#7588ae', deep: '#13233f', mid: '#3f5e88',
+          key: '#94a7cd', amb: '#8096c3', hill: ['#4a5c86', '#34466e', '#213152', '#101c31'], glow: 0.48, disc: 0.55, star: 0.75, sunY: 0.09,
+        },
+        {
+          sky0: '#10203d', sky1: '#30507a', sky2: '#86a0c2', sun: '#f3f7ff', mist: '#93a9c9', deep: '#142743', mid: '#456a93',
+          key: '#bccfee', amb: '#7e98c4', hill: ['#5a7199', '#3e557d', '#263a5c', '#122036'], glow: 0.78, disc: 1, star: 1, sunY: 0.29,
+        },
+      ],
     },
   };
+  const lit = new Map();
+  function light(name, p) {
+    p = Math.round(clamp(p, 0, 1) * 400) / 400;
+    const id = name + p;
+    if (lit.has(id)) return lit.get(id);
+    const D = LIGHTS[name],
+      i = p < 0.55 ? 0 : 1,
+      a = D.at[i],
+      b = D.at[i + 1],
+      t = i ? (p - 0.55) / 0.45 : p / 0.55,
+      o = { ink: D.ink, ui: D.ui, rim: D.rim, name };
+    for (const k in a)
+      if (typeof a[k] === 'number') o[k] = lerp(a[k], b[k], t);
+      else if (k === 'hill') o.hill = a.hill.map((c, j) => mix(c, b.hill[j], t));
+      else {
+        o[k] = mix(a[k], b[k], t);
+        o['c' + k[0].toUpperCase() + k.slice(1)] = hexRgb(o[k]).map((v) => v / 255);
+      }
+    o.cHill = o.hill.flatMap((c) => hexRgb(c).map((v) => v / 255));
+    o.near = mix(o.sky2, o.mid, 0.35);
+    if (lit.size > 900) lit.clear();
+    lit.set(id, o);
+    return o;
+  }
   const TONES = ['#4a4f57', '#8b8379', '#5d6a70', '#a5998a', '#3b4048', '#74685f', '#9aa0a0', '#a8674c'];
   const mix = (a, b, t) => {
     const p = hexRgb(a),
@@ -210,7 +251,7 @@ const TarnArt = (() => {
     ctx.arc(X, sy, S, 0, TAU);
     ctx.fill();
     ctx.globalAlpha = 1;
-    L.hill.forEach((col, i) => {
+    L.hill.slice(0, 3).forEach((col, i) => {
       const a = H * (0.11 - i * 0.034),
         s = 1.7 + i * 2.4;
       ctx.beginPath();
@@ -239,7 +280,7 @@ const TarnArt = (() => {
     ctx.beginPath();
     ctx.rect(0, hy, W, H - hy);
     ctx.clip();
-    L.hill.forEach((col, i) => {
+    L.hill.slice(0, 3).forEach((col, i) => {
       const a = H * (0.095 - i * 0.024),
         s = 1.7 + i * 2.4;
       ctx.globalAlpha = 0.26;
@@ -355,17 +396,93 @@ const TarnArt = (() => {
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
+  /* ---------- the same stones, described for the lake in lake.js ---------- */
+  const CAM = [0.44, 0.13]; /* how far the eye looks down, in radians: while playing, and in the release */
+  const STONE_A = 0.45;
+  const shape = (s) => {
+    const h = seeded(s.id * 13 + 3);
+    return { b: s.kind === 1 ? 0.92 : s.kind === 2 ? 0.44 : h(0.345, 0.43), rot: s.kind === 1 ? 0 : h(-0.07, 0.07), k: s.kind === 1 ? 0.68 : s.kind === 2 ? 1.04 : h(0.95, 1.05) };
+  };
+  const toneOf = (s) => hexRgb(s.kind === 1 ? '#e6ded2' : s.kind === 2 ? '#5f665a' : TONES[s.id % TONES.length]).map((v) => v / 255);
+  /* adds a pile to out. y is the water line, lift how far it is held above it in px. Returns the height of the top in px */
+  function pile(out, x, y, list, u, o = {}) {
+    let up = 0;
+    const lean = o.lean || 0,
+      n = list.length;
+    list.forEach((s, i) => {
+      const q = s.shape || (s.shape = shape(s)),
+        a = u * STONE_A * s.s * q.k,
+        b = a * q.b;
+      up += i ? b * 0.93 : b * 0.5;
+      out.push({
+        x: x + (s.dx || 0) * u + lean * i * i * 0.5,
+        y,
+        up: up + (o.lift || 0) + (o.gap || 0) * i,
+        a,
+        b: q.b,
+        kind: s.kind,
+        seed: (s.id * 1.37 + 0.5) % 61,
+        rot: q.rot + (o.rot || 0) + lean * i * 0.012,
+        c: s.tone || (s.tone = toneOf(s)),
+        touch: (i ? 1 : 0) + (i < n - 1 ? 2 : 0),
+        alpha: o.alpha === undefined ? 1 : o.alpha,
+        glow: o.glow || 0,
+      });
+      up += b * 0.93;
+    });
+    return up;
+  }
+  /* the height of a pile's top above the water, in px, for the rule "land on the pile, not in it" */
+  function top(list, u) {
+    let up = 0;
+    list.forEach((s, i) => {
+      const q = s.shape || (s.shape = shape(s)),
+        b = u * STONE_A * s.s * q.k * q.b;
+      up += (i ? 0.93 : 0.5) * b + 0.93 * b;
+    });
+    return up;
+  }
+  const keepSize = (W, H, list) => Math.min(W * 0.56, (H * 0.53) / Math.max(1.4, top(list, 1)));
+  const FOOT = 0.735,
+    SKY = 0.4;
   /* the keepsake: the finished cairn, stones in the order this player gathered them */
   function keep(ctx, W, H, d) {
-    const L = LIGHTS[d.light || 'dawn'],
-      hy = H * 0.4,
+    const lake = Lake.still();
+    if (!lake) return flat(ctx, W, H, d);
+    const items = [],
+      list = d.stones.map((s) => ({ ...s })),
+      u = keepSize(W, H, list),
+      y = H * FOOT,
+      sc = Math.min(3, Math.abs(ctx.getTransform().a) || 1);
+    pile(items, W * 0.46, y, list, u);
+    lake.size(W, H, sc);
+    lake.render({
+      L: light(d.light || 'dawn', 1),
+      hy: H * SKY,
+      e: 1,
+      phi: CAM[1],
+      sx: 0.66,
+      time: 14,
+      wave: null,
+      items,
+      under: [0, 1, 2].map((i) => [W * 0.46, y, u * (0.62 + i * 0.34), 0.2, 1 + W / 600, 0, 0, 0.3 - i * 0.09, [1, 0.96, 0.88]]),
+      over: [],
+      paint: LOOK.paint,
+      shore: d.shore || 0,
+    });
+    ctx.drawImage(lake.cv, 0, 0, W, H);
+  }
+  /* the flat version of the same picture, for a device without WebGL2 */
+  function flat(ctx, W, H, d) {
+    const L = light(d.light || 'dawn', 1),
+      hy = H * SKY,
       list = d.stones,
       n = list.length;
     let tall = 0;
     for (const s of list) tall += 0.62 * s.s * 0.5;
     const u = Math.min(W * 0.56, (H * 0.56) / Math.max(1.6, tall)),
       x = W * 0.46,
-      y = H * 0.735;
+      y = H * FOOT;
     far(ctx, W, H, hy, L, 1);
     water(ctx, W, H, hy, L, 1, 1.3);
     mist(ctx, W, H, hy, L, 0.8, 2);
@@ -378,5 +495,5 @@ const TarnArt = (() => {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   }
-  return { LIGHTS, stone, far, water, mist, stack, rings, keep, mix };
+  return { LIGHTS, CAM, SKY, FOOT, light, stone, far, water, mist, stack, rings, keep, flat, pile, top, keepSize, mix };
 })();

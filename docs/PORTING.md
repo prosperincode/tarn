@@ -27,6 +27,8 @@ This is a stand-in. It is V8 with its compiler switched off, not Hermes, and a d
 | 120 Hz on iPhone | Web views in apps have been held to 60 | Possible | Possible |
 | Start-up and memory | Carries a web view | Middle | Lightest |
 
+**Since this was written the drawing moved to WebGL2** and was measured on a real phone; see `EVIDENCE.md`. The figures here are for the first, flat version.
+
 **What the web build measured:** drawing plus simulation took **3.6 / 9.2 ms** (mean / slowest 5%) while playing and 4.0 / 5.9 ms in the release, in desktop Chrome slowed four times. A 60 Hz frame is 16.7 ms and a 120 Hz frame is 8.3 ms. This leaves out the phone's graphics work, so only a real phone can settle it.
 
 ### The order I would do it in
@@ -51,14 +53,14 @@ Translating the code is quick now. Matching the feel is not, because someone has
 ## Kotlin Multiplatform
 
 - Rules, springs and the water step go in `commonMain` as plain Kotlin with `FloatArray`.
-- Paint each stone once into an `ImageBitmap`, using the code in `art.js` line by line. Draw with `drawImage`.
-- Water: write the 72-column field into an `IntArray`, copy it to a small bitmap and draw it scaled with filtering on.
-- This is the easiest of the three to port, and the one that gains least from it.
+- The lake is now drawn by three small shader programs in `lake.js`, plus one that makes noise at start-up. On Android they port almost unchanged to OpenGL ES 3 in a `GLSurfaceView` or `TextureView` under the Compose layer. On iOS they need rewriting in Metal.
+- The flat version in `view.js` and `art.js` is the simpler port, but the light now changes during play and each stone has to be repainted as it does.
+- Water: the 112-column field goes to the graphics chip as a small texture of slopes.
 - Draw in one `Canvas` that reads a frame counter from `withFrameNanos`. Keep game state out of Compose state, so a frame redraws and never recomposes.
 - Create nothing inside the frame loop: no lists, no paths, no strings, no colours.
 - Storage: `SharedPreferences` on Android and `NSUserDefaults` on iOS, or the Multiplatform Settings library.
 - Sound: `SoundPool` on Android and `AVAudioEngine` on iOS, using the WAV files.
-- Shaders are optional. Android's own runtime shaders need Android 13, so keep a version without them.
+- Android's own runtime shaders need Android 13. OpenGL ES 3 does not.
 
 ## React Native, if you choose it anyway
 

@@ -1,38 +1,92 @@
 'use strict';
 /* ===================================================================== VIEW */
+/* How a skip loses energy. Filmed skipping stones keep their forward speed and only fly lower each time (Clanet and Bocquet,
+   2005), so every skip here takes the same time and the arcs get flatter. The beat stays even, which keeps it easy to count. */
+const HOP = { time: 0.185, long: 0.3, rise: 0.5, keep: 0.8 };
 class Tarn extends Show {
   constructor(def, o) {
     super(def, o);
     this.releaseT = Quiet.matches ? 2.2 : 4.2;
     this.pace = 0.42;
     this.fl = [];
-    this.gw = 72;
+    this.piles = [];
+    this.gw = 112;
+    this.top = 0; /* height of the bar, which floats over the sky */
+    this.foot = 0; /* the phone's own strip at the bottom */
+    this.tilt = 0;
+    this.come = 0;
+    this.prog = 0;
+    this.glass = null; /* the lake from lake.js, if this device can draw one */
+    this.lists = { shade: [], items: [], under: [], over: [] };
+    this.res = Store.get('res', 2);
+    this.slow = { n: 0, t: 0, was: 0 };
+  }
+  get lake() {
+    return this.glass && !this.glass.lost ? this.glass : null;
+  }
+  start(key, asked) {
+    const from = this.state === 'keep' && !Quiet.matches;
+    super.start(key, asked);
+    this.prog = this.goal();
+    this.come = from ? 1 : 0;
+    this.rise = Quiet.matches ? 1 : 0;
+    this.sig = '';
+  }
+  /* how far the board has come, 0 to 1. The dawn follows it, and undo takes it back */
+  goal() {
+    return this.homes ? this.hist.length / Math.max(1, this.homes.length - 1) : 0;
   }
   layout() {
     const W = this.W,
-      H = this.H,
+      H = this.H - this.top - this.foot,
       s = this.spec;
-    this.hy = H * 0.135;
+    this.hy = this.top + H * 0.135;
     this.u = Math.min(W / (s.w + 0.62), (H * 0.6) / (s.h * 0.8 + 0.4), 104);
-    this.hy = H * 0.135;
-    const room = H - this.hy - 150;
+    const room = H - H * 0.135 - 150;
     this.u = Math.min(this.u, room / (0.8 * Math.max(1, s.h - 1) + 0.6));
     this.sq = clamp(room / (Math.max(1, s.h - 0.4) * this.u), 0.78, 1.08);
     this.ox = W / 2 - ((s.w - 1) * this.u) / 2;
-    this.oy = this.hy + (H - this.hy - 78) / 2 - ((s.h - 1) * this.u * this.sq) / 2 + Math.min(this.u * 0.2, 14);
+    this.oy = this.hy + (H * 0.865 - 78) / 2 - ((s.h - 1) * this.u * this.sq) / 2 + Math.min(this.u * 0.2, 14);
     this.gx = W / this.gw;
     this.gy = this.gx * 0.62;
-    this.gh = Math.ceil((H - this.hy) / this.gy) + 1;
-    const n = this.gw * this.gh;
-    this.ht = new Float32Array(n);
-    this.vl = new Float32Array(n);
-    this.wc = document.createElement('canvas');
-    this.wc.width = this.gw;
-    this.wc.height = this.gh;
-    this.wx = this.wc.getContext('2d');
-    this.im = this.wx.createImageData(this.gw, this.gh);
-    this.live = 1;
+    this.gh = Math.ceil((this.H - this.hy) / this.gy) + 1;
+    const w = this.gw,
+      h = this.gh,
+      n = w * h;
+    /* the same arrays serve every board. Making new ones, or working out the edges again, would cost a late frame */
+    if (!this.ht || this.ht.length !== n) {
+      this.ht = new Float32Array(n);
+      this.vl = new Float32Array(n);
+      this.wave = { w, h, data: new Float32Array(n * 2), fresh: true };
+      /* waves fade before the edge */
+      this.rim = new Float32Array(n);
+      for (let y = 0, i = 0; y < h; y++)
+        for (let x = 0; x < w; x++, i++) {
+          const e = 1 - Math.min(x, w - 1 - x, y * 0.7, (h - 1 - y) * 0.7) / 9;
+          this.rim[i] = 0.988 - (e > 0 ? 0.1 * e * e : 0);
+        }
+      this.dam = new Float32Array(n);
+    }
+    this.ht.fill(0);
+    this.vl.fill(0);
+    this.wave.data.fill(0);
+    this.wave.fresh = true;
+    /* and break around a spire */
+    this.dam.set(this.rim);
+    for (const r of s.rock || []) {
+      const a = this.at(r),
+        R = this.u * 0.25,
+        cx = a[0] / this.gx,
+        cy = (a[1] + this.u * 0.1 - this.hy) / this.gy;
+      for (let y = Math.ceil(cy - (R * 0.5) / this.gy); y <= cy + (R * 0.5) / this.gy; y++)
+        for (let x = Math.ceil(cx - R / this.gx); x <= cx + R / this.gx; x++)
+          if (((x - cx) * this.gx) ** 2 + ((y - cy) * this.gy * 2) ** 2 < R * R && x >= 0 && x < w && y >= 0 && y < h) this.dam[y * w + x] = 0;
+    }
+    this.wc = null;
+    this.live = 0;
     this.bg = null;
+    this.sig = '';
+    this.spires = (s.rock || []).map((i) => this.crag(i));
   }
   at(i) {
     return [this.ox + (i % this.spec.w) * this.u, this.oy + ((i / this.spec.w) | 0) * this.u * this.sq];
@@ -41,9 +95,9 @@ class Tarn extends Show {
     this.over = false;
     this.fl = [];
     this.marks = [];
+    this.beads = [];
     this.hold = null;
     this.pick = -1;
-    this.tilt = 0;
     const s = this.spec,
       r = seeded(s.c.join('').length * 31 + s.sol.length * 7 + (+this.key.slice(1) || 0));
     const deck = [];
@@ -70,11 +124,11 @@ class Tarn extends Show {
       P[m[0]] = [];
     }
     const old = this.piles;
-    this.piles = P.map((st, i) => ({ st, z: 0, vz: 0, q: 0, vq: 0, dx: 0, dy: 0 }));
+    this.piles = P.map((st, i) => ({ st, i, z: 0, vz: 0, q: 0, vq: 0, dx: 0, dy: 0, h: 0 }));
     this.fl = [];
     this.hold = null;
     this.pick = -1;
-    if (!now && old)
+    if (!now && old && !this.gentle)
       this.piles.forEach((p, i) => {
         const o = old[i];
         if (!o || o.st.length === p.st.length) return;
@@ -85,16 +139,47 @@ class Tarn extends Show {
         }
       });
   }
+  /* undo shows the pile gliding home. The rules have already gone back, so nothing waits for it */
+  undo() {
+    const m = this.hist[this.hist.length - 1];
+    if (this.state !== 'play' || !m) return;
+    this.gentle = true;
+    super.undo();
+    this.gentle = false;
+    const [i, d] = m,
+      p = this.piles[i],
+      to = this.sim.land(i, d);
+    if (to < 0 || Quiet.matches) return;
+    this.fl.push({ st: p.st, i: to, to: i, d: (d + 2) % 4, n: this.sim.c[i], k: 0, t: 0, back: true, sx: 0, sy: 0, z0: this.seat(this.piles[to].st, p.st) });
+    p.st = [];
+  }
   drop(x, y, a) {
-    const cx = Math.round(x / this.gx),
-      cy = Math.round((y + this.u * 0.13 - this.hy) / this.gy);
-    for (let j = -3; j <= 3; j++)
-      for (let i = -3; i <= 3; i++) {
-        const X = cx + i,
-          Y = cy + j;
-        if (X > 0 && Y > 0 && X < this.gw - 1 && Y < this.gh - 1) this.vl[Y * this.gw + X] -= a * 13 * Math.exp(-(i * i + j * j) / 3);
+    const cx = x / this.gx,
+      cy = (y + this.u * 0.1 - this.hy) / this.gy,
+      g = this.u * 0.115,
+      sx = Math.max(1, g / this.gx),
+      sy = Math.max(1, (g * 0.62) / this.gy),
+      R = Math.ceil(sx * 3),
+      Q = Math.ceil(sy * 3);
+    for (let j = -Q; j <= Q; j++)
+      for (let i = -R; i <= R; i++) {
+        const X = Math.round(cx) + i,
+          Y = Math.round(cy) + j;
+        if (X > 0 && Y > 0 && X < this.gw - 1 && Y < this.gh - 1) {
+          const q = ((X - cx) / sx) ** 2 + ((Y - cy) / sy) ** 2;
+          this.vl[Y * this.gw + X] -= a * 1.5 * (1 - q * 0.36) * Math.exp(-q * 0.6);
+        }
       }
-    this.live = 2.6;
+    this.live = 4.5;
+  }
+  /* a few beads of water where a stone touches */
+  splash(x, y, a, far) {
+    if (Quiet.matches) return;
+    for (let i = 0; i < 5; i++) {
+      const t = rnd(-0.2, Math.PI + 0.2),
+        o = far ? this.u * 0.42 : this.u * 0.1;
+      this.beads.push({ x: x + Math.cos(t) * o, y: y + this.u * 0.1 + Math.sin(t) * o * 0.45, z: 2, vx: Math.cos(t) * rnd(14, 40) * a, vy: Math.sin(t) * rnd(6, 16) * a, vz: rnd(60, 125) * a, r: rnd(0.8, 1.7) });
+    }
   }
   find(x, y) {
     let b = -1,
@@ -111,11 +196,13 @@ class Tarn extends Show {
     }
     return b;
   }
-  finish() {
-    for (const f of this.fl.splice(0)) this.put(f, true);
+  finish(to) {
+    for (const f of this.fl.filter((q) => to === undefined || q.to === to)) {
+      this.fl.splice(this.fl.indexOf(f), 1);
+      this.put(f, true);
+    }
   }
   press(x, y) {
-    if (this.fl.length) this.finish();
     const i = this.find(x, y);
     /* tap to choose, tap again to send: the same board also takes a drag */
     if (this.pick >= 0) {
@@ -139,9 +226,10 @@ class Tarn extends Show {
       Sfx.bell(Sfx.note(9, 220), 0.03, 0.3, [[1, 1, 1]]);
       return;
     }
+    /* other piles may still be in the air. Only one on its way to this pile has to come down now */
+    this.finish(i);
     this.hold = { i, x, y, dx: 0, dy: 0, d: -1, t: 0 };
-    const p = this.piles[i];
-    p.vz = i === this.spec.root ? 0 : 70;
+    if (i !== this.spec.root) this.drop(...this.at(i), 0.42);
     Sfx.bell(Sfx.note(12 - Math.min(12, this.sim.c[i]), 147), 0.045, 0.25, STONE);
     buzz(5);
   }
@@ -168,7 +256,6 @@ class Tarn extends Show {
     const L = Math.hypot(h.dx, h.dy);
     if (L < 12) {
       this.pick = h.i;
-      this.piles[h.i].hx = 0;
       return;
     }
     if (h.d >= 0 && L > 16 && this.sim.land(h.i, h.d) >= 0) {
@@ -183,24 +270,21 @@ class Tarn extends Show {
     Log.mark('refused');
     Sfx.tone(104, 0.16, 'sine', 0.09, 0.8);
   }
+  /* how high a pile must be held to rest on what is already there, in px */
+  seat(below, st) {
+    return TarnArt.top(below, this.u) + (st.length ? TarnArt.top([st[0]], this.u) * 0.3 : 0);
+  }
   send(m, how, dx, dy) {
     const [i, d] = m,
-      p = this.piles[i],
-      n = this.sim.c[i],
+      to = this.sim.land(i, d);
+    this.finish(i);
+    this.finish(to);
+    const p = this.piles[i],
       a = this.at(i);
-    this.piles[i] = { st: [], z: 0, vz: 0, q: 0, vq: 0, dx: 0, dy: 0 };
-    this.fl.push({
-      st: p.st,
-      i,
-      d,
-      n,
-      k: 0,
-      t: 0,
-      sx: clamp(dx * 0.3, -16, 16),
-      sy: clamp(dy * 0.3, -12, 12) - 9,
-      to: this.sim.land(i, d),
-    });
-    this.drop(a[0], a[1], 0.9);
+    this.piles[i] = { st: [], i, z: 0, vz: 0, q: 0, vq: 0, dx: 0, dy: 0, h: 0 };
+    this.fl.push({ st: p.st, i, d, n: this.sim.c[i], k: 0, t: 0, sx: p.dx, sy: p.dy, z0: p.h, q: p.q, to });
+    this.drop(a[0], a[1], 0.8);
+    this.splash(a[0], a[1], 0.6);
     this.commit(m, how);
   }
   put(f, quick) {
@@ -208,10 +292,16 @@ class Tarn extends Show {
       a = this.at(f.to),
       n = p.st.length + f.st.length;
     p.st = p.st.concat(f.st);
-    p.vz = -130;
-    p.z = 5;
-    p.vq += TarnRules.D[f.d][0] * (2.6 + n * 0.1) || 0.9;
-    this.drop(a[0], a[1], 1.4 + n * 0.12);
+    if (f.back) {
+      p.vz = -60;
+      if (!quick) this.drop(a[0], a[1], 0.6);
+      return;
+    }
+    /* a taller pile pushes deeper into the water and takes longer to come back up */
+    p.vz = -(105 + Math.min(12, n) * 9);
+    p.vq += TarnRules.D[f.d][0] * (2.4 + n * 0.1) || 0.9;
+    this.drop(a[0], a[1], 1.25 + n * 0.09);
+    this.splash(a[0], a[1], 0.7, true);
     if (!quick) {
       const k = 12 - Math.min(12, n);
       Sfx.bell(Sfx.note(k, 147), 0.26, 1.25, STONE);
@@ -225,40 +315,64 @@ class Tarn extends Show {
     const p = this.piles[this.sim.last];
     return Math.abs(p.vz) < 6 && Math.abs(p.vq) < 0.12 && Math.abs(p.q) < 0.05;
   }
+  cell(f, k) {
+    return f.i + (TarnRules.D[f.d][0] + TarnRules.D[f.d][1] * this.spec.w) * k;
+  }
+  /* where a flying pile is: a true arc between the things it touches, lower with every skip */
+  arc(f) {
+    const a = this.at(f.i),
+      D = TarnRules.D[f.d],
+      u = this.u,
+      sy = u * this.sq;
+    if (f.back) {
+      const t = Ease.inOut(f.t),
+        b = this.at(f.to);
+      return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(f.z0, 0, t) + 4 * t * (1 - t) * u * 0.42];
+    }
+    const q = f.k + f.t,
+      o = f.k ? 0 : 1 - f.t,
+      z0 = f.k ? this.seat(this.piles[this.cell(f, f.k)].st, f.st) : f.z0,
+      z1 = this.seat(this.piles[this.cell(f, f.k + 1)].st, f.st),
+      h = u * HOP.rise * Math.pow(HOP.keep, f.k) * (1 - Math.min(0.24, f.n * 0.02)) + Math.abs(z1 - z0) * 0.35;
+    return [a[0] + D[0] * u * q + f.sx * o, a[1] + D[1] * sy * q + f.sy * o, lerp(z0, z1, f.t) + 4 * f.t * (1 - f.t) * h];
+  }
   tick(dt) {
-    const HOP = Prefs.long ? 0.3 : 0.185;
-    for (let q = this.fl.length - 1; q >= 0; q--) {
-      const f = this.fl[q];
-      f.t += dt / HOP;
+    const T = Prefs.long ? HOP.long : HOP.time;
+    for (const f of this.fl.slice()) {
+      f.t += dt / (f.back ? 0.3 : T);
       while (f.t >= 1) {
         f.t -= 1;
         f.k++;
-        if (f.k >= f.n) {
-          this.fl.splice(q, 1);
+        if (f.back || f.k >= f.n) {
+          this.fl.splice(this.fl.indexOf(f), 1);
           this.put(f);
           break;
         }
-        const c = f.i + (TarnRules.D[f.d][0] + TarnRules.D[f.d][1] * this.spec.w) * f.k,
+        const c = this.cell(f, f.k),
           a = this.at(c),
           hit = this.piles[c].st.length;
-        this.marks.push([a[0], a[1] + this.u * 0.12, 0]);
+        this.marks.push([a[0], a[1] + this.u * 0.1, 0]);
         if (hit) this.piles[c].vz = -50;
-        this.drop(a[0], a[1], hit ? 0.4 : 1);
+        else this.splash(a[0], a[1], 0.8);
+        this.drop(a[0], a[1], (hit ? 0.4 : 1) * Math.pow(0.93, f.k - 1));
         Sfx.bell(Sfx.note(12 - f.n + f.k + 1, 220), 0.1, 0.55, hit ? STONE : DROP);
       }
     }
-    const K = Prefs.long ? 150 : 330,
-      C = Prefs.long ? 11 : 21;
     for (const p of this.piles) {
       if (!p.st.length) continue;
+      const n = p.st.length,
+        K = (Prefs.long ? 150 : 330) / (1 + Math.min(12, n) * 0.022),
+        C = Prefs.long ? 11 : 19;
       p.vz += (-p.z * K - p.vz * C) * dt;
       p.z += p.vz * dt;
-      const n = p.st.length;
       p.vq += (-p.q * (210 / (1 + n * 0.06)) - p.vq * (Prefs.long ? 5 : 10)) * dt;
       p.q += p.vq * dt;
       const e = Math.exp(-dt * 13);
       p.dx *= e;
       p.dy *= e;
+      /* lifted while held or chosen. A taller pile comes up a little slower and not as far */
+      const up = p.i === this.spec.root ? 0 : this.hold && this.hold.i === p.i ? 1 : this.pick === p.i ? 0.8 : 0;
+      p.h += (up * this.u * (0.24 - Math.min(8, n) * 0.008) - p.h) * Math.min(1, dt * (up ? 20 - Math.min(10, n) * 0.7 : 12));
     }
     if (this.hold) {
       this.hold.t += dt;
@@ -269,18 +383,31 @@ class Tarn extends Show {
         k = (Math.min(l, 70) / l) * r;
       p.dx = lerp(p.dx, h.dx * k, Math.min(1, dt * 26));
       p.dy = lerp(p.dy, h.dy * k, Math.min(1, dt * 26));
+      if (this.spec.root !== h.i) p.q = lerp(p.q, clamp(h.dx * 0.004, -0.25, 0.25), Math.min(1, dt * 14));
     }
     for (const m of this.marks) m[2] += dt;
     this.marks = this.marks.filter((m) => m[2] < 1.3);
+    for (const b of this.beads) {
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.vz -= 520 * dt;
+      b.z += b.vz * dt;
+    }
+    if (this.beads.length) this.beads = this.beads.filter((b) => b.z > 0);
     if (this.live > 0) {
       this.live -= dt;
-      this.acc = Math.min(3, (this.acc || 0) + dt * 60);
+      this.acc = Math.min(2.5, (this.acc || 0) + dt * 60);
+      const was = this.acc;
       while (this.acc >= 1) {
         this.acc--;
-        this.wave();
+        this.ripple();
       }
+      if (was >= 1) this.slopes();
     }
-    if (this.state === 'hush' || (this.state === 'release' && !this.tilt)) {
+    this.prog += (this.goal() - this.prog) * Math.min(1, dt * 1.5);
+    if (this.come > 0) this.come = Math.max(0, this.come - dt / (this.holding ? 0.35 : 1.1));
+    else if (this.rise < 1) this.rise = Math.min(1, this.rise + dt / (this.holding ? 0.15 : 0.8));
+    if (!this.lake && (this.state === 'hush' || (this.state === 'release' && !this.tilt))) {
       const st = (this.piles.find((p) => p.st.length === this.sim.n) || { st: [] }).st;
       if (st.length) {
         this.big = this.keepShape(st);
@@ -290,15 +417,33 @@ class Tarn extends Show {
     }
     if (this.state === 'release') this.rel();
   }
-  wave() {
+  /* the water: a plain wave equation. Rings leave a touch at about 120 px a second, which is the slowest a real ripple can go
+     (23 cm a second) if a stone is 12 cm across */
+  ripple() {
     const w = this.gw,
       h = this.gh,
-      H = this.ht,
-      V = this.vl;
+      A = this.ht,
+      V = this.vl,
+      Q = this.dam;
     for (let y = 1; y < h - 1; y++)
-      for (let x = 1, i = y * w + 1; x < w - 1; x++, i++)
-        V[i] = (V[i] + (H[i - 1] + H[i + 1] + H[i - w] + H[i + w] - 4 * H[i]) * 0.2) * 0.965;
-    for (let i = 0; i < H.length; i++) H[i] = (H[i] + V[i]) * 0.985;
+      for (let i = y * w + 1, end = i + w - 2; i < end; i++) V[i] = (V[i] + (A[i - 1] + A[i + 1] + A[i - w] + A[i + w] - 4 * A[i]) * 0.32) * Q[i];
+    for (let i = w; i < A.length - w; i++) A[i] = (A[i] + V[i]) * 0.993;
+  }
+  /* the slope of the water, which is all the lake needs to know */
+  slopes() {
+    const w = this.gw,
+      h = this.gh,
+      A = this.ht,
+      D = this.wave.data,
+      k = 1.15 * Math.min(1, Math.max(0, this.live));
+    for (let y = 1; y < h - 1; y++)
+      for (let i = y * w + 1, end = i + w - 2; i < end; i++) {
+        const a = (A[i - 1] - A[i + 1]) * k,
+          b = (A[i - w] - A[i + w]) * k;
+        D[i * 2] = a / (1 + (a < 0 ? -a : a));
+        D[i * 2 + 1] = b / (1 + (b < 0 ? -b : b));
+      }
+    this.wave.fresh = true;
   }
   /* ---------- the release: one last ring of water, then the eye comes down to the lake as the sun lifts */
   letGo() {
@@ -328,9 +473,10 @@ class Tarn extends Show {
   rel() {
     if (!this.evt) {
       this.evt = 1;
-      this.drop(this.from[0], this.from[1], 2.2);
+      this.drop(this.from[0], this.from[1], 2);
     }
-    this.tilt = Quiet.matches ? Ease.inOut(clamp(this.stateT / 1.5, 0, 1)) : Ease.inOut(clamp(this.stateT / 2.7, 0, 1));
+    const t = clamp(this.stateT / (Quiet.matches ? 1.5 : 3.1), 0, 1);
+    this.tilt = t * t * t * (t * (t * 6 - 15) + 10);
   }
   keepData() {
     const st = this.piles.find((p) => p.st.length === this.sim.n) || { st: [] };
@@ -358,40 +504,265 @@ class Tarn extends Show {
       [a[0] + d[0] * 54, a[1] + d[1] * 48, 0.66],
     ];
   }
+  /* the hour on the lake right now, and how far the eye has come down to it */
+  mood() {
+    const c = this.come * this.come * (3 - 2 * this.come),
+      e = Math.max(this.state === 'play' || this.state === 'hush' ? 0 : this.state === 'keep' ? 1 : this.tilt, c),
+      p = lerp(clamp(this.prog, 0, 1) * LOOK.dawn, 1, e);
+    return { e, p };
+  }
+  draw(ctx) {
+    if (!this.lake) return super.draw(ctx);
+    this.paintLake();
+    /* the canvas on top holds only the buttons and the ghost thumb, and is redrawn only when they change */
+    const hint = !this.clean && this.key[0] === 'p' && +this.key.slice(1) < 2 && this.state === 'play' && this.idle > 1,
+      moving = hint || (this.auto && this.gest) || this.glowU > 0.02 || (this.state === 'keep' && this.stateT < 1.3),
+      sig = this.key + this.state + !!this.hist.length + this.light + !!this.gest + this.W + 'x' + this.H + FONT;
+    if (!moving && sig === this.sig) return;
+    this.sig = moving ? '' : sig;
+    this.btns.length = 0;
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, this.W, this.H);
+    this.hint(ctx);
+    if (this.auto && this.gest) this.hand(ctx, this.gest.x, this.gest.y, true, 0.9);
+    if (!this.clean) this.bottom(ctx);
+  }
+  paintLake() {
+    const { e, p } = this.mood(),
+      A = TarnArt,
+      L = A.light(this.light, p),
+      { shade, items, under, over } = this.lists,
+      H = this.H,
+      W = this.W,
+      u = this.u,
+      fade = 1 - clamp(e * 3, 0, 1),
+      keep = this.state === 'release' || this.state === 'keep';
+    shade.length = items.length = under.length = over.length = 0;
+    const pen = {
+      ring: (x, y, r, a, q, w, glow = 0) => under.push([x, y, r, q, w, 0, glow, a, L.cSun, r < u * 0.2 ? 0.25 : 1]),
+      disc: (x, y, r, a, q, c, hi) => (hi ? over : under).push([x, y, r, q, 0, 1, 0, a, c || L.cSun, hi ? 0 : 0.15]),
+      num: (x, y, n, size, a, c) => over.push([x, y, size / 1.32, 1, 0, 3, n, a, c || L.cSun, 0]),
+    };
+    if (fade > 0) this.water(pen, fade);
+    const y0 = u * 0.1,
+      row = [];
+    if (fade > 0) for (const c of this.spires) row.push([c.y, 0, c]);
+    const fin = this.sim.last;
+    for (const q of this.piles) {
+      if (!q.st.length) continue;
+      const a = this.at(q.i);
+      row.push([a[1], 1, q, a]);
+    }
+    for (const f of this.fl) {
+      const z = this.arc(f);
+      row.push([z[1] + 0.5, 2, f, z]);
+    }
+    row.sort((a, b) => a[0] - b[0]);
+    let n = 0;
+    for (const [, t, q, a] of row) {
+      if (t === 0) {
+        for (const c of q.list) items.push({ ...c, alpha: fade });
+        continue;
+      }
+      if (t === 2) {
+        const g = Math.sin(f01(q.t) * Math.PI);
+        shade.push([a[0], a[1] + y0, u * 0.62, 0.42, 0, 2, 0, 0.42, L.cDeep, 0]);
+        A.pile(items, a[0], a[1] + y0, q.st, u, {
+          lift: a[2],
+          gap: g * 1.1,
+          lean: q.back ? 0 : -TarnRules.D[q.d][0] * 0.55 * Math.cos(q.t * Math.PI) + (q.k ? 0 : (q.q || 0) * u * 0.05 * (1 - q.t)),
+          rot: q.back ? 0 : -TarnRules.D[q.d][0] * 0.1 * g,
+        });
+        continue;
+      }
+      let x = a[0] + q.dx,
+        y = a[1] + q.dy,
+        uu = u;
+      const one = keep && q.i === fin;
+      if (one) {
+        x = lerp(x, W * 0.46, e);
+        y = lerp(y, H * A.FOOT - y0, e);
+        uu = lerp(u, A.keepSize(W, H, q.st), e);
+      }
+      /* a new board rises out of the lake */
+      const r = this.come > 0 ? 0 : clamp(this.rise * 1.7 - n++ * (0.7 / Math.max(1, this.homes.length)), 0, 1),
+        rz = keep ? 0 : -(1 - Ease.outCubic(r)) * (uu * 0.42 + A.top(q.st, uu));
+      const lift = q.h + q.z * 0.8 + rz + (this.pick === q.i ? Math.sin(this.time * 2.6) * 1.1 : 0);
+      shade.push([x, y + y0 + uu * 0.03, uu * 0.66, 0.42, 0, 2, 0, (0.5 - clamp(q.h / uu, 0, 0.25)) * (keep ? 1 : r), L.cDeep, 0]);
+      A.pile(items, x, y + y0, q.st, uu, { lift, lean: q.q * u * 0.05, glow: q.h / (u * 0.24), gap: clamp(q.z * 0.1, 0, 2) });
+      if (one) {
+        const s = Quiet.matches ? 0 : this.time * 0.11;
+        for (let k = 0; k < 3; k++) {
+          const f = (s + k / 3) % 1;
+          under.push([x, y + y0, uu * (0.5 + f * 1.05), lerp(0.42, 0.2, e), 1.4, 0, 0, 0.36 * Math.sin(f * Math.PI) * e, L.cSun, 1]);
+        }
+      }
+      if (fade > 0 && q.st.length > 1 && r > 0.9) this.count(pen, ...this.label(q.i, x, y), q.st.length, fade);
+    }
+    for (const b of this.beads) over.push([b.x, b.y - b.z, b.r, 1, 0, 1, 0, 0.8 * fade, L.cSun, 0]);
+    this.lake.render({
+      L,
+      hy: lerp(this.hy, H * A.SKY, e),
+      e,
+      phi: lerp(A.CAM[0], A.CAM[1], e),
+      sx: 0.66,
+      time: this.time * (Quiet.matches ? 0.25 : 1),
+      wave: this.live > 0 ? this.wave : null,
+      shade,
+      items,
+      under,
+      over,
+      paint: LOOK.paint,
+      shore: LOOK.shore === 'each' ? this.shoreOf() : 0,
+    });
+    this.wave.fresh = false;
+  }
+  shoreOf() {
+    return (this.key.charCodeAt(0) * 7 + (+this.key.slice(1) % 9973)) | 0;
+  }
+  /* a spire is two or three pieces of the same rock */
+  crag(i) {
+    const a = this.at(i),
+      r = seeded(i + 40),
+      u = this.u,
+      y = a[1] + u * 0.1,
+      one = (dx, dy, w, b) => ({ x: a[0] + dx * u, y: y + dy * u, up: 0, a: w * u, b, kind: 3, seed: r(1, 50), rot: r(-0.13, 0.13), c: [0.36, 0.38, 0.42], touch: 0, alpha: 1, glow: 0 }),
+      s = r() < 0.5 ? -1 : 1;
+    return { y: a[1], list: [one(-s * 0.17, -0.05, 0.3, 1.5), one(s * 0.02, 0, 0.42, 2.15), one(s * 0.23, 0.05, 0.22, 1.35)] };
+  }
+  /* ---------- marks on the water. pen draws them on the lake or, in the flat version, on the canvas ---------- */
+  water(pen, fade) {
+    const S = this.spec,
+      u = this.u;
+    for (let i = 0; i < S.c.length; i++) {
+      if ((S.rock || []).includes(i) || this.piles[i].st.length) continue;
+      const a = this.at(i);
+      pen.ring(a[0], a[1] + u * 0.1, u * 0.11, 0.86 * fade, 0.5, 1.9);
+    }
+    if (S.ring !== undefined && S.ring >= 0) {
+      const a = this.at(S.ring),
+        b = 0.8 + 0.2 * Math.sin(this.time * 1.4);
+      for (const [r, q] of [
+        [0.54, 0.95],
+        [0.63, 0.5],
+        [0.72, 0.24],
+      ])
+        pen.ring(a[0], a[1] + u * 0.1, u * r, q * b * fade, 0.5, 2.2);
+    }
+    for (const m of this.marks) {
+      const q = 1 - m[2] / 1.3;
+      pen.disc(m[0], m[1], u * 0.1 * (0.7 + 0.3 * q), q * fade * 0.9, 0.6);
+    }
+    const act = this.hold ? this.hold.i : this.pick;
+    if (act >= 0 && this.state === 'play') this.reach(pen, act);
+  }
+  /* the number stands in the water under its pile. If a tall pile in front would cover it, it moves to the side */
+  label(i, x, y) {
+    const u = this.u,
+      w = this.spec.w;
+    for (let j = i + w, d = this.sq; j < this.piles.length && d < 4; j += w, d += this.sq) {
+      const t = this.piles[j].st;
+      if (t.length > 1 && TarnArt.top(t, u) * 0.92 > (d - 0.52) * u) return [x + u * (i % w === w - 1 ? -0.47 : 0.47), y + u * 0.12];
+    }
+    return [x, y + u * 0.45];
+  }
+  count(pen, x, y, n, a) {
+    const r = Math.max(11, this.u * 0.17);
+    pen.disc(x, y, r * 1.3, 0.88 * a, 0.86, [0.07, 0.115, 0.17], true);
+    pen.num(x, y + 0.5, n, Math.max(18, this.u * 0.31), a, [1, 0.97, 0.91]);
+  }
+  /* what this pile could do: a mark for every skip, and a ring round each place it could come down */
+  reach(pen, i) {
+    const n = this.sim.c[i],
+      h = this.hold,
+      u = this.u,
+      S = this.spec;
+    if (i === S.root) return;
+    for (let d = 0; d < 4; d++) {
+      const j = this.sim.land(i, d),
+        on = h && h.d === d,
+        D = TarnRules.D[d],
+        x0 = i % S.w,
+        y0 = (i / S.w) | 0;
+      for (let k = 1; k <= n; k++) {
+        const X = x0 + D[0] * k,
+          Y = y0 + D[1] * k;
+        if (X < 0 || Y < 0 || X >= S.w || Y >= S.h) break;
+        if ((S.rock || []).includes(Y * S.w + X)) break;
+        const a = this.at(Y * S.w + X);
+        if (k < n) {
+          pen.disc(a[0], a[1] + u * 0.1, u * 0.1, j >= 0 ? (on ? 0.95 : 0.55) : 0.18, 0.6);
+          if (on && j >= 0) this.step(pen, a[0], a[1] + u * 0.1, k);
+        } else if (j >= 0) {
+          pen.ring(a[0], a[1] + u * 0.1, u * (on ? 0.55 : 0.5), on ? 1 : 0.68 + 0.1 * Math.sin(this.time * 2.6), 0.5, on ? 3.4 : 2.2, on ? 0.5 : 0);
+          /* the last number sits on top of the pile it reaches, so it cannot be read as one place further */
+          if (on && n > 1) this.step(pen, a[0], a[1] - TarnArt.top(this.piles[j].st, u) - u * 0.12, n);
+        }
+      }
+    }
+  }
+  /* the skips are numbered while you aim, which ties the height of the pile to how far it goes */
+  step(pen, x, y, k) {
+    const r = this.u * 0.19;
+    pen.disc(x, y, r, 1, 1, null, true);
+    pen.num(x, y + 0.5, k, r * 1.55, 1, [0.13, 0.2, 0.25]);
+  }
+  /* ---------- if frames run late, draw a little coarser. It stops as soon as that does not help ---------- */
+  pacing(dt) {
+    const s = this.slow;
+    if (!this.lake || s.done || dt >= 0.05 || this.time < 1.5) return;
+    s.n++;
+    s.t += dt;
+    if (s.n < 90) return;
+    const m = s.t / s.n;
+    s.n = s.t = 0;
+    if (s.was && m > s.was * 0.93) {
+      s.done = true;
+      this.res = s.from;
+    } else if (m > 0.0195 && this.res > 1) {
+      s.was = m;
+      s.from = this.res;
+      this.res = this.res > 1.6 ? 1.6 : this.res > 1.3 ? 1.3 : 1;
+    } else {
+      if (s.was) Store.set('res', this.res);
+      s.done = true;
+      return;
+    }
+    if (this.onRes) this.onRes();
+  }
+  /* ===================================================================== THE FLAT VERSION, for a device without WebGL2 */
   paint(ctx) {
     const W = this.W,
       H = this.H,
       A = TarnArt,
-      L = A.LIGHTS[this.light],
       u = this.u,
       T = this.time,
+      { e, p: hour } = this.mood(),
+      L = A.light(this.light, Math.round(hour * 24) / 24),
+      up = lerp(0.12, 1, hour),
+      hy = lerp(this.hy, H * A.SKY, e),
       dpr = 2;
-    if (this.state === 'keep' || (this.state === 'release' && this.tilt >= 1)) {
+    if (this.state === 'keep' && this.come === 0) {
       if (!this.kept) {
-        const d = this.done[this.key] && !this.auto ? this.done[this.key].keep : this.keepData();
-        d.light = this.light;
-        const c = document.createElement('canvas');
+        const d = this.keepData(),
+          c = document.createElement('canvas');
         c.width = W * 2;
         c.height = H * 2;
         const g = c.getContext('2d');
         g.scale(2, 2);
-        A.keep(g, W, H, d);
+        A.flat(g, W, H, d);
         this.kept = c;
       }
       ctx.drawImage(this.kept, 0, 0, W, H);
-      this.glints(ctx, H * 0.4, L, 1);
       return;
     }
-    const e = this.tilt || 0,
-      hy = lerp(this.hy, H * 0.4, e),
-      up = lerp(0.12, 1, e);
     if (e > 0) {
       A.far(ctx, W, H, hy, L, up);
       A.water(ctx, W, H, hy, L, up, T);
       A.mist(ctx, W, H, hy, L, 0.8, T);
     } else {
-      if (!this.bg || this.bgL !== this.light) {
-        const c = document.createElement('canvas');
+      if (!this.bg || this.bgL !== L) {
+        const c = this.bg || document.createElement('canvas');
         c.width = W * 2;
         c.height = H * 2;
         const g = c.getContext('2d');
@@ -399,121 +770,89 @@ class Tarn extends Show {
         A.far(g, W, H, hy, L, up);
         A.water(g, W, H, hy, L, up, 0);
         A.mist(g, W, H, hy, L, 0.8, 1);
+        const k = g.createLinearGradient(0, 0, 0, W * 0.24);
+        k.addColorStop(0, rgba(L.sky0, 0.8));
+        k.addColorStop(1, rgba(L.sky0, 0));
+        g.fillStyle = k;
+        g.fillRect(0, 0, W, W * 0.24);
         this.bg = c;
-        this.bgL = this.light;
+        this.bgL = L;
       }
       ctx.drawImage(this.bg, 0, 0, W, H);
     }
-    if (this.live > 0 && e < 0.9) {
-      const D = this.im.data,
-        h = this.ht,
-        w = this.gw,
-        l = hexRgb(L.sun),
-        k = Math.min(1, this.live) * (1 - e);
-      for (let y = 0, i = 0; y < this.gh; y++)
-        for (let x = 0; x < w; x++, i++) {
-          const s = ((h[i - w] || 0) - (h[i + w] || 0)) * 0.8 + ((h[i - 1] || 0) - (h[i + 1] || 0)) * 0.45,
-            p = i * 4;
-          if (s > 0) {
-            D[p] = l[0];
-            D[p + 1] = l[1];
-            D[p + 2] = l[2];
-            D[p + 3] = Math.min(105, s * 50) * k;
-          } else {
-            D[p] = 22;
-            D[p + 1] = 38;
-            D[p + 2] = 58;
-            D[p + 3] = Math.min(80, -s * 36) * k;
-          }
-        }
-      this.wx.putImageData(this.im, 0, 0);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(this.wc, 0, hy, W, this.gh * this.gy);
-    }
+    if (this.live > 0 && e < 0.9) this.flatWave(ctx, hy, L, 1 - e);
+    if (e < 1) this.glints(ctx, hy, L, 0.25 + 0.75 * e);
     const S = this.spec,
-      fade = 1 - clamp(e * 3, 0, 1);
-    /* places: a faint ring on the water where a stone could stand */
-    if (fade > 0) {
-      for (let i = 0; i < S.c.length; i++) {
-        const a = this.at(i);
-        if ((S.rock || []).includes(i)) continue;
-        if (!this.piles[i].st.length) A.rings(ctx, a[0], a[1] + u * 0.1, u * 0.085, 0.55 * fade, L, 0.5, 1.4);
-      }
-      if (S.ring !== undefined && S.ring >= 0) {
-        const a = this.at(S.ring),
-          b = 0.7 + 0.3 * Math.sin(T * 1.4);
-        for (const [r, q] of [
-          [0.54, 0.9],
-          [0.63, 0.45],
-          [0.72, 0.2],
-        ])
-          A.rings(ctx, a[0], a[1] + u * 0.12, u * r, q * b * fade, L, 0.52, 2.2);
-      }
-    }
-    for (const m of this.marks) {
-      const q = 1 - m[2] / 1.3;
-      ctx.globalAlpha = q * fade;
-      ctx.fillStyle = L.sun;
-      ctx.beginPath();
-      ctx.ellipse(m[0], m[1], u * 0.11 * (0.7 + 0.3 * q), u * 0.065, 0, 0, TAU);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      A.rings(ctx, m[0], m[1], u * (0.14 + 0.2 * (1 - q)), q * 0.9 * fade, L, 0.55, 2);
-    }
-    const act = this.hold ? this.hold.i : this.pick;
-    if (act >= 0 && this.state === 'play') this.reach(ctx, act, L);
-    const rocks = new Set(S.rock || []),
-      order = [...this.piles.keys()].filter((i) => this.piles[i].st.length);
+      fade = 1 - clamp(e * 3, 0, 1),
+      late = [],
+      pen = {
+        ring: (x, y, r, a, q, w) => A.rings(ctx, x, y, r, a, L, q, w),
+        disc: (x, y, r, a, q, c, hi) => {
+          const f = () => {
+            ctx.globalAlpha = a;
+            ctx.fillStyle = c ? `rgb(${c.map((v) => Math.round(v * 255))})` : L.sun;
+            ctx.beginPath();
+            ctx.ellipse(x, y, r, r * q, 0, 0, TAU);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          };
+          if (hi) late.push(f);
+          else f();
+        },
+        num: (x, y, n, size, a, c) =>
+          late.push(() => {
+            ctx.globalAlpha = a;
+            ctx.font = font(size, 400);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = c ? `rgb(${c.map((v) => Math.round(v * 255))})` : L.sun;
+            ctx.fillText(n, x, y + 0.5);
+            ctx.globalAlpha = 1;
+          }),
+      };
+    if (fade > 0) this.water(pen, fade);
     const fin = this.sim.last,
-      one = e > 0;
-    for (const i of order) {
-      const p = this.piles[i],
-        a = this.at(i);
+      one = this.state === 'release',
+      row = [];
+    if (fade > 0) for (const i of S.rock || []) row.push([this.at(i)[1], () => this.pillar(ctx, ...this.at(i), L, fade, i)]);
+    for (const p of this.piles) {
+      if (!p.st.length) continue;
+      const a = this.at(p.i),
+        big = one && p.i === fin;
       let x = a[0] + p.dx,
         y = a[1] + p.dy,
         uu = u;
-      if (one && i === fin) {
-        const d = this.keepShape(p.st);
+      if (big) {
         x = lerp(a[0], W * 0.46, e);
-        y = lerp(a[1], H * 0.735, e);
-        uu = lerp(u, d, e);
+        y = lerp(a[1], H * A.FOOT, e);
+        uu = lerp(u, this.keepShape(p.st), e);
       }
-      p.X = x;
-      p.Y = y;
-      p.U = uu;
-      A.stack(ctx, x, y, p.st, uu, L, { mirror: lerp(0.36, 0.5, e), time: T, dpr, sz: one && i === fin ? this.big : 0 });
+      A.stack(ctx, x, y, p.st, uu, L, { mirror: lerp(0.36, 0.5, e), time: T, dpr, sz: big ? this.big : 0 });
+      row.push([
+        a[1],
+        () => {
+          if (big) for (let k = 0; k < 4; k++) A.rings(ctx, x, y + uu * 0.13, uu * (0.56 + k * 0.3), (0.5 - k * 0.12) * e, L, 0.36, 1 + W / 500);
+          A.stack(ctx, x, y - p.h * 0.6 - p.z * 0.5, p.st, uu, L, { lean: p.q * u * 0.05, gap: clamp(p.z * 0.1, 0, 2), dpr, sz: big ? this.big : 0 });
+        },
+      ]);
+      if (fade > 0 && p.st.length > 1) this.count(pen, ...this.label(p.i, x, y), p.st.length, fade);
     }
-    let fi = 0;
-    for (let i = 0; i < S.c.length; i++) {
-      if (rocks.has(i) && fade > 0) {
-        this.pillar(ctx, ...this.at(i), L, fade, i);
-        continue;
-      }
-      const p = this.piles[i];
-      if (!p.st.length) continue;
-      while (fi < 1 && this.fl.length && this.fl[0].d === 3 && this.at(i)[1] > this.flyY(this.fl[0])) {
-        this.fly(ctx, this.fl[0], L, dpr);
-        fi++;
-      }
-      const held =
-        this.hold && this.hold.i === i && i !== S.root
-          ? Math.min(1, this.hold.t * 9) * 7
-          : this.pick === i && i !== S.root
-            ? 6 + Math.sin(T * 3) * 1.2
-            : 0;
-      if (one && i === fin)
-        for (let k = 0; k < 4; k++) A.rings(ctx, p.X, p.Y + p.U * 0.13, p.U * (0.56 + k * 0.3), (0.5 - k * 0.12) * e, L, 0.36, 1 + W / 500);
-      A.stack(ctx, p.X, p.Y - held, p.st, p.U, L, {
-        lean: p.q * u * 0.05,
-        gap: clamp(p.z * 0.1, -0.8, 2),
-        dpr,
-        sz: one && i === fin ? this.big : 0,
-      });
-      if (fade > 0 && p.st.length > 1) this.count(ctx, p.X, p.Y + u * 0.44, p.st.length, L, fade);
+    for (const f of this.fl) {
+      const z = this.arc(f);
+      row.push([
+        z[1] + 0.5,
+        () => {
+          ctx.fillStyle = 'rgba(12,24,38,0.24)';
+          ctx.beginPath();
+          ctx.ellipse(z[0], z[1] + u * 0.13, u * 0.33, u * 0.13, 0, 0, TAU);
+          ctx.fill();
+          A.stack(ctx, z[0], z[1] - z[2] * 0.9, f.st, u, L, { air: true, lean: f.back ? 0 : -TarnRules.D[f.d][0] * 0.7 * Math.cos(f.t * Math.PI), gap: Math.sin(f01(f.t) * Math.PI) * 0.9, dpr });
+        },
+      ]);
     }
-    for (; fi < this.fl.length; fi++) this.fly(ctx, this.fl[fi], L, dpr);
-    if (e < 1) this.glints(ctx, hy, L, 0.25 + 0.75 * e);
+    row.sort((a, b) => a[0] - b[0]);
+    for (const r of row) r[1]();
+    for (const f of late) f();
     if (e > 0) {
       const g = ctx.createRadialGradient(W * 0.5, H * 0.45, W * 0.3, W * 0.5, H * 0.5, H * 0.75);
       g.addColorStop(0, 'rgba(10,18,30,0)');
@@ -521,6 +860,33 @@ class Tarn extends Show {
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
     }
+  }
+  flatWave(ctx, hy, L, a) {
+    const w = this.gw,
+      h = this.gh;
+    if (!this.wc) {
+      this.wc = document.createElement('canvas');
+      this.wc.width = w;
+      this.wc.height = h;
+      this.wx = this.wc.getContext('2d');
+      this.im = this.wx.createImageData(w, h);
+    }
+    const D = this.im.data,
+      V = this.wave.data,
+      l = hexRgb(L.sun);
+    for (let i = 0; i < w * h; i++) {
+      const s = V[i * 2 + 1] + V[i * 2] * 0.5,
+        p = i * 4,
+        up = s > 0;
+      D[p] = up ? l[0] : 22;
+      D[p + 1] = up ? l[1] : 38;
+      D[p + 2] = up ? l[2] : 58;
+      D[p + 3] = Math.min(up ? 105 : 80, Math.abs(s) * 190) * a;
+    }
+    this.wx.putImageData(this.im, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(this.wc, 0, hy, this.W, h * this.gy);
   }
   keepShape(st) {
     let tall = 0;
@@ -542,69 +908,6 @@ class Tarn extends Show {
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-  }
-  count(ctx, x, y, n, L, a) {
-    const r = Math.max(11, this.u * 0.17);
-    ctx.globalAlpha = 0.5 * a;
-    ctx.fillStyle = '#1d3040';
-    ctx.beginPath();
-    ctx.ellipse(x, y, r * 1.25, r * 0.92, 0, 0, TAU);
-    ctx.fill();
-    ctx.globalAlpha = a;
-    ctx.font = font(Math.max(17, this.u * 0.28), 400);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = L.sun;
-    ctx.fillText(n, x, y + 1);
-    ctx.globalAlpha = 1;
-  }
-  /* what this pile could do: a mark for every skip, and a ring round each place it could come down */
-  reach(ctx, i, L) {
-    const n = this.sim.c[i],
-      h = this.hold,
-      u = this.u;
-    if (i === this.spec.root) return;
-    for (let d = 0; d < 4; d++) {
-      const j = this.sim.land(i, d),
-        on = h && h.d === d,
-        D = TarnRules.D[d],
-        x0 = i % this.spec.w,
-        y0 = (i / this.spec.w) | 0;
-      for (let k = 1; k <= n; k++) {
-        const X = x0 + D[0] * k,
-          Y = y0 + D[1] * k;
-        if (X < 0 || Y < 0 || X >= this.spec.w || Y >= this.spec.h) break;
-        if ((this.spec.rock || []).includes(Y * this.spec.w + X)) break;
-        const a = this.at(Y * this.spec.w + X);
-        if (k < n) {
-          ctx.globalAlpha = j >= 0 ? (on ? 0.95 : 0.5) : 0.16;
-          ctx.fillStyle = L.sun;
-          ctx.beginPath();
-          ctx.ellipse(a[0], a[1] + u * 0.12, u * 0.1, u * 0.06, 0, 0, TAU);
-          ctx.fill();
-          if (on && j >= 0) this.step(ctx, a[0], a[1] + u * 0.12, k, L);
-        } else if (j >= 0) {
-          const b = on ? 1 : 0.62 + 0.12 * Math.sin(this.time * 4);
-          TarnArt.rings(ctx, a[0], a[1] + u * 0.12, u * (on ? 0.54 : 0.5), b, L, 0.52, on ? 3.4 : 2.2);
-          if (on && n > 1) this.step(ctx, a[0] + u * 0.46, a[1] + u * 0.36, n, L);
-        }
-      }
-    }
-    ctx.globalAlpha = 1;
-  }
-  /* the skips are numbered while you aim, which ties the height of the pile to how far it goes */
-  step(ctx, x, y, k, L) {
-    const r = this.u * 0.19;
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = L.sun;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, TAU);
-    ctx.fill();
-    ctx.fillStyle = '#22323f';
-    ctx.font = font(r * 1.55, 400);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(k, x, y + 1);
   }
   pillar(ctx, x, y, L, a, i) {
     const u = this.u,
@@ -657,31 +960,8 @@ class Tarn extends Show {
     ctx.lineTo(-w * 0.3, 4);
     ctx.fill();
   }
-  flyY(f) {
-    const a = this.at(f.i),
-      D = TarnRules.D[f.d];
-    return a[1] + D[1] * this.u * this.sq * (f.k + f.t);
-  }
-  fly(ctx, f, L, dpr) {
-    const a = this.at(f.i),
-      D = TarnRules.D[f.d],
-      q = f.k + f.t,
-      o = f.k ? 0 : 1 - f.t,
-      x = a[0] + D[0] * this.u * q + f.sx * o,
-      y = a[1] + D[1] * this.u * this.sq * q,
-      z = Math.sin(f.t * Math.PI) * this.u * (0.44 + 0.02 * f.n) - f.sy * o;
-    ctx.fillStyle = 'rgba(12,24,38,0.24)';
-    ctx.beginPath();
-    ctx.ellipse(x, y + this.u * 0.13, this.u * 0.33, this.u * 0.13, 0, 0, TAU);
-    ctx.fill();
-    TarnArt.stack(ctx, x, y - z, f.st, this.u, L, {
-      air: true,
-      lean: -D[0] * 0.7 * Math.cos(f.t * Math.PI),
-      gap: Math.sin(f.t * Math.PI) * 0.9,
-      dpr,
-    });
-  }
 }
+const f01 = (t) => clamp(t, 0, 1);
 /* struck pebble: partials of a free bar, as in a lithophone. Dropped into water: one soft partial */
 const STONE = [
     [1, 1, 1],

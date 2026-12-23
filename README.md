@@ -30,7 +30,7 @@ I ran every step but the last here, and the project was created with the game in
 | Path | What it is |
 |---|---|
 | `game/` | The whole game. Also the folder Capacitor puts in the app |
-| `game/js/` | `app.js` (settings), `native.js` (phone bridge), `core.js` (sound, storage, helpers), `kit.js` (undo, saving, boards, the end of a board), `rules.js` (rules only, no drawing), `art.js` (pictures only), `view.js` (touch, motion, drawing), `levels.js`, `game.js` (this game's settings and text), `shell.js` (page, bar, boards sheet) |
+| `game/js/` | `app.js` (settings), `native.js` (phone bridge), `core.js` (sound, storage, helpers), `kit.js` (undo, saving, boards, the end of a board), `rules.js` (rules only, no drawing), `art.js` (colours, piles and the flat pictures), `lake.js` (the lake, drawn with WebGL2), `view.js` (touch, motion, drawing), `levels.js`, `game.js` (this game's settings and text), `shell.js` (page, bar, boards sheet) |
 | `data/levels.json` | The 16 path boards |
 | `data/boards.json` | 31 daily, 60 endless and 12 bonus boards, already made |
 | `data/golden.json` | Every step of every board, for checking a port |
@@ -40,7 +40,7 @@ I ran every step but the last here, and the project was created with the game in
 | `docs/EVIDENCE.md` | What was tested, what was not, and the five-person script |
 | `CLAUDE.md` | Short brief for an AI working in this folder |
 | `sounds/` | Every sound as a WAV, with `sounds.json` saying what plays when. The web game does not use these; it makes its sound in code |
-| `reference/` | Eleven stills and a film of one board, to compare a port against. The film has no sound |
+| `reference/` | Eleven stills and a film of one board, to compare a port against. The film has no sound. `before_after.mp4` compares it with the first version, and `choices/` shows the three matters of taste |
 | `fonts/` | Marcellus and Instrument Sans as TTF, with their licences |
 | `assets/` | Placeholder icon and splash, drawn by the game |
 | `tests/` | `node tests/run.js` checks the rules. `reference_port.py` is the rules in a second language |

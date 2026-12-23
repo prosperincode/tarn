@@ -6,7 +6,8 @@
   const stage = $('stage'),
     wrap = $('wrap'),
     cv = $('cv'),
-    ctx = cv.getContext('2d', { alpha: false });
+    ctx = cv.getContext('2d'),
+    glass = Lake.on($('gl')); /* null when the device has no WebGL2: the game then draws the flat version on cv */
   const sheetWrap = $('notes'),
     sheet = $('sheet');
   let def = null,
@@ -26,9 +27,22 @@
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
-    cv.style.width = W + 'px';
-    cv.style.height = H + 'px';
-    if (inst) inst.resize(W, H);
+    /* a phone's screen is often a fraction of a pixel wider than a whole number, so the canvas is stretched to the true edge */
+    const w = (r.width <= 520 ? r.width : W) + 'px',
+      h = r.height + 'px';
+    cv.style.width = w;
+    cv.style.height = h;
+    if (!inst) return;
+    /* the bar floats over the sky, and the lake runs under the phone's bottom strip */
+    const q = getComputedStyle($('bar'));
+    inst.foot = parseFloat(q.paddingBottom) || 0;
+    inst.top = mode ? 0 : $('bar').offsetHeight - inst.foot;
+    if (glass) {
+      $('gl').style.width = w;
+      $('gl').style.height = h;
+      glass.size(W, H, Math.min(window.devicePixelRatio || 1, inst.res));
+    }
+    inst.resize(W, H);
   }
   /* routes: nothing plays, #film plays itself, #clean is yours to play with no interface */
   function nav(h) {
@@ -51,6 +65,8 @@
     $('ttl').textContent = g.name;
     inst = g.create({ auto: m === 'film', clean: m === 'clean' });
     inst.onPicture = picture;
+    inst.glass = glass;
+    inst.onRes = size;
     inst.W = 0;
     size();
     inst.start();

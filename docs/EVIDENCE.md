@@ -46,6 +46,59 @@ Most said the board shown looked too easy to be a puzzle. A clip should show a m
 - No network calls.
 - After this folder was split out of the lab, every one of the 475 frames compared across the three games matched the original. One Zephyr frame needed the old launcher's leftover image in memory to match.
 
+## The living lake, 23 December 2026
+
+The drawing and motion were rebuilt. Rules, boards and saves are unchanged. `reference/before_after.mp4` shows the same board in both.
+
+### Speed on a real phone
+
+Samsung Galaxy Note 10 Lite (SM-N770F, 2020, Android 13, 60 Hz), in Chrome, playing itself for 60 seconds. Frame times come from Android's own frame statistics, not from the page. It is an older mid-range phone, not a cheap one.
+
+| One minute of | Frames | On time (15–19 ms) | Late (30–33 ms) | Dropped by Android |
+|---|---|---|---|---|
+| The finished game, first run | 3,584 | 3,576 | 8 | 0 |
+| The finished game, second run | 3,588 | 3,582 | 6 | 0 |
+| A nearly blank page, for comparison | 3,588 | 3,584 | 4 | 0 |
+
+**The goal was no late frames at all, and this misses it.** About one frame in 500 comes late. Most of that is Chrome and the phone, since a nearly blank page shows it too. The game's own script never took more than 15 ms in a frame and usually takes 2.3 ms. The page is ready about 0.4 s after opening.
+
+### Readability
+
+Contrast against the water beside it, middle value across all pieces of that kind, at the start of a board. Higher is clearer.
+
+| | Before, first light | Now | Before, moonrise | Now |
+|---|---|---|---|---|
+| Empty place | 2.1 | 5.6 | 4.0 | 8.4 |
+| Last-pile ring | 1.9 | 4.3 | 6.1 | 7.2 |
+| Stones | 1.3 | 2.3 | 3.0 | 3.1 |
+| Spires | 4.3 | 4.4 | 2.2 | 3.5 |
+
+Single dark stones can still sit close to the water's brightness, as before. Their pale edge and reflection carry them. In greyscale and simulated colour blindness, piles, counts, spires, quartz, rings and reachable landings still differ by shape or number.
+
+### Flashing
+
+Every second frame of a whole board and its release, in both lights. The whole screen's brightness never moved by more than 0.6% of full white between two of them (2.0% before). The share of the screen going light-dark-light three times in one second was at most 2.3%, all of it ripples and moving stones (3.1% before). The common limit is 25%.
+
+### Play
+
+All 16 boards solve by drag and by tap, in the lake and in the flat version. Fifty undos in a row on four boards, undo during the winning move, closing in the middle of a dawn, random touches, and losing the graphics in mid-flight all kept the right position.
+
+### Blind comparison
+
+Filmstrips of one move, old and new, unlabelled and in both orders. AI readers, so a first filter and nothing more. They were working inside this project, so at least one had read the rule; ignore their guesses about it.
+
+- **Round one, four readers: a 2–2 tie.** All four found the new one more beautiful, but two would rather play the old one because its counts and empty places were clearer. Those marks were then made stronger.
+- **Round two, four new readers: 4–0 for the new one.** Legibility 7.3 against 5.5, beauty 7.8 against 6.3, calmness 7.5 against 8.0.
+- The old one still scored slightly calmer, mostly because the new ripples are busier when they overlap. Watch for this in the five-person test.
+- Both have one weakness: a tall pile reaches into the row behind it.
+- After round two the last skip number moved on top of the pile it reaches, because two readers thought it pointed one place too far. That change has not been blind-tested.
+
+### Sources for how water and stones behave
+
+- Skipping stones keep their speed while the path flattens: Bocquet and Clanet, *The mystery of the skipping stone*, Physics World, 2006; Rosellini and others, *Skipping stones*, Journal of Fluid Mechanics 543, 2005
+- Ripples have a slowest speed, about 23 cm/s: Behroozi and Perkins, American Journal of Physics, 2006
+- Wet surfaces look darker: Lekner and Dorf, 1988; Twomey, Bohren and Mergenthaler, 1986
+
 ## Five-person test script
 
 Allow 20 minutes a person, one at a time, on your phone. Choose people who have not seen any of this. These numbers are fixed now, before any data.
@@ -73,8 +126,8 @@ Five people can show you a broken game. They cannot tell you retention.
 
 ## Not tested
 
-- **A real phone.** No frame rates, touch latency, vibration or battery figures. Speed is script time in a slowed desktop browser.
-- **People.** Whether any of this is calming, or fun after ten minutes.
+- **A cheap phone, an iPhone, or the app build.** Speed was measured on one Android phone, in Chrome. Touch delay, vibration, heat and battery were not measured.
+- **People.** Whether any of this is calming, or fun after ten minutes. The new look has only been judged by AI readers from still frames.
 - **Sound by ear.** I wrote and timed it, but have not heard it. Listen on headphones and on the phone speaker.
 - **Saving a picture on your phone.** The page asks you to press and hold the picture. Check that works where you open it.
 - **A 20-second first solve.** A script finishes board 1 of Tarn in 3.3 s. A new player is what the log is for.
