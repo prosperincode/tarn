@@ -44,12 +44,14 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -71,96 +73,152 @@ import com.prosperincode.tarn.picture.Light
 import com.prosperincode.tarn.sound.Senses
 import com.prosperincode.tarn.sound.Silence
 import com.prosperincode.tarn.ui.res.Res
+import com.prosperincode.tarn.ui.res.instrument_sans_regular
 import com.prosperincode.tarn.ui.res.instrument_sans_semibold
 import com.prosperincode.tarn.ui.res.marcellus_regular
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.Font
 import kotlin.math.sin
 
 internal val PLATE = Color(0xFF22323F)
 internal val INK = Color(0xFFFBF3E8)
 internal val ACCENT = Color(0xFFF7DCB9)
+private val MOON_INK = Color(0xFFE6EDFB)
 
 /** The game lives outside Compose. [frame] redraws the board every frame; [turn] redraws the buttons, only when they may change. */
-private class Clock(val stage: Stage) {
+private class Clock(val stage: Stage, val painter: LakePainter) {
     var frame by mutableIntStateOf(0)
         private set
     var turn by mutableIntStateOf(stage.turn)
         private set
     val glass = Glass()
 
-    /** Runs while the app is on screen. */
+    /** Draws once, without moving time on. */
+    fun show() {
+        glass.show()
+        frame++
+        turn = stage.turn
+    }
+
+    /** Runs while the game is on screen and nothing covers it. */
     suspend fun run() {
         var last = 0L
         while (true) withFrameNanos { now ->
             /* the first stones wait for the lake, so nobody misses them coming up */
             if (last != 0L && glass.state != Glass.Is.STARTING) stage.tick((now - last) / 1e9f)
             last = now
-            glass.show()
-            frame++
-            turn = stage.turn
+            show()
         }
     }
 }
 
+private enum class Over { NOTHING, BOARDS, PICTURE }
+
 /**
- * The lake with its board, and the few buttons over it. The release and the boards sheet come in the last step of docs/PORTING.md.
- * [senses]: the phone's speaker and motor. An iPhone has none yet. [quiet]: the phone asks for less motion.
+ * The lake with its board, the few buttons over it, and the two sheets.
+ * [senses]: the phone's speaker and motor. [outlet]: its gallery and other apps. An iPhone has neither yet.
+ * [quiet]: the phone asks for less motion.
  */
 @Composable
-fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, quiet: Boolean) {
+fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outlet: Outlet? = null, quiet: Boolean) {
     val stage = remember(session, senses) { Stage(session, senses) }
     var sound by remember(settings) { mutableStateOf(settings.sound) }
+    var light by remember(settings) { mutableStateOf(settings.light) }
     LaunchedEffect(senses, sound) { senses.sound(sound) }
-    val clock = remember(stage) { Clock(stage) }
-    val serif = FontFamily(Font(Res.font.marcellus_regular))
+    val clock = remember(stage) { Clock(stage, LakePainter(stage, settings.light)) }
+    val faces = Faces(FontFamily(Font(Res.font.marcellus_regular)), FontFamily(Font(Res.font.instrument_sans_regular), Font(Res.font.instrument_sans_semibold, FontWeight.SemiBold)))
+    val studio = rememberStudio(faces.serif)
+    val prints = remember(studio) { Prints(studio) }
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     val top = insets.calculateTopPadding()
     val foot = insets.calculateBottomPadding()
+    var over by remember { mutableStateOf(Over.NOTHING) }
+    val close = { over = Over.NOTHING }
     stage.quiet = quiet
 
-    Box(Modifier.fillMaxSize().background(LAKE), Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().background(plain(light)), Alignment.TopCenter) {
         BoxWithConstraints(Modifier.widthIn(max = 520.dp).fillMaxSize()) {
             val w = maxWidth.value
             val h = maxHeight.value
             remember(stage, w, h, top, foot) { stage.resize(w, h, (top + 50.dp).value, foot.value) }
-            LaunchedEffect(clock) { clock.run() }
+            /* the game waits while a sheet covers it */
+            LaunchedEffect(clock, over) { if (over == Over.NOTHING) clock.run() }
             clock.turn
-            Lake(clock, stage.at, serif)
-            Touch(clock)
-            Bar(serif, top, stage::restart, sound) {
-                sound = !sound
-                settings.sound = sound
+            /* a sheet also covers it for a screen reader */
+            Box(if (over == Over.NOTHING) Modifier.fillMaxSize() else Modifier.fillMaxSize().clearAndSetSemantics { }) {
+                Lake(clock, stage.at, light, faces.serif)
+                Touch(clock)
+                Bar(faces.serif, top, { stage.cancel(); over = Over.BOARDS }, stage::restart, sound) {
+                    sound = !sound
+                    settings.sound = sound
+                }
+                when (stage.phase) {
+                    Phase.PLAY -> Undo(clock, foot, Modifier.align(Alignment.BottomCenter))
+                    Phase.HUSH, Phase.RELEASE -> Unit
+                    Phase.KEEP -> {
+                        End(clock, light, faces, foot, Modifier.align(Alignment.BottomCenter)) { over = Over.PICTURE }
+                        MakeAhead(session, listOf(session.following))
+                    }
+                }
             }
-            when (stage.phase) {
-                Phase.PLAY -> Undo(clock, foot, Modifier.align(Alignment.BottomCenter))
-                Phase.HUSH -> Unit
-                Phase.REST -> End(clock, serif, foot, Modifier.align(Alignment.BottomCenter))
+            when (over) {
+                Over.NOTHING -> Unit
+                Over.BOARDS -> {
+                    val album = remember { session.album(today()) }
+                    MakeAhead(session, listOf(album.days[0], album.endless[0], album.newBonus))
+                    BoardsSheet(
+                        album, session.key, light, prints, faces, maxWidth, foot,
+                        open = { key ->
+                            stage.start(key)
+                            close()
+                        },
+                        choose = {
+                            settings.light = it
+                            light = it
+                            clock.painter.light = it
+                            clock.show()
+                        },
+                        close = close,
+                    )
+                }
+                Over.PICTURE -> session.keepsake(session.key)?.let { PictureSheet(it, prints, outlet, faces, foot, close) }
             }
         }
     }
 }
 
+/** Working out a new board takes a moment, so it is done on another thread before the player can ask for it. */
+@Composable
+private fun MakeAhead(session: Session, keys: List<String>) {
+    LaunchedEffect(session, keys) {
+        for (key in keys) if (key[0] != 'p') withContext(Dispatchers.Default) { Session.boardOf(key) }?.let { session.prepared(key, it) }
+    }
+}
+
+/** What stands behind the plain board, and covers the lake until it is ready. */
+private fun plain(light: Light) = if (light == Light.DAWN) LAKE else NIGHT
 private val LAKE = Brush.verticalGradient(0f to Color(0xFF3A4F60), 0.16f to Color(0xFF8199AB), 0.2f to Color(0xFF5B7288), 1f to PLATE)
+private val NIGHT = Brush.verticalGradient(0f to Color(0xFF131D3A), 0.16f to Color(0xFF6A658F), 0.2f to Color(0xFF3B507C), 1f to Color(0xFF13213C))
 
 @Composable
-private fun Lake(clock: Clock, at: Layout, serif: FontFamily) {
+private fun Lake(clock: Clock, at: Layout, light: Light, serif: FontFamily) {
     val stage = clock.stage
     val glass = clock.glass
     if (glass.state == Glass.Is.MISSING) {
         val measurer = rememberTextMeasurer()
         val density = LocalDensity.current
-        val picture = remember(at, serif, density) { BoardPicture(stage, measurer, serif, density) }
+        val picture = remember(at, light, serif, density) { BoardPicture(stage, light, measurer, serif, density) }
         Canvas(Modifier.fillMaxSize()) {
             clock.frame
             with(picture) { draw() }
         }
         return
     }
-    val painter = remember(stage) { LakePainter(stage, Light.DAWN) }
-    LakeSurface(painter, glass, serif, Modifier.fillMaxSize())
+    LakeSurface(clock.painter, glass, serif, Modifier.fillMaxSize())
     /* covers the lake until its first picture is there, then clears */
     val cover by animateFloatAsState(if (glass.state == Glass.Is.STARTING) 1f else 0f, tween(400))
-    if (cover > 0) Canvas(Modifier.fillMaxSize()) { drawRect(LAKE, alpha = cover) }
+    if (cover > 0) Canvas(Modifier.fillMaxSize()) { drawRect(plain(light), alpha = cover) }
 }
 
 /** Takes the thumb, and shows the one that hints. While nothing here moves it is not drawn again, which leaves the chip to the lake. */
@@ -196,7 +254,7 @@ private fun Touch(clock: Clock) {
 }
 
 @Composable
-private fun Bar(serif: FontFamily, top: Dp, restart: () -> Unit, sound: Boolean, toggle: () -> Unit) {
+private fun Bar(serif: FontFamily, top: Dp, boards: () -> Unit, restart: () -> Unit, sound: Boolean, toggle: () -> Unit) {
     Row(
         Modifier.padding(top = top).fillMaxWidth().height(50.dp).padding(start = 16.dp, end = 4.dp),
         Arrangement.Start,
@@ -204,12 +262,23 @@ private fun Bar(serif: FontFamily, top: Dp, restart: () -> Unit, sound: Boolean,
     ) {
         BasicText("Tarn", Modifier.weight(1f), style = TextStyle(INK, 21.sp, fontFamily = serif))
         Canvas(
+            Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = boards).semantics { contentDescription = "Boards and album" },
+        ) { fourTiles() }
+        Canvas(
             Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = restart).semantics { contentDescription = "Start this board again" },
         ) { roundArrow(8.dp.toPx(), again = true) }
         Canvas(
             Modifier.size(48.dp).clip(CircleShape).toggleable(sound, role = Role.Switch) { toggle() }.semantics { contentDescription = "Sound" },
         ) { note(sound) }
     }
+}
+
+/** The boards sheet in small. */
+private fun DrawScope.fourTiles() {
+    val u = 1.05.dp.toPx()
+    val line = Stroke(1.8f * u)
+    for (x in floatArrayOf(3f, 11.5f)) for (y in floatArrayOf(3f, 12f))
+        drawRoundRect(INK, center + Offset((x - 10) * u, (y - 10) * u), Size(5.5f * u, (if (y < 10) 6f else 5f) * u), CornerRadius(1.5f * u), line)
 }
 
 /** Two joined notes. With the sound off they fade back and a line goes through them. */
@@ -265,8 +334,9 @@ private fun DrawScope.roundArrow(r: Float, again: Boolean = false, alpha: Float 
 }
 
 @Composable
-private fun End(clock: Clock, serif: FontFamily, foot: Dp, modifier: Modifier) {
+private fun End(clock: Clock, light: Light, faces: Faces, foot: Dp, modifier: Modifier, picture: () -> Unit) {
     val stage = clock.stage
+    val ink = if (light == Light.MOON) MOON_INK else INK
     /* they fade in, and wait a moment so a quick tap on undo does not land on one of them */
     val ready = { stage.phaseTime > 0.35f }
     Column(
@@ -278,18 +348,18 @@ private fun End(clock: Clock, serif: FontFamily, foot: Dp, modifier: Modifier) {
         Arrangement.spacedBy(16.dp),
         Alignment.CenterHorizontally,
     ) {
-        BasicText(stage.session.endLine(), style = TextStyle(INK, 19.sp, fontFamily = serif, textAlign = TextAlign.Center))
+        BasicText(stage.session.endLine(), style = TextStyle(ink, 19.sp, fontFamily = faces.serif, textAlign = TextAlign.Center))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Choice("Again", INK, PLATE.copy(alpha = 0.6f), Modifier.weight(1f)) { if (ready()) stage.again() }
-            Choice("Next", PLATE, INK, Modifier.weight(1f)) { if (ready()) stage.next() }
+            Choice("Again", ink, PLATE.copy(alpha = 0.6f), faces, Modifier.weight(1f)) { if (ready()) stage.again() }
+            Choice("Next", PLATE, ink, faces, Modifier.weight(1f)) { if (ready()) stage.next() }
+            Choice("Picture", ink, PLATE.copy(alpha = 0.6f), faces, Modifier.weight(1f)) { if (ready()) picture() }
         }
     }
 }
 
 @Composable
-private fun Choice(text: String, ink: Color, plate: Color, modifier: Modifier, act: () -> Unit) {
-    val sans = FontFamily(Font(Res.font.instrument_sans_semibold, FontWeight.SemiBold))
-    Box(modifier.height(52.dp).clip(RoundedCornerShape(26.dp)).background(plate).clickable(role = Role.Button, onClick = act), Alignment.Center) {
-        BasicText(text, style = TextStyle(ink, 17.sp, FontWeight.SemiBold, fontFamily = sans))
+private fun Choice(text: String, ink: Color, plate: Color, faces: Faces, modifier: Modifier, act: () -> Unit) {
+    Box(modifier.height(52.dp).clip(RoundedCornerShape(26.dp)).background(plate).clickable(role = Role.Button, onClick = act).padding(horizontal = 8.dp), Alignment.Center) {
+        BasicText(text, style = TextStyle(ink, 17.sp, FontWeight.SemiBold, fontFamily = faces.sans), maxLines = 1, autoSize = fitting(17f))
     }
 }

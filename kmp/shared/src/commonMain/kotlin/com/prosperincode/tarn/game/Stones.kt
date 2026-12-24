@@ -1,7 +1,9 @@
 package com.prosperincode.tarn.game
 
 import com.prosperincode.tarn.rules.Board
+import com.prosperincode.tarn.rules.Move
 import com.prosperincode.tarn.rules.Rng
+import com.prosperincode.tarn.rules.Sim
 
 /** What a stone is made of. */
 enum class Kind { PLAIN, QUARTZ, MOSS }
@@ -58,4 +60,16 @@ fun deal(board: Board, number: Int): List<List<Stone>> {
             Stone(id, kind, if (moss) 1.16f else r.between(0.9, 1.07), r.between(-0.045, 0.045))
         }
     }
+}
+
+/** The stones on each cell after [moves], from the [dealt] ones. */
+internal fun gather(board: Board, dealt: List<List<Stone>>, moves: List<Move>): List<List<Stone>> {
+    val now = dealt.toMutableList()
+    val sim = Sim(board)
+    for (m in moves) {
+        val to = sim.apply(m)
+        now[to] = now[to] + now[m.cell]
+        now[m.cell] = emptyList()
+    }
+    return now
 }

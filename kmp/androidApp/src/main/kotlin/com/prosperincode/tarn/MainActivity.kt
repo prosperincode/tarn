@@ -32,7 +32,8 @@ class MainActivity : ComponentActivity() {
         speaker = Speaker(applicationContext)
         /* the volume keys change the game, not the ringer */
         volumeControlStream = AudioManager.STREAM_MUSIC
-        setContent { TarnApp(session, choices, speaker, quiet) }
+        val gallery = Gallery(this)
+        setContent { TarnApp(session, choices, speaker, gallery, quiet) }
     }
 
     /* onStop would be too late: it waits until the next screen has settled, which can take seconds */
@@ -59,4 +60,5 @@ private class PrefsStore(private val prefs: SharedPreferences) : Store {
 
     /* written in the background, so a save never holds up a frame. Android finishes it before it stops the app */
     override fun put(key: String, value: String) = prefs.edit().putString(key, value).apply()
+    override fun keys(): Set<String> = prefs.all.keys
 }

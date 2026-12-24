@@ -1,5 +1,6 @@
 package com.prosperincode.tarn.game
 
+import com.prosperincode.tarn.picture.Light
 import com.prosperincode.tarn.rules.Move
 import com.prosperincode.tarn.rules.PATH_BOARDS
 import com.prosperincode.tarn.rules.Rng
@@ -14,6 +15,7 @@ private class MapStore(val map: MutableMap<String, String> = HashMap()) : Store 
     override fun put(key: String, value: String) {
         map[key] = value
     }
+    override fun keys(): Set<String> = map.keys
 }
 
 class PlayTest {
@@ -138,8 +140,8 @@ class PlayTest {
         t.undo()
         assertEquals(1, Session(store).moves.size)
         drag(t, s.board.sol.last())
-        repeat(300) { t.tick(1 / 60f) }
-        assertEquals(Phase.REST, t.phase)
+        repeat(600) { t.tick(1 / 60f) }
+        assertEquals(Phase.KEEP, t.phase)
         t.undo()
         assertEquals("p1", Session(store).key, "a board at rest stays finished")
     }
@@ -161,7 +163,7 @@ class PlayTest {
                     10 -> if (r.int(0, 20) == 0) t.cancel() else if (r.int(0, 40) == 0) t.resize(411f, 890f, 74f, 24f)
                     else -> repeat(r.int(1, 30)) { t.tick(r.int(1, 90) / 1000f) }
                 }
-                if (t.phase == Phase.REST) t.again()
+                if (t.phase == Phase.KEEP) t.again()
                 val seen = IntArray(s.sim.size) { t.piles[it].stones.size }
                 for (f in t.flights) seen[f.to] += f.stones.size
                 assertEquals(s.sim.stones(), seen.toList(), "$key, step $it")
@@ -204,5 +206,98 @@ class PlayTest {
         val s = Session(MapStore(hashMapOf("now" to "p5 0 42 999 zz 200")))
         assertEquals("p5" to listOf(Move(4, 2)), s.key to s.moves)
         for (odd in listOf("p5", "p5 0 ", "p5 0 x", "p5 0 42  200", "p5 0 -10")) assertEquals("p5", Session(MapStore(hashMapOf("now" to odd))).key, "'$odd'")
+    }
+
+    private fun Session.finish(key: String) = start(key).also { board.sol.forEach(::play) }
+
+    @Test
+    fun aFinishedBoardKeepsItsPictureInTheLightItWasFinishedIn() {
+        val store = MapStore()
+        val choices = Settings(store)
+        val s = Session(store, choices)
+        choices.light = Light.MOON
+        for (key in listOf("p15", "d20270104", "e3", "b2")) {
+            s.finish(key)
+            val got = Session(store).keepsake(key)!!
+            assertEquals(Light.MOON, got.light)
+            assertEquals(s.board.stones.sum(), got.stones.size, key)
+            /* the same stones as on the lake, in the same order */
+            val t = Stage(Session(MapStore()))
+            t.start(key)
+            t.session.board.sol.dropLast(1).forEach(t.session::play)
+            val m = t.session.board.sol.last()
+            val dealt = gather(t.session.board, deal(t.session.board, key.drop(1).toInt()), t.session.moves)
+            assertEquals((dealt[t.session.sim.land(m.cell, m.dir)] + dealt[m.cell]).map { it.id to it.kind }, got.stones.map { it.id to it.kind })
+        }
+        choices.light = Light.DAWN
+        s.finish("p15")
+        assertEquals(Light.DAWN, s.keepsake("p15")!!.light, "the latest finish is the one that is kept")
+        assertEquals(Light.MOON, s.keepsake("e3")!!.light, "and the others stay as they were")
+        for (bad in listOf("", "dawn", "dawn x", "dawn 1:0:1000", "dawn 1:9:1000:0", "dawn -1:0:1000:0", "dawn 1:0:0:0")) assertNull(Keepsake.read(bad), "'$bad'")
+    }
+
+    @Test
+    fun theSheetShowsEveryKindOfBoard() {
+        val store = MapStore()
+        val s = Session(store)
+        s.album(20261224).let {
+            assertEquals(listOf("d20261224"), it.days)
+            assertEquals((0..15).map { i -> "p$i" }, it.path)
+            assertEquals(listOf("e1"), it.endless)
+            assertEquals("b1" to emptyList(), it.newBonus to it.bonus)
+            assertEquals(emptyMap(), it.finished)
+        }
+        for (key in listOf("p2", "d20261222", "d20261224", "d20261223", "e1", "e2", "e10")) s.finish(key)
+        s.start("b1")
+        s.finish("b2")
+        store.map["done.p5"] = "3"
+        val a = s.album(20261224)
+        assertEquals(listOf("d20261224", "d20261223", "d20261222"), a.days)
+        assertEquals(listOf("e11", "e10", "e2", "e1"), a.endless)
+        assertEquals("b3" to listOf("b2", "b1"), a.newBonus to a.bonus)
+        assertEquals(setOf("p2", "p5", "d20261222", "d20261223", "d20261224", "e1", "e2", "e10", "b2"), a.finished.keys)
+        assertTrue(a.finished.getValue("p2") != null)
+        assertNull(a.finished.getValue("p5"), "finished before pictures were kept")
+    }
+
+    @Test
+    fun closingDuringTheReleaseLosesNothing() {
+        for (calm in listOf(false, true)) for (wait in listOf(1, 40, 90, 200, 400)) {
+            val store = MapStore()
+            val s = Session(store)
+            val t = Stage(s).apply { quiet = calm; resize(390f, 844f, 74f, 24f) }
+            t.start("p4")
+            for (m in s.board.sol) drag(t, m)
+            repeat(wait) { t.tick(1 / 60f) }
+            val again = Session(store)
+            assertEquals("p5", again.key)
+            assertTrue(again.keepsake("p4") != null)
+        }
+    }
+
+    @Test
+    fun aTapSkipsTheReleaseButNotAtOnce() {
+        val t = Stage(Session(MapStore())).apply { resize(390f, 844f, 74f, 24f) }
+        t.session.board.sol.forEach { drag(t, it) }
+        while (t.phase != Phase.RELEASE) t.tick(1 / 60f)
+        fun touch() { t.down(200f, 300f); t.up(); t.tick(1 / 60f) }
+        repeat(60) { touch() }
+        assertEquals(Phase.RELEASE, t.phase)
+        repeat(20) { t.tick(1 / 60f) }
+        touch()
+        assertEquals(Phase.KEEP to 1f, t.phase to t.evening)
+        touch()
+        assertEquals("p0", t.session.key, "a tap on the picture does nothing")
+    }
+
+    @Test
+    fun aBoardMadeAheadIsTheSameBoard() {
+        val s = Session(MapStore()).apply { finish("e1") }
+        s.prepared(s.following, Session.boardOf(s.following)!!)
+        s.next()
+        assertEquals("e2" to Session.boardOf("e2"), s.key to s.board)
+        val slow = (1..80).map { "e$it" } + (1..80).map { "b$it" } + (1..28).flatMap { listOf("d202701${it + 10}", "d202702${if (it < 10) "0" else ""}$it") }
+        val ms = slow.map { k -> System.nanoTime().let { Session.boardOf(k); (System.nanoTime() - it) / 1e6 } }.sorted()
+        println("TIMING making a board: typical ${ms[ms.size / 2]} ms, slowest ${ms.last()} ms")
     }
 }

@@ -31,12 +31,12 @@ I ran every step but the last here, and the project was created with the game in
 |---|---|
 | `game/` | The whole game. Also the folder Capacitor puts in the app |
 | `game/js/` | `app.js` (settings), `native.js` (phone bridge), `core.js` (sound, storage, helpers), `kit.js` (undo, saving, boards, the end of a board), `rules.js` (rules only, no drawing), `art.js` (colours, piles and the flat pictures), `lake.js` (the lake, drawn with WebGL2), `view.js` (touch, motion, drawing), `levels.js`, `game.js` (this game's settings and text), `shell.js` (page, bar, boards sheet) |
-| `kmp/` | The native port, in Kotlin Multiplatform. `shared/` has the rules, boards, undo, saving, touch, motion, water, and what is heard and when, with tests and no drawing. `ui/` draws, `androidApp/` starts it and has the speaker and the vibration motor. So far every board can be played on the living lake, with all its motion, sound and vibration: no release or boards sheet yet. An iPhone still shows a plain board and is silent, because the lake needs rewriting in Metal and the sound needs a player of its own |
+| `kmp/` | The native port, in Kotlin Multiplatform. `shared/` has the rules, boards, undo, saving, touch, motion, water, and what is heard and when, with tests and no drawing. `ui/` draws, `androidApp/` starts it and has the speaker, the vibration motor and the way to the phone's gallery. On Android the whole game is there: every board on the living lake, the sunrise release, the finished pictures, and the boards sheet with the daily, endless and bonus boards and both lights. It has no ads yet. An iPhone still shows a plain board, a plain release and plain pictures, and is silent, because the lake needs rewriting in Metal and the sound needs a player of its own |
 | `data/levels.json` | The 16 path boards |
 | `data/boards.json` | 31 daily, 60 endless and 12 bonus boards, already made |
 | `data/golden.json` | Every step of every board, for checking a port |
-| `data/motion.json` | How everything moves in the web game, recorded frame by frame, with every sound and vibration, for checking a port |
-| `data/picture.json` | What the web game asks the lake to draw at 71 moments, for checking a port |
+| `data/motion.json` | How everything moves in the web game, recorded frame by frame from the first touch to the end of the release, with the light, the water, and every sound and vibration, for checking a port |
+| `data/picture.json` | What the web game asks the lake to draw at 218 moments, and for three finished pictures, for checking a port |
 | `docs/GAME_SPEC.md` | Rules, boards, touch, saving, every line of text |
 | `docs/LOOK_MOTION_SOUND.md` | Colours, layout, timings, drawing order, sound and vibration |
 | `docs/PORTING.md` | Which platform, how, what goes wrong, and how to know it is done |

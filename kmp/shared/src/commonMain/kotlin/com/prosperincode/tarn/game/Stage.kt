@@ -2,7 +2,6 @@ package com.prosperincode.tarn.game
 
 import com.prosperincode.tarn.rules.Board.Companion.NONE
 import com.prosperincode.tarn.rules.Move
-import com.prosperincode.tarn.rules.Sim
 import com.prosperincode.tarn.sound.Score
 import com.prosperincode.tarn.sound.Senses
 import com.prosperincode.tarn.sound.Silence
@@ -88,8 +87,11 @@ enum class Phase {
     /** Everything holds still for a moment. */
     HUSH,
 
-    /** The board is finished and the player chooses what is next. */
-    REST,
+    /** The sun comes up. A tap skips to the end of it. */
+    RELEASE,
+
+    /** The finished picture, and the player chooses what is next. */
+    KEEP,
 }
 
 /**
@@ -126,6 +128,20 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
     var rise = 0f
         private set
 
+    /** How far the eye has come down to the lake in the release, 0 to 1. */
+    private var tilt = 0f
+
+    /** On the way back up from a finished picture to the next board, 1 to 0. The new stones wait for it. */
+    var come = 0f
+        private set
+
+    /** How far the picture is from the board, 0, to the finished cairn, 1. The hour, the eye and the cairn all follow this one number. */
+    val evening: Float
+        get() = max(if (phase == Phase.KEEP) 1f else if (phase == Phase.RELEASE) tilt else 0f, come * come * (3 - 2 * come))
+
+    /** The finished cairn is on its way to its place in the picture, or there. */
+    val finished: Boolean get() = phase == Phase.RELEASE || phase == Phase.KEEP
+
     /** How far the board has come, 0 to 1. The dawn follows it, and undo takes it back. */
     var progress = 0f
         private set
@@ -154,14 +170,16 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         marks.clear()
         beads.clear()
         at = Layout(session.board, w, h, top, foot)
-        water = Water(at, session.board.rock)
+        water = Water(at, session.board.rock, if (::water.isInitialized) water else null)
         settlePiles(false)
     }
 
     /** Lays out the board the session has open. */
     private fun open() {
+        come = if (phase == Phase.KEEP && !quiet) 1f else 0f
         home = deal(session.board, session.key.drop(1).toInt())
         phase = Phase.PLAY
+        tilt = 0f
         phaseTime = 0f
         idle = 0f
         rise = if (quiet) 1f else 0f
@@ -178,8 +196,11 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         open()
     }
 
-    fun again() {
-        session.start(session.key)
+    fun again() = start(session.key)
+
+    /** Opens any board, from its beginning. */
+    fun start(key: String) {
+        session.start(key)
         open()
     }
 
@@ -211,15 +232,8 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
 
     /** Rebuilds the piles from the move list, so undo and resume always agree with the rules. [bob]: piles that changed bob. */
     private fun settlePiles(bob: Boolean) {
-        val now = home.toMutableList()
-        val sim = Sim(session.board)
-        for (m in session.moves) {
-            val to = sim.apply(m)
-            now[to] = now[to] + now[m.cell]
-            now[m.cell] = emptyList()
-        }
         val old = piles
-        piles = now.mapIndexed { i, st -> Pile(i).also { it.stones = st } }
+        piles = gather(session.board, home, session.moves).mapIndexed { i, st -> Pile(i).also { it.stones = st } }
         flights.clear()
         if (bob) for (p in piles) if (p.stones.isNotEmpty() && p.stones.size != old[p.cell].stones.size) {
             p.z = -5f
@@ -232,6 +246,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
 
     fun down(x: Float, y: Float) {
         idle = 0f
+        if (phase == Phase.RELEASE && phaseTime > SKIP_AFTER) phaseTime = max(phaseTime, length)
         if (phase != Phase.PLAY || session.solved) return
         touching = true
         thumb.press(at, x, y)
@@ -378,7 +393,11 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         time += dt
         phaseTime += dt
         idle += dt
-        if (phase == Phase.HUSH && phaseTime > if (quiet) 0.3f else 0.45f) enter(Phase.REST)
+        if (phase == Phase.HUSH && phaseTime > if (quiet) 0.3f else 0.45f) {
+            enter(Phase.RELEASE)
+            score.release(session.landings())
+        }
+        if (phase == Phase.RELEASE && phaseTime > length) enter(Phase.KEEP)
         glow += ((if (session.stuck) 1f else 0f) - glow) * min(1f, dt * 2.5f)
         fly(dt)
         for (i in piles.indices) if (piles[i].stones.isNotEmpty()) spring(piles[i], dt)
@@ -388,11 +407,23 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         fall(dt)
         water.tick(dt)
         progress += (goal() - progress) * min(1f, dt * 1.5f)
-        if (rise < 1) rise = min(1f, rise + dt / if (touching) 0.15f else 0.8f)
+        if (come > 0) come = max(0f, come - dt / if (touching) 0.35f else 1.1f)
+        else if (rise < 1) rise = min(1f, rise + dt / if (touching) 0.15f else 0.8f)
+        if (phase == Phase.RELEASE) release()
         if (phase == Phase.PLAY && session.solved && settled()) {
             enter(Phase.HUSH)
             score.hush()
         }
+    }
+
+    /** How long the release takes. */
+    private val length: Float get() = if (quiet) 2.2f else 4.2f
+
+    /** One last ring of water, then the eye comes down to the lake as the sun lifts. */
+    private fun release() {
+        if (phaseTime == 0f) session.sim.way().let { water.drop(at.x(it), at.y(it), 2f) }
+        val t = (phaseTime / if (quiet) 1.5f else 3.1f).coerceIn(0f, 1f)
+        tilt = t * t * t * (t * (t * 6 - 15) + 10)
     }
 
     private fun enter(next: Phase) {
@@ -526,7 +557,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
     }
 
     /** How far the [nth] of [of] piles has come up out of the lake, 0 to 1. One follows another. */
-    fun risen(nth: Int, of: Int): Float = if (quiet) 1f else (rise * 1.7f - nth * (0.7f / max(1, of))).coerceIn(0f, 1f)
+    fun risen(nth: Int, of: Int): Float = if (quiet || finished) 1f else if (come > 0) 0f else (rise * 1.7f - nth * (0.7f / max(1, of))).coerceIn(0f, 1f)
 
     /** How far that pile is still below the water, in dp. */
     fun sunk(p: Pile, nth: Int, of: Int): Float = (1 - risen(nth, of)).pow(3) * at.u * (0.42f + p.stones.height())
@@ -534,6 +565,9 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
     companion object {
         /** Seconds for one skip. */
         const val SKIP = 0.185f
+
+        /** Seconds into the release before a tap skips it, so the tap that finished the board never does. */
+        private const val SKIP_AFTER = 1.2f
 
         /** Seconds a mark on the water lasts. */
         const val MARK = 1.3f

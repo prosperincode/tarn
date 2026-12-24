@@ -66,8 +66,8 @@ class Score(private val to: Senses) {
     fun hush() = to.drone(null)
 
     /**
-     * The release: a deep note, the player's own [landings] again, then a chord. Nothing calls this yet, because the scene it
-     * belongs to comes in the next step of docs/PORTING.md.
+     * The release: a deep note, the player's own [landings] again, then a chord. Each waits for its own
+     * moment, so skipping the picture does not cut the music short.
      */
     fun release(landings: List<Int>) {
         to.play(deep)

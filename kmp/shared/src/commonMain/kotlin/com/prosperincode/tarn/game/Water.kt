@@ -12,7 +12,7 @@ import kotlin.math.roundToInt
  * The lake's surface: a plain wave equation on a grid 112 columns wide, stepped 60 times a second whatever the screen does.
  * Waves break around spires and fade before the edge.
  */
-class Water(private val at: Layout, rock: List<Int>) {
+class Water(private val at: Layout, rock: List<Int>, before: Water? = null) {
     val columns = 112
     private val gx = at.w / columns
     private val gy = gx * 0.62f
@@ -29,7 +29,9 @@ class Water(private val at: Layout, rock: List<Int>) {
     /** Seconds until the water is still. */
     var live = 0f
         private set
-    private var owed = 0f
+
+    /** Time not yet stepped through. It carries on from the board [before]. */
+    private var owed: Float = before?.owed ?: 0f
 
     /** Goes up whenever [slopes] changes. */
     var version = 0

@@ -25,9 +25,7 @@ import kotlin.math.roundToInt
 @Composable
 internal actual fun LakeSurface(painter: LakePainter, glass: Glass, serif: FontFamily, modifier: Modifier) {
     val context = LocalContext.current
-    val able = remember(context) {
-        (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).deviceConfigurationInfo.reqGlEsVersion >= 0x30000
-    }
+    val able = remember(context) { canDrawLake(context) }
     if (!able) {
         SideEffect { glass.state = Glass.Is.MISSING }
         return
@@ -40,6 +38,9 @@ internal actual fun LakeSurface(painter: LakePainter, glass: Glass, serif: FontF
         onRelease = { glass.show = {} },
     )
 }
+
+internal fun canDrawLake(context: Context): Boolean =
+    (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).deviceConfigurationInfo.reqGlEsVersion >= 0x30000
 
 /**
  * Three frames go round: the game fills one, the chip draws another, and the newest finished one waits between them. So neither

@@ -3,6 +3,7 @@ package com.prosperincode.tarn.ui
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -18,12 +19,16 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
 import com.prosperincode.tarn.game.Flight
+import com.prosperincode.tarn.game.Keepsake
 import com.prosperincode.tarn.game.Stage.Hint
 import com.prosperincode.tarn.game.Kind
 import com.prosperincode.tarn.game.Pile
 import com.prosperincode.tarn.game.Stage
 import com.prosperincode.tarn.game.Stone
 import com.prosperincode.tarn.game.height
+import com.prosperincode.tarn.picture.LakeFrame
+import com.prosperincode.tarn.picture.LakePen
+import com.prosperincode.tarn.picture.Light
 import com.prosperincode.tarn.rules.Board.Companion.NONE
 import kotlin.math.PI
 import kotlin.math.cos
@@ -45,18 +50,22 @@ private const val TALL = 0.905f
  * One board in plain shapes, for a phone that cannot draw the lake. Every special thing has its own shape as well as its own colour.
  * Works in pixels. Everything it needs is made once here, because making things while drawing costs late frames.
  */
-internal class BoardPicture(private val stage: Stage, private val measurer: TextMeasurer, private val serif: FontFamily, density: Density) {
+internal class BoardPicture(private val stage: Stage, light: Light, private val measurer: TextMeasurer, private val serif: FontFamily, density: Density) {
     private val board = stage.session.board
     private val at = stage.at
     private val d = density.density
     private val u = at.u * d
     private val y0 = u * 0.1f
+    private val pebbles = PlainStones(u, d)
+    private val evening = PlainEvening(light, at.w * d, at.h * d)
+
+    /** How strongly everything but the finished cairn still shows. */
+    private var fade = 1f
     private val first = board.stones.count { it > 0 }
     private val thin = Stroke(1.9f * d)
     private val thinEdge = Stroke(3.9f * d)
     private val wide = Stroke(3.4f * d)
     private val wideEdge = Stroke(5.4f * d)
-    private val rim = Stroke(1.2f * d)
 
     private val countRadius = max(11f * d, u * 0.17f) * 1.2f
     private val stepRadius = u * 0.19f
@@ -65,25 +74,17 @@ internal class BoardPicture(private val stage: Stage, private val measurer: Text
     private val steps = arrayOfNulls<TextLayoutResult>(most)
     private val sizing = density
 
-    private val spireDark = shape(-0.3f, 0.18f, -0.05f, -0.8f, 0.08f, -0.62f, 0.3f, 0.18f)
-    private val spireLight = shape(-0.05f, -0.8f, 0.08f, -0.62f, 0.3f, 0.18f, 0.04f, 0.18f)
-    private val crystal = shape(-0.17f, -0.06f, 0f, -0.42f, 0.17f, -0.06f, 0f, 0.09f)
-    private val crystalLight = shape(-0.13f, -0.07f, 0f, -0.36f, 0f, 0.05f)
-    private val crystalDark = shape(0.13f, -0.07f, 0f, -0.36f, 0f, 0.05f)
-    private val tuft = shape(-0.035f, 0f, 0f, 0.09f, 0.035f, 0f)
-
-    /* corners in cells */
-    private fun shape(vararg xy: Float) = Path().apply {
-        moveTo(xy[0] * u, xy[1] * u)
-        for (k in 2 until xy.size step 2) lineTo(xy[k] * u, xy[k + 1] * u)
-        close()
-    }
+    private val spireDark = pebbles.shape(-0.3f, 0.18f, -0.05f, -0.8f, 0.08f, -0.62f, 0.3f, 0.18f)
+    private val spireLight = pebbles.shape(-0.05f, -0.8f, 0.08f, -0.62f, 0.3f, 0.18f, 0.04f, 0.18f)
 
     private fun x(cell: Int) = at.x(cell) * d
     private fun y(cell: Int) = at.y(cell) * d
 
     fun DrawScope.draw() {
         val sim = stage.session.sim
+        val e = stage.evening
+        fade = 1 - (e * 3).coerceIn(0f, 1f)
+        with(evening) { draw(e) }
         for (i in 0 until sim.size) if (stage.piles[i].stones.isEmpty() && i !in board.rock) hoop(x(i), y(i) + y0, u * 0.11f, 0.86f, false)
         if (board.ring != NONE) {
             hoop(x(board.ring), y(board.ring) + y0, u * 0.54f, 0.95f, false)
@@ -93,7 +94,7 @@ internal class BoardPicture(private val stage: Stage, private val measurer: Text
         for (k in stage.marks.indices) {
             val m = stage.marks[k]
             val q = 1 - m.age / Stage.MARK
-            if (q > 0) oval(ACCENT, m.x * d, m.y * d, u * 0.1f * (0.7f + 0.3f * q), 0.6f, q * 0.9f)
+            if (q > 0) oval(ACCENT, m.x * d, m.y * d, u * 0.1f * (0.7f + 0.3f * q), 0.6f, q * 0.9f * fade)
         }
         val active = stage.thumb.active
         if (active != NONE) reach(active)
@@ -103,8 +104,8 @@ internal class BoardPicture(private val stage: Stage, private val measurer: Text
         for (row in 0 until board.h) {
             for (i in row * board.w until (row + 1) * board.w) {
                 if (i in board.rock) translate(x(i), y(i)) {
-                    drawPath(spireDark, EDGE)
-                    drawPath(spireLight, Color(0xFF6F7F8B))
+                    drawPath(spireDark, EDGE, fade)
+                    drawPath(spireLight, Color(0xFF6F7F8B), fade)
                 }
                 if (stage.piles[i].stones.isNotEmpty()) resting(stage.piles[i], nth++)
             }
@@ -119,17 +120,12 @@ internal class BoardPicture(private val stage: Stage, private val measurer: Text
         if (active != NONE && stage.thumb.aim != NONE) numbers(active, stage.thumb.aim)
         for (k in stage.beads.indices) {
             val b = stage.beads[k]
-            oval(RIM, b.x * d, (b.y - b.z) * d, b.r * d, 1f, 0.8f)
+            oval(RIM, b.x * d, (b.y - b.z) * d, b.r * d, 1f, 0.8f * fade)
         }
     }
 
-    private fun DrawScope.oval(c: Color, x: Float, y: Float, r: Float, squash: Float, alpha: Float = 1f, stroke: Stroke? = null) {
-        val corner = Offset(x - r, y - r * squash)
-        val size = Size(r * 2, r * 2 * squash)
-        if (stroke == null) drawOval(c, corner, size, alpha) else drawOval(c, corner, size, alpha, stroke)
-    }
-
-    private fun DrawScope.hoop(x: Float, y: Float, r: Float, a: Float, bold: Boolean) {
+    private fun DrawScope.hoop(x: Float, y: Float, r: Float, strong: Float, bold: Boolean) {
+        val a = strong * fade
         oval(DISC, x, y, r, 0.5f, a * 0.5f, if (bold) wideEdge else thinEdge)
         oval(ACCENT, x, y, r, 0.5f, a, if (bold) wide else thin)
     }
@@ -141,9 +137,18 @@ internal class BoardPicture(private val stage: Stage, private val measurer: Text
         val sunk = stage.sunk(p, nth, first)
         val up = (p.lift + p.z * 0.8f + bob - sunk) * d
         val gap = (p.z * 0.1f).coerceIn(0f, 2f) * d
+        val lean = p.lean * u * 0.05f
+        if (stage.finished) {
+            val e = stage.evening
+            val size = lerp(1f, LakePen.cairnSize(at.w, at.h, p.stones) / at.u, e)
+            translate((at.w * d * LakePen.CAIRN_ACROSS - x) * e, (at.h * d * LakePen.CAIRN_DOWN - y) * e) {
+                scale(size, Offset(x, y)) { with(pebbles) { pile(p.stones, x, y, up, lean, gap, 0f) } }
+            }
+            return
+        }
         oval(DISC, x, y + u * 0.03f, u * 0.5f, 0.42f, if (sunk > 0) 0f else 0.34f)
-        if (sunk > 0) clipRect(bottom = y + u * 0.12f) { stones(p.stones, x, y, up, p.lean * u * 0.05f, gap, 0f) }
-        else stones(p.stones, x, y, up, p.lean * u * 0.05f, gap, 0f)
+        if (sunk > 0) clipRect(bottom = y + u * 0.12f) { with(pebbles) { pile(p.stones, x, y, up, lean, gap, 0f) } }
+        else with(pebbles) { pile(p.stones, x, y, up, lean, gap, 0f) }
     }
 
     private fun DrawScope.flying(f: Flight) {
@@ -154,41 +159,13 @@ internal class BoardPicture(private val stage: Stage, private val measurer: Text
         var lean = 0f
         if (!f.home) lean = -side * 0.55f * d * cos(f.t * PI.toFloat()) + if (f.skip == 0) f.lean * u * 0.05f * (1 - f.t) else 0f
         oval(DISC, x, y, u * 0.42f, 0.42f, 0.34f)
-        stones(f.stones, x, y, f.z * d, lean, arc * 1.1f * d, if (f.home) 0f else -side * 0.1f * arc)
-    }
-
-    /* the same stacking as pile() in art.js */
-    private fun DrawScope.stones(list: List<Stone>, x: Float, y: Float, lift: Float, lean: Float, gap: Float, turn: Float) {
-        var up = 0f
-        for (i in list.indices) {
-            val s = list[i]
-            val b = s.tall * u
-            up += b * if (i == 0) 0.5f else 0.93f
-            val cx = x + s.dx * u + lean * i * i * 0.5f
-            val cy = y - (up + lift + gap * i) * TALL
-            rotateRad(-(s.turn + turn + lean / d * i * 0.012f), Offset(cx, cy)) { stone(s, cx, cy) }
-            up += b * 0.93f
-        }
-    }
-
-    private fun DrawScope.stone(s: Stone, x: Float, y: Float) {
-        val r = s.across * u
-        val squash = if (s.kind == Kind.QUARTZ) 0.62f else 0.51f
-        oval(EDGE, x, y + 1.4f * d, r + 0.8f * d, squash)
-        oval(if (s.kind == Kind.MOSS) MOSS else if (s.kind == Kind.QUARTZ) QUARTZ else TONES[s.id % TONES.size], x, y, r, squash)
-        drawArc(RIM, 190f, 160f, false, Offset(x - r, y - r * squash), Size(r * 2, r * 2 * squash), 0.75f, rim)
-        if (s.kind == Kind.MOSS) for (t in -3..3) translate(x + t * r * 0.28f, y + r * (0.36f - t * t * 0.026f)) { drawPath(tuft, TUFT) }
-        if (s.kind == Kind.QUARTZ) translate(x, y) {
-            drawPath(crystal, EDGE)
-            drawPath(crystalLight, Color.White)
-            drawPath(crystalDark, Color(0xFFCAD8E6))
-        }
+        with(pebbles) { pile(f.stones, x, y, f.z * d, lean, arc * 1.1f * d, if (f.home) 0f else -side * 0.1f * arc) }
     }
 
     /** The number stands in the water under its pile. If a tall pile in front would cover it, it moves to the side. */
     private fun DrawScope.count(p: Pile) {
         val n = p.stones.size
-        if (n < 2 || stage.sunk(p, 0, first) > 0) return
+        if (n < 2 || fade <= 0 || stage.sunk(p, 0, first) > 0) return
         var x = x(p.cell) + p.dx * d
         var y = y(p.cell) + p.dy * d
         var covered = false
@@ -234,12 +211,100 @@ internal class BoardPicture(private val stage: Stage, private val measurer: Text
     }
 
     private fun DrawScope.number(made: Array<TextLayoutResult?>, n: Int, x: Float, y: Float, r: Float, disc: Color, ink: Color) {
-        oval(disc, x, y, r, 1f)
+        oval(disc, x, y, r, 1f, fade)
         /* sized in pixels, not by the phone's text size: the number has to stay inside its disc */
         val t = made[n] ?: measurer.measure(n.toString(), TextStyle(ink, with(sizing) { (r * 1.45f).toSp() }, fontFamily = serif)).also { made[n] = it }
-        drawText(t, topLeft = Offset(x - t.size.width / 2f, y - t.size.height / 2f))
+        drawText(t, topLeft = Offset(x - t.size.width / 2f, y - t.size.height / 2f), alpha = fade)
     }
 }
+
+/** Stones in plain shapes, for cells [u] pixels wide on a screen with [d] pixels for each dp. */
+private class PlainStones(private val u: Float, private val d: Float) {
+    private val rim = Stroke(1.2f * d)
+
+    private val crystal = shape(-0.17f, -0.06f, 0f, -0.42f, 0.17f, -0.06f, 0f, 0.09f)
+    private val crystalLight = shape(-0.13f, -0.07f, 0f, -0.36f, 0f, 0.05f)
+    private val crystalDark = shape(0.13f, -0.07f, 0f, -0.36f, 0f, 0.05f)
+    private val tuft = shape(-0.035f, 0f, 0f, 0.09f, 0.035f, 0f)
+
+    /* corners in cells */
+    fun shape(vararg xy: Float) = Path().apply {
+        moveTo(xy[0] * u, xy[1] * u)
+        for (k in 2 until xy.size step 2) lineTo(xy[k] * u, xy[k + 1] * u)
+        close()
+    }
+
+    /* the same stacking as pile() in art.js */
+    fun DrawScope.pile(list: List<Stone>, x: Float, y: Float, lift: Float, lean: Float, gap: Float, turn: Float) {
+        var up = 0f
+        for (i in list.indices) {
+            val s = list[i]
+            val b = s.tall * u
+            up += b * if (i == 0) 0.5f else 0.93f
+            val cx = x + s.dx * u + lean * i * i * 0.5f
+            val cy = y - (up + lift + gap * i) * TALL
+            rotateRad(-(s.turn + turn + lean / d * i * 0.012f), Offset(cx, cy)) { stone(s, cx, cy) }
+            up += b * 0.93f
+        }
+    }
+
+    private fun DrawScope.stone(s: Stone, x: Float, y: Float) {
+        val r = s.across * u
+        val squash = if (s.kind == Kind.QUARTZ) 0.62f else 0.51f
+        oval(EDGE, x, y + 1.4f * d, r + 0.8f * d, squash)
+        oval(if (s.kind == Kind.MOSS) MOSS else if (s.kind == Kind.QUARTZ) QUARTZ else TONES[s.id % TONES.size], x, y, r, squash)
+        drawArc(RIM, 190f, 160f, false, Offset(x - r, y - r * squash), Size(r * 2, r * 2 * squash), 0.75f, rim)
+        if (s.kind == Kind.MOSS) for (t in -3..3) translate(x + t * r * 0.28f, y + r * (0.36f - t * t * 0.026f)) { drawPath(tuft, TUFT) }
+        if (s.kind == Kind.QUARTZ) translate(x, y) {
+            drawPath(crystal, EDGE)
+            drawPath(crystalLight, Color.White)
+            drawPath(crystalDark, Color(0xFFCAD8E6))
+        }
+    }
+}
+
+/** The finished picture's sky, sun and water in plain shapes, [w] by [h] pixels. */
+private class PlainEvening(light: Light, private val w: Float, private val h: Float) {
+    private val hues = FloatArray(Light.SIZE).also { light.at(1f, it) }
+    private fun hue(at: Int) = Color(hues[at], hues[at + 1], hues[at + 2])
+    private val horizon = h * LakePen.SKY
+    private val sky = Brush.verticalGradient(0f to hue(Light.SKY0), 0.58f to hue(Light.SKY1), 1f to hue(Light.SKY2), endY = horizon)
+    private val water = Brush.verticalGradient(0f to hue(Light.MIST), 0.3f to hue(Light.MID), 1f to hue(Light.DEEP), startY = horizon, endY = h)
+    private val sun = Offset(w * LakeFrame.SUN_ACROSS, horizon - w * hues[Light.SUN_HEIGHT])
+    private val glow = Brush.radialGradient(listOf(hue(Light.SUN), hue(Light.SUN).copy(alpha = 0f)), sun, w * 0.5f)
+    private val disc = hue(Light.SUN)
+
+    fun DrawScope.draw(alpha: Float) {
+        if (alpha <= 0) return
+        drawRect(sky, Offset.Zero, Size(w, horizon), alpha)
+        drawRect(glow, Offset.Zero, Size(w, horizon), alpha * 0.8f)
+        drawCircle(disc, w * 0.055f, sun, alpha)
+        drawRect(water, Offset(0f, horizon), Size(w, h - horizon), alpha)
+    }
+}
+
+/** A finished picture in plain shapes, for a phone that cannot draw the lake. */
+internal class PlainPicture(keepsake: Keepsake, w: Float, h: Float, density: Float) {
+    private val evening = PlainEvening(keepsake.light, w, h)
+    private val u = LakePen.cairnSize(w, h, keepsake.stones)
+    private val pebbles = PlainStones(u, density * w / 540)
+    private val stones = keepsake.stones
+    private val x = w * LakePen.CAIRN_ACROSS
+    private val y = h * LakePen.CAIRN_DOWN
+
+    fun DrawScope.draw() {
+        with(evening) { draw(1f) }
+        with(pebbles) { pile(stones, x, y, 0f, 0f, 0f, 0f) }
+    }
+}
+
+private fun DrawScope.oval(c: Color, x: Float, y: Float, r: Float, squash: Float, alpha: Float = 1f, stroke: Stroke? = null) {
+    val corner = Offset(x - r, y - r * squash)
+    val size = Size(r * 2, r * 2 * squash)
+    if (stroke == null) drawOval(c, corner, size, alpha) else drawOval(c, corner, size, alpha, stroke)
+}
+
+private fun lerp(a: Float, b: Float, t: Float) = a + (b - a) * t
 
 /** The thumb that shows the next move on the first two boards. */
 internal fun DrawScope.ghost(h: Hint) {

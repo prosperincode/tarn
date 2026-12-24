@@ -1,11 +1,11 @@
 package com.prosperincode.tarn.game
 
+import com.prosperincode.tarn.picture.KeepsakePainter
 import com.prosperincode.tarn.picture.LakeFrame
 import com.prosperincode.tarn.picture.LakePainter
 import com.prosperincode.tarn.picture.Light
 import com.prosperincode.tarn.picture.hills
 import com.prosperincode.tarn.sound.Note
-import com.prosperincode.tarn.sound.Score
 import com.prosperincode.tarn.sound.Senses
 import kotlinx.serialization.json.*
 import java.io.File
@@ -19,7 +19,7 @@ class MotionTest {
     private fun read(name: String) = Json.parseToJsonElement(File(System.getProperty("tarn.data"), name).readText()).jsonObject
     private val file = read("motion.json")
     private val drawn = read("picture.json")
-    private val rates = listOf<(Int) -> Float>({ 1 / 60f }, { 1 / 120f }, { listOf(1 / 60f, 1 / 90f, 1 / 60f, 0.05f)[it % 4] })
+    private val rates = listOf<(Int) -> Float>({ 1 / 59.94f }, { 1 / 119.9f }, { listOf(1 / 59.94f, 1 / 90.3f, 1 / 59.94f, 0.05f)[it % 4] })
     private var worst = HashMap<String, Float>()
 
     private fun JsonElement.floats() = jsonArray.map { it.jsonPrimitive.float }
@@ -34,7 +34,6 @@ class MotionTest {
 
     @Test
     fun everythingMovesAsInTheWebGame() {
-        val screen = file.getValue("screen").jsonObject
         var frames = 0
         var pictures = 0
         val heard = HashMap<String, Int>()
@@ -44,7 +43,12 @@ class MotionTest {
             val stage = Stage(Session(object : Store {
                 override fun get(key: String): String? = null
                 override fun put(key: String, value: String) = Unit
-            }).apply { start(key) }, ear)
+                override fun keys(): Set<String> = emptySet()
+            }), ear)
+            stage.quiet = run.getValue("quiet").jsonPrimitive.boolean
+            ear.heard.clear()
+            stage.start(key)
+            val screen = run.getValue("screen").jsonObject
             stage.resize(screen.num("w"), screen.num("h"), screen.num("top"), screen.num("foot"))
 
             run.list("stones").forEachIndexed { cell, pile ->
@@ -74,6 +78,8 @@ class MotionTest {
                         "up" -> stage.up()
                         "undo" -> stage.undo()
                         "restart" -> stage.restart()
+                        "next" -> stage.next()
+                        "again" -> stage.again()
                         else -> error("new event ${a[1]}")
                     }
                 }
@@ -94,16 +100,8 @@ class MotionTest {
             sounds.zip(ear.heard).forEachIndexed { i, (a, b) -> assertEquals(a[0].jsonPrimitive.int, b[0], "$key sound $i ${b[1]} in its frame"); same("$key sound $i", a.drop(1), b.drop(1)) }
             assertEquals(sounds.size, ear.heard.size, "$key sounds")
             ear.heard.forEach { heard.merge(it[1].toString(), 1, Int::plus) }
-            /* nothing calls the release yet, so it is played here from the landings the session kept */
-            run.list("ending").map { it.jsonArray }.takeIf { it.isNotEmpty() }?.let { want ->
-                ear.heard.clear()
-                Score(ear).release(stage.session.landings())
-                want.zip(ear.heard).forEachIndexed { i, (a, b) -> same("$key release $i", a, b.drop(1)) }
-                assertEquals(want.size, ear.heard.size, "$key release")
-                heard.merge("release", 1, Int::plus)
-            }
         }
-        assertEquals(setOf("stone", "drop", "pure", "click", "refuse", "drone", "hush", "buzz", "release"), heard.keys, "the recording has every sound of play")
+        assertEquals(setOf("stone", "drop", "pure", "click", "refuse", "drone", "hush", "buzz", "deep", "chord"), heard.keys, "the recording has every sound of play")
         println("compared $heard")
         println("compared $frames frames and $pictures pictures, furthest apart: $worst")
     }
@@ -130,6 +128,17 @@ class MotionTest {
     }
 
     @Test
+    fun theFinishedPictureIsTheSame() {
+        for (want in drawn.list("kept").map { it.jsonObject }) {
+            val light = Light.named(want.getValue("name").jsonPrimitive.content)
+            val stones = want.list("stones").map { s -> s.floats().let { Stone(it[0].toInt(), Kind.entries[it[1].toInt()], it[2], it[3]) } }
+            val kept = Keepsake.read(Keepsake(light, stones).text)!!
+            val frame = LakeFrame().also { KeepsakePainter().paint(kept, want.num("w"), want.num("h"), it) }
+            compare("picture of ${stones.size}", frame, want)
+        }
+    }
+
+    @Test
     fun theHillsAreTheSame() {
         val got = hills()
         drawn.list("hills").forEachIndexed { i, v -> near("hills", v.jsonPrimitive.float, got[i], 2e-6f) { "point $i" } }
@@ -137,10 +146,12 @@ class MotionTest {
     }
 
     private fun compare(at: String, p: LakeFrame, want: JsonObject) {
-        val (horizon, _, look, sun, time) = want.getValue("view").floats()
+        val (horizon, evening, look, sun, time) = want.getValue("view").floats()
         near("horizon", horizon, p.horizon, 1e-3f) { at }
         near("time", time, p.time, 1e-3f) { at }
-        assertEquals(look to sun, LakeFrame.LOOK_DOWN to LakeFrame.SUN_ACROSS)
+        near("evening", evening, p.evening, 1e-3f) { at }
+        near("look", look, p.look, 1e-3f) { at }
+        assertEquals(sun, LakeFrame.SUN_ACROSS)
         /* the web game rounds its colours to whole steps of 255 */
         want.getValue("light").floats().forEachIndexed { i, v -> near("light", v, p.light[i], 0.005f) { "$at light $i" } }
         for ((k, marks) in listOf("shade" to p.shade, "under" to p.under, "over" to p.over)) {
@@ -159,6 +170,9 @@ class MotionTest {
     private fun compare(at: String, stage: Stage, want: JsonObject) {
         assertEquals(want.getValue("phase").jsonPrimitive.content, stage.phase.name.lowercase(), at)
         near("rise", want.num("rise"), stage.rise, 1e-3f) { at }
+        val (evening, hour) = want.getValue("mood").floats()
+        near("evening", evening, stage.evening, 1e-3f) { at }
+        near("hour", hour, LakePainter.hour(stage), 1e-3f) { at }
         near("glow", want.num("glow"), stage.glow, 1e-3f) { at }
         /* a mark lasts exactly 78 frames at 60 Hz, so rounding decides which side of the last one it falls */
         assertTrue(want.num("marks").toInt() in stage.marks.count { it.age < Stage.MARK - 1e-3f }..stage.marks.count { it.age < Stage.MARK + 1e-3f }, "$at marks")

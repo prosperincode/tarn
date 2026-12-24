@@ -187,10 +187,10 @@ internal class LakeChip(private val face: Typeface) {
         glUseProgram(p.id)
         glUniform2f(p.size, f.w, f.h)
         glUniform2f(p.sun, LakeFrame.SUN_ACROSS, l[Light.SUN_HEIGHT])
-        glUniform2f(p.look, LOOK_X, LOOK_Y)
+        glUniform2f(p.look, cos(f.look), sin(f.look))
         glUniform1f(p.horizon, f.horizon)
         glUniform1f(p.time, f.time)
-        glUniform1f(p.evening, 0f)
+        glUniform1f(p.evening, f.evening)
         glUniform1f(p.dot, f.w / w)
         glUniform1f(p.glow, l[Light.GLOW])
         glUniform1f(p.disc, l[Light.DISC])
@@ -292,8 +292,6 @@ internal class LakeChip(private val face: Typeface) {
     private companion object {
         /* in the order Light keeps them */
         val COLOURS = arrayOf("cSky0", "cSky1", "cSky2", "cSun", "cMist", "cDeep", "cMid", "cKey", "cAmb")
-        val LOOK_X = cos(LakeFrame.LOOK_DOWN)
-        val LOOK_Y = sin(LakeFrame.LOOK_DOWN)
     }
 }
 

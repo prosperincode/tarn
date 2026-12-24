@@ -30,6 +30,9 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.compose.resources)
         }
+        androidMain.dependencies {
+            implementation(libs.activity.compose)
+        }
     }
 }
 

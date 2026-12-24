@@ -68,6 +68,15 @@ Translating the code is quick now. Matching the feel is not, because someone has
 - Version 3 is published as `react-native-skia` and draws through Vulkan and Metal. Expo's SDK 58 page still names `@shopify/react-native-skia`. Check which one your Expo version supports.
 - Put the simulation in a small C++ or Kotlin/Swift module. Do not run it as plain JavaScript each frame.
 
+### Where the Android app differs from the web game, on purpose
+
+- The picture has Save and Share buttons, because pressing and holding a picture only works in a browser.
+- Bonus boards that were opened also get a tile in the sheet, so none is lost. The web game only has a button for the next one.
+- The light in use has a tick as well as its colour.
+- With the phone's text size turned up, a word that no longer fits its button gets smaller.
+- A board finished before pictures were kept shows a small cairn mark. Finish it again and it gets its picture.
+- A phone that cannot draw the lake, and an iPhone for now, shows a plain board, a plain release and plain pictures.
+
 ## Things that go wrong in a port
 
 1. **The seed.** `seed * 2654435761` is done in 64-bit floating point and then cut to 32 bits. Above 2^53 it rounds, and that rounding is part of the answer. Kotlin: `(seed.toDouble() * 2654435761.0).toLong().toInt()`, use 1 if that is 0, and use `ushr` for the right shift. Read the state as unsigned before dividing by 4294967296, for example `(s.toLong() and 0xFFFFFFFFL) / 4294967296.0`.
@@ -96,8 +105,8 @@ Translating the code is quick now. Matching the feel is not, because someone has
 - [ ] Listen to it, on a phone speaker and on headphones. The sound was written and timed, never checked by ear.
 - [ ] Run the five-person test.
 - [ ] Set `dev: false` in `app.js`.
-- [ ] Replace or remove the **AD** buttons. Today they give their reward for nothing.
-- [ ] Give "Picture" a real share button. Pressing and holding the picture is a browser feature and probably will not work inside an app. Capacitor's Share and Filesystem plugins do this.
+- [ ] Replace or remove the **AD** buttons. Today they give their reward for nothing. In the Android app both lights and the bonus boards are simply open, with no AD mark. The owner's plan (24 December 2026) is a free game supported by ads, with one payment that removes them. Two rules in `CLAUDE.md` need the owner's word before that is built: "no network calls", and what an ad may stand between or give.
+- [ ] Give "Picture" a real share button (done in the Android app). Pressing and holding the picture is a browser feature and probably will not work inside an app. Capacitor's Share and Filesystem plugins do this.
 - [ ] Check the name, make a real icon, and swap in the original font files.
 - [ ] Check the sheets with the phone's text size turned up.
 - [ ] On iPhone, move saves from `localStorage` to Capacitor's Preferences plugin, because the system may clear web storage when space is low.

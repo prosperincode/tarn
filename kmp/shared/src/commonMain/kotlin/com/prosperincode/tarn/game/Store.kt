@@ -4,4 +4,7 @@ package com.prosperincode.tarn.game
 interface Store {
     fun get(key: String): String?
     fun put(key: String, value: String)
+
+    /** Every name in use. Only asked for when the boards sheet opens. */
+    fun keys(): Set<String>
 }

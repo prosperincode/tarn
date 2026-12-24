@@ -14,6 +14,14 @@ class LakeFrame {
     var time = 0f
         internal set
 
+    /** 0 while playing, 1 in the finished picture. */
+    var evening = 0f
+        internal set
+
+    /** How far the eye looks down at the lake, in radians. */
+    var look = LOOK_DOWN
+        internal set
+
     /** See [Light] for what is where. */
     val light = FloatArray(Light.SIZE)
 
@@ -47,6 +55,13 @@ class LakeFrame {
     var still = true
         internal set
 
+    internal fun clear() {
+        solidCount = 0
+        shade.count = 0
+        under.count = 0
+        over.count = 0
+    }
+
     class Marks(private val most: Int) {
         val data = FloatArray(MARK * most)
         var count = 0
@@ -66,6 +81,9 @@ class LakeFrame {
 
         /** How far the eye looks down at the lake while playing, in radians. */
         const val LOOK_DOWN = 0.44f
+
+        /** And in the finished picture. */
+        const val LOOK_LOW = 0.13f
 
         /** Where the sun stands, from left to right. */
         const val SUN_ACROSS = 0.66f

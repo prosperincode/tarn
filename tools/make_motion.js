@@ -2,15 +2,13 @@
 /* node tools/make_motion.js
    Records how the web game moves, frame by frame, into data/motion.json, and now and then everything it hands to the lake
    to be drawn, into data/picture.json. The Kotlin port replays the same touches and must
-   move the same way. data/motion.json also has every sound and vibration, with the frame it came in. Run it again after
-   changing any timing, spring, wave or sound in view.js or kit.js, or any size or colour in art.js. */
+   move the same way. data/motion.json also has every sound and vibration, with the frame it came in. The release, the finished
+   picture and the way back to the next board are in both. Run it again after changing any timing, spring, wave or sound in
+   view.js or kit.js, or any size or colour in art.js. */
 const fs = require('fs'),
   path = require('path');
-const { game, seeded, Sfx, phone } = require('./load.js')();
-const W = 390,
-  H = 844,
-  top = 74,
-  foot = 24,
+const { game, seeded, Sfx, Quiet, phone, world } = require('./load.js')();
+const PHONE = { w: 390, h: 844, top: 74, foot: 24 },
   D = [
     [1, 0],
     [0, 1],
@@ -19,8 +17,9 @@ const W = 390,
   ];
 const r4 = (v) => +v.toFixed(4),
   r6 = (v) => +v.toFixed(6);
-/* screens refresh at different rates, and sometimes stall */
-const DT = [() => 1 / 60, () => 1 / 120, (i) => [1 / 60, 1 / 90, 1 / 60, 0.05][i % 4]];
+/* screens refresh at different rates, and sometimes stall. No rate is exact, as on a real screen: 27 frames of exactly 1/60 are
+   0.45 s, which is when the release starts, and then rounding would decide in which frame it does */
+const DT = [() => 1 / 59.94, () => 1 / 119.9, (i) => [1 / 59.94, 1 / 90.3, 1 / 59.94, 0.05][i % 4]];
 
 /* stands where the speaker and the motor would, and writes down what they are asked for:
    [timbre, pitch, level, seconds, seconds to wait], ['drone', pitches, level], ['hush', seconds] or ['buzz', ms on, ms off, ms on] */
@@ -46,36 +45,40 @@ function sketch(s) {
   return round({
     view: [s.hy, s.e, s.phi, s.sx, s.time],
     light: [...light, L.glow, L.disc, L.star, L.sunY].map(round),
-    shade: s.shade.map((m) => m.flat()),
+    shade: (s.shade || []).map((m) => m.flat()),
     under: s.under.map((m) => m.flat()),
     over: s.over.map((m) => m.flat()),
     items: s.items.map((t) => [t.x, t.y, t.up, t.a, t.b, t.kind, t.seed, t.rot, ...t.c, t.touch, t.alpha, t.glow]),
   });
 }
 
-function record(key, rate, script, light = 'dawn') {
+function record(key, rate, script, { light = 'dawn', quiet = false, screen = PHONE } = {}) {
+  Quiet.matches = quiet;
   const g = game.create({});
   let seen = null;
   g.light = light;
   g.glass = { lost: false, render: (s) => (seen = sketch(s)) };
   const pictures = [];
-  g.top = top;
-  g.foot = foot;
+  g.top = screen.top;
+  g.foot = screen.foot;
   g.start(key, 'test');
-  g.resize(W, H);
+  g.resize(screen.w, screen.h);
   let f = 0;
   const events = [],
     frames = [],
-    sounds = [],
-    ending = [];
+    sounds = [];
   hear = (...a) => sounds.push([f, ...a]);
   g.start(key, 'test');
+  const home = g.home,
+    tall = g.piles.map((p) => r4(p.st.length ? g.seat(p.st, []) : 0));
   const does = {
     down: (x, y) => g.down(x, y),
     move: (x, y) => g.move(x, y),
     up: () => g.up(),
     undo: () => g.undo(),
     restart: () => g.restart(),
+    next: () => g.button('next'),
+    again: () => g.button('again'),
   };
   const act = (name, ...a) => {
     a = a.map(r4);
@@ -97,6 +100,8 @@ function record(key, rate, script, light = 'dawn') {
       frames.push({
         f,
         phase: g.state,
+        /* how far the eye has come down, and the hour */
+        mood: [g.mood().e, g.mood().p].map(r4),
         rise: r4(g.rise),
         glow: r4(g.glowU),
         air: g.fl.map((q) => [q.k, ...g.arc(q).map(r4)]),
@@ -124,27 +129,30 @@ function record(key, rate, script, light = 'dawn') {
     act('up');
     run(wait);
   };
-  script({ g, act, run, drag, tap, sol: g.spec.sol });
+  script({ g, act, run, drag, tap, sol: g.spec.sol, sol2: () => g.spec.sol });
   const end = f;
-  /* the release belongs to the ending, not to a frame. Its own waits say when each part comes */
-  if (g.state === 'hush') {
-    hear = (...a) => ending.push(a);
-    while (g.state === 'hush') g.update(1 / 60);
-  }
   hear = () => {};
-  const stones = g.home.map((st) => st.map((s) => [s.id, s.kind, r6(s.s), r6(s.dx)]));
-  const tall = g.piles.map((p) => r4(p.st.length ? g.seat(p.st, []) : 0));
-  return { key, rate, light, events, end, stones, tall, sounds, ending, frames, pictures };
+  Quiet.matches = false;
+  const stones = home.map((st) => st.map((s) => [s.id, s.kind, r6(s.s), r6(s.dx)]));
+  return { key, rate, light, quiet, screen, events, end, stones, tall, sounds, frames, pictures };
 }
-const finish = (o) => {
-  while (o.g.state === 'play') o.run(3);
-  o.run(12);
+/* the last pile comes to rest, everything holds still, the release, and the finished picture for a while */
+const finish = (o, tail = 60) => {
+  while (o.g.state !== 'keep') o.run(3);
+  o.run(tail);
+};
+const until = (o, state, wait) => {
+  while (o.g.state !== state || o.g.stateT < wait) o.run(1);
 };
 const runs = [
   record('p6', 0, (o) => {
     o.run(80);
     o.sol.forEach((m) => o.drag(m));
     finish(o);
+    /* the lake goes back to its first hour, and the next board comes up */
+    o.act('next');
+    o.run(140);
+    o.drag(o.sol2()[0]);
   }),
   /* mossy pile, taps, refused moves, water touched */
   record('p5', 1, (o) => {
@@ -178,7 +186,14 @@ const runs = [
     o.run(30);
     o.drag(o.sol[o.sol.length - 1], 1);
     finish(o);
-  }, 'moon'),
+    /* after the path comes an endless board. A thumb on it hurries it up */
+    o.act('next');
+    o.run(12);
+    o.act('down', ...o.g.at(o.sol2()[0][0]));
+    o.run(60);
+    o.act('up');
+    o.run(30);
+  }, { light: 'moon' }),
   /* no move left */
   record('p1', 0, (o) => {
     o.run(10);
@@ -187,6 +202,49 @@ const runs = [
     o.act('undo');
     o.run(40);
   }),
+  /* a tap in the release: too early, then late enough to skip to the end. The same board again, on a small phone */
+  record('p0', 1, (o) => {
+    o.run(150);
+    o.sol.forEach((m) => o.drag(m, 80));
+    until(o, 'release', 0.6);
+    o.act('down', 200, 300);
+    o.act('up');
+    until(o, 'release', 1.3);
+    o.act('down', 200, 300);
+    o.act('up');
+    o.run(80);
+    o.act('again');
+    o.run(200);
+  }, { screen: { w: 320, h: 568, top: 50, foot: 0 } }),
+  /* less motion */
+  record('p2', 0, (o) => {
+    o.run(10);
+    o.sol.forEach((m) => o.drag(m));
+    finish(o);
+    o.act('next');
+    o.run(30);
+  }, { quiet: true, light: 'moon' }),
+  /* a daily and a bonus board, on a tall phone */
+  ...['d20270104', 'b2'].map((key, i) =>
+    record(key, i * 2, (o) => {
+      o.run(60);
+      o.sol.forEach((m) => o.drag(m, 20));
+      finish(o, 20);
+    }, { screen: { w: 412, h: 915, top: 86, foot: 48 } }),
+  ),
+];
+/* the finished picture and the small one in the album, as handed to the hidden lake that draws them */
+const picture = (light, stones, w, h) => {
+  let seen = null;
+  world.Lake = { still: () => ({ size() {}, render: (s) => (seen = sketch(s)) }) };
+  game.art.keep({ drawImage() {}, getTransform: () => ({ a: 1 }) }, w, h, { light, stones });
+  return { ...seen, name: light, w, h, stones: stones.map((s) => [s.id, s.kind, s.s, s.dx]) };
+};
+const cairn = (n, f) => [...Array(n)].map((_, i) => ({ id: (i * 11 + n) % 80, kind: f(i), s: r4(0.9 + ((i * 7) % 17) / 100), dx: r4((((i * 5) % 9) - 4) / 100) }));
+const kept = [
+  picture('dawn', cairn(3, () => 0), 540, 675),
+  picture('moon', cairn(13, (i) => (i ? 0 : 2)), 540, 675),
+  picture('dawn', cairn(9, (i) => (i === 8 ? 1 : 0)), 240, 300),
 ];
 const save = (name, data) => {
   const out = path.join(__dirname, '../data', name);
@@ -202,6 +260,6 @@ const chip = new Proxy(
   Lake = new Function('seeded', 'TAU', 'hexRgb', fs.readFileSync(path.join(__dirname, '../game/js/lake.js'), 'utf8') + ';return Lake;')(seeded, Math.PI * 2, () => [0, 0, 0]);
 const cv = { addEventListener() {}, getContext: () => chip };
 Lake.on(cv).shore(0);
-save('motion.json', { screen: { w: W, h: H, top, foot }, runs: runs.map(({ pictures, ...r }) => r) });
-save('picture.json', { runs: runs.map(({ key, pictures }) => ({ key, pictures })), hills: Array.from(hills, r6) });
+save('motion.json', { runs: runs.map(({ pictures, ...r }) => r) });
+save('picture.json', { runs: runs.map(({ key, pictures }) => ({ key, pictures })), kept, hills: Array.from(hills, r6) });
 console.log(runs.map((r) => `${r.key}: ${r.end} frames, ${r.pictures.length} pictures, ${r.sounds.length} sounds and vibrations, ends in ${r.frames.at(-1).phase}`).join('\n'));

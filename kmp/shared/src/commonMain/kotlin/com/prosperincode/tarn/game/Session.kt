@@ -14,9 +14,10 @@ import kotlin.math.max
  * Boards have a key: `p0` to `p15` are the path, `d20270104` a daily, `e1` upwards endless, `b1` upwards bonus.
  *
  * Saved: `now` is "key, 1 if finished else 0, then the moves", for example `p5 0 42 200`. `done.<key>` lists the cells its
- * cairn has rested on. `far` is the highest endless board finished.
+ * cairn has rested on, and `keep.<key>` is its [Keepsake]. `far` is the highest endless board finished, `bonus` the highest
+ * bonus board opened.
  */
-class Session(private val store: Store) {
+class Session(private val store: Store, private val settings: Settings = Settings(store)) {
     lateinit var key: String
         private set
     lateinit var board: Board
@@ -24,6 +25,7 @@ class Session(private val store: Store) {
     lateinit var sim: Sim
         private set
     private val hist = ArrayList<Move>()
+    private val ready = HashMap<String, Board>()
 
     val moves: List<Move> get() = hist
     val solved: Boolean get() = sim.solved()
@@ -44,8 +46,10 @@ class Session(private val store: Store) {
     fun start(key: String) = start(key, emptyList())
 
     private fun start(key: String, replay: List<Move?>) {
-        board = requireNotNull(boardOf(key)) { "no board $key" }
+        board = requireNotNull(ready[key] ?: boardOf(key)) { "no board $key" }
+        ready.clear()
         this.key = key
+        if (key[0] == Kind.BONUS.code && number(key) > count(BONUS)) store.put(BONUS, number(key).toString())
         sim = Sim(board)
         hist.clear()
         for (m in replay) {
@@ -58,6 +62,14 @@ class Session(private val store: Store) {
     }
 
     fun next() = start(after(key))
+
+    /** The board that [next] opens. */
+    val following: String get() = after(key)
+
+    /** Takes a [board] that was made ahead on another thread, so opening it does not have to wait for it. */
+    fun prepared(key: String, board: Board) {
+        ready[key] = board
+    }
 
     /** Makes a legal move and saves it. Returns the cell the pile landed on. */
     fun play(m: Move): Int {
@@ -88,6 +100,24 @@ class Session(private val store: Store) {
         return hist.map { again.apply(it); again.note }
     }
 
+    /** The picture of a finished board, or null. */
+    fun keepsake(key: String): Keepsake? = Keepsake.read(store.get(KEEP + key))
+
+    /** Everything the boards sheet shows. [today] is the date as yyyymmdd. */
+    fun album(today: Int): Album {
+        val done = store.keys().filter { it.startsWith(DONE) }.map { it.removePrefix(DONE) }.filter { it.drop(1).toIntOrNull() != null }
+        fun latest(kind: Kind) = done.filter { it[0] == kind.code }.sortedByDescending(::number)
+        val day = "${Kind.DAILY.code}$today"
+        return Album(
+            finished = done.associateWith(::keepsake),
+            days = listOf(day) + latest(Kind.DAILY).filter { it != day }.take(Album.OLDER),
+            path = PATH_BOARDS.indices.map { "p$it" },
+            endless = listOf("${Kind.ENDLESS.code}${far() + 1}") + latest(Kind.ENDLESS).take(Album.OLDER),
+            newBonus = "${Kind.BONUS.code}${count(BONUS) + 1}",
+            bonus = (count(BONUS) downTo 1).take(Album.OLDER).map { "${Kind.BONUS.code}$it" },
+        )
+    }
+
     /** How many different places this board's cairn has rested, counting every visit. */
     fun waysFound(): Int = ways(key).size
 
@@ -113,6 +143,7 @@ class Session(private val store: Store) {
     private fun record() {
         val before = ways(key)
         if (sim.way() !in before) store.put(DONE + key, (before + sim.way()).joinToString(" "))
+        store.put(KEEP + key, Keepsake(settings.light, gather(board, deal(board, number(key)), hist)[sim.way()]).text)
         if (key[0] == Kind.ENDLESS.code) store.put(FAR, max(far(), number(key)).toString())
     }
 
@@ -120,7 +151,9 @@ class Session(private val store: Store) {
 
     private fun ways(key: String): List<Int> = store.get(DONE + key)?.split(' ')?.mapNotNull(String::toIntOrNull).orEmpty()
 
-    private fun far(): Int = store.get(FAR)?.toIntOrNull() ?: 0
+    private fun far(): Int = count(FAR)
+
+    private fun count(name: String): Int = store.get(name)?.toIntOrNull() ?: 0
 
     private fun after(key: String): String = when (key[0]) {
         'p' -> if (number(key) + 1 < PATH_BOARDS.size) "p${number(key) + 1}" else "e1"
@@ -128,23 +161,45 @@ class Session(private val store: Store) {
         else -> "${key[0]}${number(key) + 1}"
     }
 
-    private companion object {
-        const val NOW = "now"
-        const val DONE = "done."
-        const val FAR = "far"
+    companion object {
+        private const val NOW = "now"
+        private const val DONE = "done."
+        private const val KEEP = "keep."
+        private const val FAR = "far"
+        private const val BONUS = "bonus"
 
-        fun number(key: String) = key.drop(1).toInt()
+        private fun number(key: String) = key.drop(1).toInt()
 
-        fun readMove(s: String): Move? {
+        private fun readMove(s: String): Move? {
             val cell = s.dropLast(1).toIntOrNull() ?: return null
             val dir = s.last().digitToIntOrNull() ?: return null
             return Move(cell, dir)
         }
 
+        /** The board with this key, or null if there is none. Making a daily, endless or bonus board takes a moment. */
         fun boardOf(key: String): Board? {
             val n = key.drop(1).toIntOrNull()?.takeIf { it >= 0 } ?: return null
             if (key[0] == 'p') return PATH_BOARDS.getOrNull(n)
             return Kind.entries.firstOrNull { it.code == key[0] }?.let { makeBoard(it, n) }
         }
+    }
+}
+
+/** The boards sheet, as keys of boards. */
+class Album(
+    /** Every finished board, with its picture if there is one. */
+    val finished: Map<String, Keepsake?>,
+    /** Today's board, then the latest finished ones. */
+    val days: List<String>,
+    val path: List<String>,
+    /** A new one, then the highest finished ones. */
+    val endless: List<String>,
+    val newBonus: String,
+    /** The latest that were opened. */
+    val bonus: List<String>,
+) {
+    companion object {
+        /** How many earlier boards of one kind are shown. */
+        const val OLDER = 11
     }
 }

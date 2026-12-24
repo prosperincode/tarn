@@ -1,11 +1,10 @@
 package com.prosperincode.tarn.picture
 
 import com.prosperincode.tarn.game.Flight
-import com.prosperincode.tarn.game.Kind
 import com.prosperincode.tarn.game.Layout
+import com.prosperincode.tarn.game.Phase
 import com.prosperincode.tarn.game.Pile
 import com.prosperincode.tarn.game.Stage
-import com.prosperincode.tarn.game.Stone
 import com.prosperincode.tarn.game.height
 import com.prosperincode.tarn.rules.Board.Companion.NONE
 import com.prosperincode.tarn.rules.Rng
@@ -15,7 +14,7 @@ import kotlin.math.max
 import kotlin.math.sin
 
 /** Turns the [stage] into a [LakeFrame]. The same picture as `paintLake()` in view.js; data/picture.json holds it to that. */
-class LakePainter(private val stage: Stage, private val light: Light) {
+class LakePainter(private val stage: Stage, var light: Light) : LakePen() {
     /** A spire is three pieces of the same rock. */
     private class Rock(val cell: Int, val x: Float, val y: Float, val a: Float, val b: Float, val seed: Float, val turn: Float)
 
@@ -23,7 +22,10 @@ class LakePainter(private val stage: Stage, private val light: Light) {
     private var rocks: List<Rock> = emptyList()
     private var piles = 0
     private var u = 0f
-    private lateinit var f: LakeFrame
+
+    /** How far the picture is from the board to the finished cairn, and how strongly everything that belongs to the board still shows. */
+    private var e = 0f
+    private var fade = 1f
 
     fun paint(frame: LakeFrame) {
         f = frame
@@ -31,18 +33,19 @@ class LakePainter(private val stage: Stage, private val light: Light) {
         if (at !== this.at) prepare(at)
         frame.w = at.w
         frame.h = at.h
-        frame.horizon = at.horizon
+        e = stage.evening
+        fade = 1 - (e * 3).coerceIn(0f, 1f)
+        frame.horizon = lerp(at.horizon, at.h * SKY, e)
+        frame.evening = e
+        frame.look = lerp(LakeFrame.LOOK_DOWN, LakeFrame.LOOK_LOW, e)
         frame.time = stage.time * if (stage.quiet) 0.25f else 1f
-        light.at(stage.progress * Light.NEARLY, frame.light)
-        frame.solidCount = 0
-        frame.shade.count = 0
-        frame.under.count = 0
-        frame.over.count = 0
-        water()
+        light.at(hour(stage), frame.light)
+        frame.clear()
+        if (fade > 0) water()
         standing()
         for (i in stage.beads.indices) {
             val b = stage.beads[i]
-            mark(frame.over, b.x, b.y - b.z, b.r, 1f, 0f, DISC, 0f, 0.8f, Light.SUN, 0f)
+            mark(frame.over, b.x, b.y - b.z, b.r, 1f, 0f, DISC, 0f, 0.8f * fade, Light.SUN, 0f)
         }
         slopes()
     }
@@ -76,30 +79,6 @@ class LakePainter(private val stage: Stage, private val light: Light) {
 
     /* ---------- marks ---------- */
 
-    private fun mark(to: LakeFrame.Marks, x: Float, y: Float, r: Float, squash: Float, width: Float, type: Float, value: Float, alpha: Float, colour: Int, bend: Float) =
-        mark(to, x, y, r, squash, width, type, value, alpha, f.light, colour, bend)
-
-    private fun mark(
-        to: LakeFrame.Marks, x: Float, y: Float, r: Float, squash: Float, width: Float, type: Float, value: Float, alpha: Float,
-        colours: FloatArray, colour: Int, bend: Float,
-    ) {
-        val k = to.next()
-        if (k < 0) return
-        val d = to.data
-        d[k] = x
-        d[k + 1] = y
-        d[k + 2] = r
-        d[k + 3] = squash
-        d[k + 4] = width
-        d[k + 5] = type
-        d[k + 6] = value
-        d[k + 7] = alpha
-        d[k + 8] = colours[colour]
-        d[k + 9] = colours[colour + 1]
-        d[k + 10] = colours[colour + 2]
-        d[k + 11] = bend
-    }
-
     private fun ring(x: Float, y: Float, r: Float, alpha: Float, width: Float, glow: Float = 0f) =
         mark(f.under, x, y, r, 0.5f, width, RING, glow, alpha, Light.SUN, if (r < u * 0.2f) 0.25f else 1f)
 
@@ -107,19 +86,19 @@ class LakePainter(private val stage: Stage, private val light: Light) {
 
     private fun shade(x: Float, y: Float, r: Float, alpha: Float) = mark(f.shade, x, y, r, 0.42f, 0f, SOFT, 0f, alpha, Light.DEEP, 0f)
 
-    private fun number(n: Int, x: Float, y: Float, size: Float, colour: Int) =
-        mark(f.over, x, y + 0.5f, size / 1.32f, 1f, 0f, NUMBER, n.toFloat(), 1f, INKS, colour, 0f)
+    private fun number(n: Int, x: Float, y: Float, size: Float, colour: Int, alpha: Float = 1f) =
+        mark(f.over, x, y + 0.5f, size / 1.32f, 1f, 0f, NUMBER, n.toFloat(), alpha, INKS, colour, 0f)
 
     /** Empty places, the resting ring, where a skip touched, and what the chosen pile could do. */
     private fun water() {
         val at = stage.at
         val board = stage.session.board
         val y0 = u * 0.1f
-        for (i in stage.piles.indices) if (stage.piles[i].stones.isEmpty() && i !in board.rock) ring(at.x(i), at.y(i) + y0, u * 0.11f, 0.86f, 1.9f)
+        for (i in stage.piles.indices) if (stage.piles[i].stones.isEmpty() && i !in board.rock) ring(at.x(i), at.y(i) + y0, u * 0.11f, 0.86f * fade, 1.9f)
         if (board.ring != NONE) {
             val x = at.x(board.ring)
             val y = at.y(board.ring) + y0
-            val b = 0.8f + 0.2f * sin(stage.time * 1.4f)
+            val b = (0.8f + 0.2f * sin(stage.time * 1.4f)) * fade
             ring(x, y, u * 0.54f, 0.95f * b, 2.2f)
             ring(x, y, u * 0.63f, 0.5f * b, 2.2f)
             ring(x, y, u * 0.72f, 0.24f * b, 2.2f)
@@ -127,10 +106,10 @@ class LakePainter(private val stage: Stage, private val light: Light) {
         for (i in stage.marks.indices) {
             val m = stage.marks[i]
             val q = 1 - m.age / Stage.MARK
-            dot(m.x, m.y, u * 0.1f * (0.7f + 0.3f * q), q * 0.9f)
+            dot(m.x, m.y, u * 0.1f * (0.7f + 0.3f * q), q * fade * 0.9f)
         }
         val pile = stage.thumb.active
-        if (pile != NONE && pile != board.root) for (d in 0..3) reach(pile, d)
+        if (pile != NONE && pile != board.root && stage.phase == Phase.PLAY) for (d in 0..3) reach(pile, d)
     }
 
     /** A mark for every skip in one direction, and a ring round the place it could come down. Skips are numbered while aiming. */
@@ -177,9 +156,9 @@ class LakePainter(private val stage: Stage, private val light: Light) {
         var nth = 0
         flying(Float.NEGATIVE_INFINITY, at.y(0))
         for (row in 0 until board.h) {
-            for (i in rocks.indices) {
+            if (fade > 0) for (i in rocks.indices) {
                 val r = rocks[i]
-                if (r.cell / board.w == row) solid(r.x, r.y, 0f, r.a, r.b, 3f, r.seed, r.turn, ROCK, 0f, 0f)
+                if (r.cell / board.w == row) solid(r.x, r.y, 0f, r.a, r.b, 3f, r.seed, r.turn, ROCK, 0f, 0f, fade)
             }
             for (i in row * board.w until (row + 1) * board.w) if (stage.piles[i].stones.isNotEmpty()) resting(stage.piles[i], nth++)
             flying(at.y(row * board.w), if (row == board.h - 1) Float.POSITIVE_INFINITY else at.y((row + 1) * board.w))
@@ -206,60 +185,31 @@ class LakePainter(private val stage: Stage, private val light: Light) {
         val arc = sin(q.t.coerceIn(0f, 1f) * PI.toFloat())
         val lean = if (q.home) 0f else -side * 0.55f * cos(q.t * PI.toFloat()) + if (q.skip == 0) q.lean * u * 0.05f * (1 - q.t) else 0f
         shade(q.x, q.y + u * 0.1f, u * 0.62f, 0.42f)
-        pile(q.stones, q.x, q.y + u * 0.1f, q.z, lean, arc * 1.1f, if (q.home) 0f else -side * 0.1f * arc, 0f)
+        pile(q.stones, u, q.x, q.y + u * 0.1f, q.z, lean, arc * 1.1f, if (q.home) 0f else -side * 0.1f * arc, 0f)
     }
 
     private fun resting(p: Pile, nth: Int) {
-        val x = stage.at.x(p.cell) + p.dx
-        val y = stage.at.y(p.cell) + p.dy
+        val at = stage.at
+        var x = at.x(p.cell) + p.dx
+        var y = at.y(p.cell) + p.dy
+        var u = u
+        val cairn = stage.finished
+        if (cairn) {
+            x = lerp(x, at.w * CAIRN_ACROSS, e)
+            y = lerp(y, at.h * CAIRN_DOWN - u * 0.1f, e)
+            u = lerp(u, cairnSize(at.w, at.h, p.stones), e)
+        }
+        val y0 = y + this.u * 0.1f
         val risen = stage.risen(nth, piles)
         val bob = if (stage.thumb.picked == p.cell) sin(stage.time * 2.6f) * 1.1f else 0f
-        shade(x, y + u * 0.13f, u * 0.66f, (0.5f - (p.lift / u).coerceIn(0f, 0.25f)) * risen)
-        pile(p.stones, x, y + u * 0.1f, p.lift + p.z * 0.8f + bob - stage.sunk(p, nth, piles), p.lean * u * 0.05f, (p.z * 0.1f).coerceIn(0f, 2f), 0f, p.lift / (u * 0.24f))
-        if (p.stones.size > 1 && risen > 0.9f) count(p, x, y)
-    }
-
-    private fun pile(stones: List<Stone>, x: Float, y: Float, lift: Float, lean: Float, gap: Float, turn: Float, glow: Float) {
-        var up = 0f
-        val n = stones.size
-        for (i in stones.indices) {
-            val s = stones[i]
-            val b = s.tall * u
-            up += b * if (i == 0) 0.5f else 0.93f
-            solid(
-                x + s.dx * u + lean * i * i * 0.5f, y, up + lift + gap * i, s.across * u, s.tall / s.across, s.kind.ordinal.toFloat(),
-                (s.id * 1.37f + 0.5f) % 61, s.turn + turn + lean * i * 0.012f,
-                when (s.kind) {
-                    Kind.PLAIN -> s.id % 8 * 3
-                    Kind.QUARTZ -> QUARTZ
-                    Kind.MOSS -> MOSS
-                },
-                (if (i > 0) 1f else 0f) + if (i < n - 1) 2f else 0f, glow,
-            )
-            up += b * 0.93f
+        shade(x, y0 + u * 0.03f, u * 0.66f, (0.5f - (p.lift / u).coerceIn(0f, 0.25f)) * risen)
+        pile(p.stones, u, x, y0, p.lift + p.z * 0.8f + bob - stage.sunk(p, nth, piles), p.lean * this.u * 0.05f, (p.z * 0.1f).coerceIn(0f, 2f), 0f, p.lift / (this.u * 0.24f))
+        if (cairn) for (k in 0..2) {
+            /* rings go out from its foot for as long as the picture is on screen */
+            val q = ((if (stage.quiet) 0f else stage.time * 0.11f) + k / 3f) % 1
+            mark(f.under, x, y0, u * (0.5f + q * 1.05f), lerp(0.42f, 0.2f, e), 1.4f, RING, 0f, 0.36f * sin(q * PI.toFloat()) * e, Light.SUN, 1f)
         }
-    }
-
-    private fun solid(x: Float, y: Float, up: Float, a: Float, b: Float, kind: Float, seed: Float, turn: Float, tone: Int, touch: Float, glow: Float) {
-        if (f.solidCount == LakeFrame.MOST_SOLIDS) return
-        val d = f.solids
-        val k = f.solidCount++ * LakeFrame.SOLID
-        d[k] = x
-        d[k + 1] = y
-        d[k + 2] = up
-        d[k + 3] = a
-        d[k + 4] = b
-        d[k + 5] = kind
-        d[k + 6] = seed
-        d[k + 7] = turn
-        d[k + 8] = TONES[tone]
-        d[k + 9] = TONES[tone + 1]
-        d[k + 10] = TONES[tone + 2]
-        d[k + 11] = touch
-        d[k + 12] = 0f
-        d[k + 13] = 1f
-        d[k + 14] = glow
-        d[k + 15] = 0f
+        if (fade > 0 && p.stones.size > 1 && risen > 0.9f) count(p, x, y)
     }
 
     /** The number stands in the water under its pile. If a tall pile in front would cover it, it moves to the side. */
@@ -276,29 +226,17 @@ class LakePainter(private val stage: Stage, private val light: Light) {
         }
         val cx = if (side) x + u * if (p.cell % w == w - 1) -0.47f else 0.47f else x
         val cy = y + u * if (side) 0.12f else 0.45f
-        mark(f.over, cx, cy, max(11f, u * 0.17f) * 1.3f, 0.86f, 0f, DISC, 0f, 0.88f, INKS, COUNT_DISC, 0f)
-        number(p.stones.size, cx, cy, max(18f, u * 0.31f), COUNT_INK)
+        mark(f.over, cx, cy, max(11f, u * 0.17f) * 1.3f, 0.86f, 0f, DISC, 0f, 0.88f * fade, INKS, COUNT_DISC, 0f)
+        number(p.stones.size, cx, cy, max(18f, u * 0.31f), COUNT_INK, fade)
     }
 
-    private companion object {
-        const val RING = 0f
-        const val DISC = 1f
-        const val SOFT = 2f
-        const val NUMBER = 3f
+    companion object {
+        /** The hour on the lake, 0 to 1. The board takes it up to [Light.NEARLY], and the release from there to 1 in one unbroken move. */
+        fun hour(stage: Stage): Float = lerp(stage.progress.coerceIn(0f, 1f) * Light.NEARLY, 1f, stage.evening)
 
-        /* eight pebble tones, then quartz, moss and rock */
-        const val QUARTZ = 24
-        const val MOSS = 27
-        const val ROCK = 30
-        val TONES = FloatArray(33).also {
-            intArrayOf(0x4A4F57, 0x8B8379, 0x5D6A70, 0xA5998A, 0x3B4048, 0x74685F, 0x9AA0A0, 0xA8674C, 0xE6DED2, 0x5F665A).forEachIndexed { i, c -> rgb(c, it, i * 3) }
-            it[ROCK] = 0.36f
-            it[ROCK + 1] = 0.38f
-            it[ROCK + 2] = 0.42f
-        }
-        const val COUNT_DISC = 0
-        const val COUNT_INK = 3
-        const val STEP_INK = 6
-        val INKS = floatArrayOf(0.07f, 0.115f, 0.17f, 1f, 0.97f, 0.91f, 0.13f, 0.2f, 0.25f)
+        private const val COUNT_DISC = 0
+        private const val COUNT_INK = 3
+        private const val STEP_INK = 6
+        private val INKS = floatArrayOf(0.07f, 0.115f, 0.17f, 1f, 0.97f, 0.91f, 0.13f, 0.2f, 0.25f)
     }
 }
