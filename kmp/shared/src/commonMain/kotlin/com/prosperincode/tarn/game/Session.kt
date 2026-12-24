@@ -1,0 +1,144 @@
+package com.prosperincode.tarn.game
+
+import com.prosperincode.tarn.rules.Board
+import com.prosperincode.tarn.rules.Kind
+import com.prosperincode.tarn.rules.Move
+import com.prosperincode.tarn.rules.PATH_BOARDS
+import com.prosperincode.tarn.rules.Sim
+import com.prosperincode.tarn.rules.makeBoard
+import kotlin.math.max
+
+/**
+ * One player at one board: which board, the moves so far, undo, and saving after every move.
+ *
+ * Boards have a key: `p0` to `p15` are the path, `d20270104` a daily, `e1` upwards endless, `b1` upwards bonus.
+ *
+ * Saved: `now` is "key, 1 if finished else 0, then the moves", for example `p5 0 42 200`. `done.<key>` lists the cells its
+ * cairn has rested on. `far` is the highest endless board finished.
+ */
+class Session(private val store: Store) {
+    lateinit var key: String
+        private set
+    lateinit var board: Board
+        private set
+    lateinit var sim: Sim
+        private set
+    private val hist = ArrayList<Move>()
+
+    val moves: List<Move> get() = hist
+    val solved: Boolean get() = sim.solved()
+
+    /** No move is left. The undo button warms, and nothing else happens. */
+    val stuck: Boolean get() = hist.isNotEmpty() && sim.stuck()
+
+    init {
+        val now = store.get(NOW)?.split(' ').orEmpty()
+        val saved = now.firstOrNull()?.takeIf { boardOf(it) != null }
+        when {
+            saved == null -> start("p0")
+            now.getOrNull(1) == "1" -> start(after(saved))
+            else -> start(saved, now.drop(2).map(::readMove))
+        }
+    }
+
+    fun start(key: String) = start(key, emptyList())
+
+    private fun start(key: String, replay: List<Move?>) {
+        board = requireNotNull(boardOf(key)) { "no board $key" }
+        this.key = key
+        sim = Sim(board)
+        hist.clear()
+        for (m in replay) {
+            /* a damaged save may name a cell that is not on the board */
+            if (m == null || m !in sim.moves()) break
+            sim.apply(m)
+            hist += m
+        }
+        save()
+    }
+
+    fun next() = start(after(key))
+
+    /** Makes a legal move and saves it. Returns the cell the pile landed on. */
+    fun play(m: Move): Int {
+        val to = sim.apply(m)
+        hist += m
+        if (solved) record()
+        save()
+        return to
+    }
+
+    /** Takes back the last move. Returns it, or null if there is nothing to take back. */
+    fun undo(): Move? {
+        if (hist.isEmpty()) return null
+        val m = hist.removeAt(hist.lastIndex)
+        rebuild()
+        return m
+    }
+
+    /** Takes back every move. */
+    fun restart() {
+        hist.clear()
+        rebuild()
+    }
+
+    /** How many different places this board's cairn has rested, counting every visit. */
+    fun waysFound(): Int = ways(key).size
+
+    /** What the finished board says. */
+    fun endLine(): String {
+        val n = max(1, waysFound())
+        val all = board.ends
+        return when {
+            all == 0 -> if (n > 1) "It has rested in $n places" else "Come back and rest it somewhere else"
+            all == 1 -> "The only place it could rest"
+            n >= all -> "Every resting place found: $all"
+            else -> "Resting places found: $n of $all"
+        }
+    }
+
+    /* replayed from the start, so what is on screen always matches the rules */
+    private fun rebuild() {
+        sim = Sim(board)
+        hist.forEach(sim::apply)
+        save()
+    }
+
+    private fun record() {
+        val before = ways(key)
+        if (sim.way() !in before) store.put(DONE + key, (before + sim.way()).joinToString(" "))
+        if (key[0] == Kind.ENDLESS.code) store.put(FAR, max(far(), number(key)).toString())
+    }
+
+    private fun save() = store.put(NOW, (listOf(key, if (solved) "1" else "0") + hist.map { "${it.cell}${it.dir}" }).joinToString(" "))
+
+    private fun ways(key: String): List<Int> = store.get(DONE + key)?.split(' ')?.mapNotNull(String::toIntOrNull).orEmpty()
+
+    private fun far(): Int = store.get(FAR)?.toIntOrNull() ?: 0
+
+    private fun after(key: String): String = when (key[0]) {
+        'p' -> if (number(key) + 1 < PATH_BOARDS.size) "p${number(key) + 1}" else "e1"
+        'd' -> PATH_BOARDS.indices.firstOrNull { ways("p$it").isEmpty() }?.let { "p$it" } ?: "e${far() + 1}"
+        else -> "${key[0]}${number(key) + 1}"
+    }
+
+    private companion object {
+        const val NOW = "now"
+        const val DONE = "done."
+        const val FAR = "far"
+
+        fun number(key: String) = key.drop(1).toInt()
+
+        fun readMove(s: String): Move? {
+            val cell = s.dropLast(1).toIntOrNull() ?: return null
+            val dir = s.last().digitToIntOrNull() ?: return null
+            return Move(cell, dir)
+        }
+
+        fun boardOf(key: String): Board? {
+            val n = key.drop(1).toIntOrNull()?.takeIf { it >= 0 } ?: return null
+            if (key[0] == 'p') return PATH_BOARDS.getOrNull(n)
+            return Kind.entries.firstOrNull { it.code == key[0] }?.let { makeBoard(it, n) }
+        }
+    }
+}

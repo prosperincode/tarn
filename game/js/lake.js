@@ -34,12 +34,15 @@ vec3 far(vec2 q,float px,float soft){
   vec2 s=q-uSun;s.y*=1.08;float r=length(s),g=exp(-r*3.4)*uGlow,g2=exp(-r*r*46.)*uGlow;
   if(uStar>0.&&soft<.5){vec2 k=q*46.,i=floor(k);float z=hash(i);vec2 o=vec2(hash(i+7.),hash(i+13.))*.6+.2;
     c+=vec3(.8,.88,1.)*step(.8,z)*smoothstep(.055*(.5+z),0.,length(k-i-o))*uStar*(.55+.25*sin(uT*.5+z*90.))*smoothstep(.1,.5,h);}
+  /* high in the reflection the clouds have faded out, and no hill is taller than .21, so neither is worked out there */
+  if(soft<.5||h<1.1){
   float a=texture(uN,vec2(q.x*.30+uT*.0010+uShore,h*1.05+.13)).r,b=texture(uN,vec2(q.x*.62-uT*.0006,h*3.4+.4)).g;
   float cl=smoothstep(.47,.80,a*.74+b*.32)*smoothstep(.02,.22,h);
-  c=mix(c,mix(mix(cSky1,cSky0,.35),cSun,clamp(g*1.5+.12,0.,1.)),cl*mix(.62,.20,soft)*(1.-soft*smoothstep(.5,1.1,h)));
+  c=mix(c,mix(mix(cSky1,cSky0,.35),cSun,clamp(g*1.5+.12,0.,1.)),cl*mix(.62,.20,soft)*(1.-soft*smoothstep(.5,1.1,h)));}
   /* light is added the way film takes it: the brighter the sky already is, the less it gains */
   c+=(1.-c)*cSun*(g*.52+g2*.62);
   float R=.050;c=mix(c,max(c,mix(cSun,vec3(1.,.985,.95),.6)),smoothstep(R+px+.004*soft,R-px-.004*soft,r)*uDisc);
+  if(q.y>.21+px)return c;
   vec4 H=texture(uRidge,vec2(q.x,.5));
   for(int i=0;i<4;i++){float d=H[i]-q.y,m=smoothstep(-px*.7,px*.7,d);if(m<=0.)continue;
     float w=clamp(d/max(H[i],.01),0.,1.),fi=float(i);
@@ -81,14 +84,17 @@ void main(){
     c+=cSun*clamp(s,0.,.6)*.44*(.55+.45*uGlow);c*=1.-clamp(-s,0.,.6)*.62;
     /* the sun's path: slow, separate glints that never blink */
     float dx=(p.x/W-uSun.x)+n.x*.10,wd=.045+.13*t;
+    float path=exp(-dx*dx/(wd*wd))*(1.-smoothstep(.08,.62,t)*mix(1.,.55,uE));
+    if(path>.0005){
     float z=1./(t+.07);vec2 w=vec2((p.x/W-uSun.x)*z*1.5,z*2.1);
     float g=texture(uN,w*vec2(.5,1.7)+vec2(uT*.006,uT*.011)).g*texture(uN,w*vec2(.8,2.3)+vec2(-uT*.007,uT*.004)).r;
     g=smoothstep(.27,.44,g+s*.22-t*.05);
-    c+=(1.-c*.7)*cSun*g*exp(-dx*dx/(wd*wd))*(1.-smoothstep(.08,.62,t)*mix(1.,.55,uE))*mix(mix(1.,.5,smoothstep(.1,.35,t)),1.,uE)*(.12+.66*uGlow);
+    c+=(1.-c*.7)*cSun*g*path*mix(mix(1.,.5,smoothstep(.1,.35,t)),1.,uE)*(.12+.66*uGlow);}
     c+=(1.-c)*cSun*exp(-dx*dx/(wd*wd*1.6))*.22*uGlow*(1.-t);
   }
   /* mist lies on the far water and hides the seam */
-  float hm=abs(d)/W,m=exp(-hm*hm*mix(130.,60.,uE)*(d<0.?2.6:1.))*(.22+.70*veil(p.x/W,d/W));
+  float hm=abs(d)/W,m=exp(-hm*hm*mix(130.,60.,uE)*(d<0.?2.6:1.));
+  if(m>.0005)m*=.22+.70*veil(p.x/W,d/W);
   m=max(m,exp(-hm*hm*9000.)*.72);
   c=mix(c,mix(cMist,cSun,.22*uGlow*exp(-abs(p.x/W-uSun.x)*4.)),m*.86);
   c=mix(c,cSky0*.62,.62*(1.-smoothstep(0.,.23,p.y/W))*(1.-.35*uE));
@@ -100,19 +106,9 @@ void main(){
   const VS_OBJ =
     HEAD +
     `layout(location=0) in vec4 a0;layout(location=1) in vec4 a1;layout(location=2) in vec4 a2;layout(location=3) in vec4 a3;
-out vec2 vP;flat out vec4 v0,v1,v2,v3;
-void main(){vec2 k=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;
-  float a=a0.w,h=a*(a1.x*uCam.x*1.35+uCam.y*1.25)+6.,m=a3.x;
-  float cy=a0.y+(m>.5?1.:-1.)*a0.z*uCam.x;
-  vec2 p=vec2(a0.x,cy)+k*vec2(a*1.32+5.,h+(m>.5?a*.25:0.));
-  if(m>.5)p.y=max(p.y,a0.y-a*uCam.y*1.2);
-  vP=p;v0=a0;v1=a1;v2=a2;v3=a3;gl_Position=vec4(p.x/uR.x*2.-1.,1.-p.y/uR.y*2.,0.,1.);}`;
-  const FS_OBJ =
-    HEAD +
-    FAR +
-    `in vec2 vP;flat in vec4 v0,v1,v2,v3;out vec4 o;
-/* v0: x, water line y, height of centre, radius. v1: flatness, kind, seed, tilt. v2: colour, touching (1 below, 2 above). v3: mirror, alpha, lift glow, fade */
-float bump(vec3 d,float s){float y2=d.y*d.y;return .25*y2*(1.-y2)+.050*sin(d.x*2.3+s*1.7+d.y*1.3)+.040*sin(d.z*2.9+s*2.9)+.030*sin(d.x*3.9-d.z*2.7+s*4.1)+.022*sin(d.y*4.6+d.x*2.2+s*.7);}
+out vec2 vP;flat out vec4 v0,v1,v2,v3,vF[10];
+float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+/* the faces of a quartz or a spire: which way each looks and how far out it is. Worked out here, once, and not for every dot */
 vec4 plane(int i,float k,float s){float f=float(i),h1=hash(vec2(s,f+3.)),h2=hash(vec2(f+9.,s*1.3));
   if(k<1.5){ /* quartz: six sides, a cut crown, a flat foot */
     if(i<6){float a=f*1.0472+s+h1*.55;float e=-.06+.24*h2;return vec4(cos(a)*sqrt(1.-e*e),e,sin(a)*sqrt(1.-e*e),.80+.14*h1);}
@@ -121,6 +117,19 @@ vec4 plane(int i,float k,float s){float f=float(i),h1=hash(vec2(s,f+3.)),h2=hash
   /* spire: steep faces that meet near the top */
   if(i<6){float a=f*1.0472+.45+h1*.6,e=.50+.16*h2;return vec4(cos(a)*sqrt(1.-e*e),e,sin(a)*sqrt(1.-e*e),e*(.90+.22*h1));}
   float a=f*2.0944+s+h1*2.,e=.16+.12*h2;return vec4(cos(a)*sqrt(1.-e*e),e,sin(a)*sqrt(1.-e*e),.66+.12*h1);}
+void main(){if(a1.y>.5&&(a1.y<1.5||a1.y>2.5))for(int i=0;i<10;i++)vF[i]=plane(i,a1.y,a1.z);
+  vec2 k=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;
+  float a=a0.w,h=a*(a1.x*uCam.x*1.35+uCam.y*1.25)+6.,m=a3.x;
+  float cy=a0.y+(m>.5?1.:-1.)*a0.z*uCam.x;
+  vec2 p=vec2(a0.x,cy)+k*vec2(a*1.32+5.,h+(m>.5?a*.25:0.));
+  if(m>.5)p.y=max(p.y,a0.y-a*uCam.y*1.2);
+  vP=p;v0=a0;v1=a1;v2=a2;v3=a3;gl_Position=vec4(p.x/uR.x*2.-1.,1.-p.y/uR.y*2.,0.,1.);}`;
+  const FS_OBJ =
+    HEAD +
+    FAR +
+    `in vec2 vP;flat in vec4 v0,v1,v2,v3,vF[10];out vec4 o;
+/* v0: x, water line y, height of centre, radius. v1: flatness, kind, seed, tilt. v2: colour, touching (1 below, 2 above). v3: mirror, alpha, lift glow, fade */
+float bump(vec3 d,float s){float y2=d.y*d.y;return .25*y2*(1.-y2)+.050*sin(d.x*2.3+s*1.7+d.y*1.3)+.040*sin(d.z*2.9+s*2.9)+.030*sin(d.x*3.9-d.z*2.7+s*4.1)+.022*sin(d.y*4.6+d.x*2.2+s*.7);}
 void main(){
   float a=v0.w,m=v3.x,s=v1.z,kd=v1.y;bool rock=kd>2.5,quartz=kd>.5&&kd<1.5,moss=kd>1.5&&kd<2.5;
   vec2 p=vP;float dist=max(p.y-v0.y,0.);
@@ -134,8 +143,9 @@ void main(){
   vec3 q0=O/rad,qd=D/rad,P,N;float cov,edge=9.,px=uPx/a*(m>.5?2.6:1.);
   if(quartz||rock){
     float tn=-99.,tf=99.;
-    for(int i=0;i<10;i++){if(rock&&i>8)break;vec4 pl=plane(i,kd,s);float nd=dot(pl.xyz,qd),t=(pl.w-dot(pl.xyz,q0))/nd;
-      if(nd<0.){if(t>tn){edge=t-tn;tn=t;N=pl.xyz;}else edge=min(edge,tn-t);}else tf=min(tf,t);}
+    for(int i=0;i<10;i++){if(rock&&i>8)break;vec4 pl=vF[i];float nd=dot(pl.xyz,qd),t=(pl.w-dot(pl.xyz,q0))/nd;
+      if(nd<0.){if(t>tn){edge=t-tn;tn=t;N=pl.xyz;}else edge=min(edge,tn-t);}else tf=min(tf,t);
+      if(tn>tf)discard;}
     cov=clamp((tf-tn)/(px*4.),0.,1.);if(cov<=0.)discard;edge=mix(1.,edge/max(1.,px*24.),smoothstep(.03,.22,tf-tn));P=O+D*tn;N=normalize(N/rad);
   }else{
     float A=dot(qd,qd),B=dot(q0,qd),C=dot(q0,q0),tc=-B/A;vec3 qc=q0+qd*tc;float mn=length(qc),R=1.+bump(qc/max(mn,1e-4),s);

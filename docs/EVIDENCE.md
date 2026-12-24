@@ -62,6 +62,17 @@ Samsung Galaxy Note 10 Lite (SM-N770F, 2020, Android 13, 60 Hz), in Chrome, play
 
 **The goal was no late frames at all, and this misses it.** About one frame in 500 comes late. Most of that is Chrome and the phone, since a nearly blank page shows it too. The game's own script never took more than 15 ms in a frame and usually takes 2.3 ms. The page is ready about 0.4 s after opening.
 
+### Speed of the Kotlin app
+
+The same phone, slightly warm, with its graphics chip held at its slowest speed (260 MHz of 572). Optimised build, full sharpness, the two hardest boards (15 and 16), played with real touches. Counted by Android's display system.
+
+| | Frames | Late |
+|---|---|---|
+| Before the shaders were lightened, board 15 | 1,682 | 842 |
+| After, boards 15 and 16 | 2,660 | 2 |
+
+The first version needed about 18 ms a picture on board 15. The shaders now skip work that cannot show, such as clouds that have faded out and the faces of a spire worked out again for every dot. Old and new pictures were compared in both lights, from the first move to the end of the release: no more than 1 step in 255 apart, apart from three values in one frame.
+
 ### Readability
 
 Contrast against the water beside it, middle value across all pieces of that kind, at the start of a board. Higher is clearer.

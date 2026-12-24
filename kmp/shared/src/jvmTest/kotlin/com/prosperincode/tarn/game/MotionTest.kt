@@ -1,0 +1,147 @@
+package com.prosperincode.tarn.game
+
+import com.prosperincode.tarn.picture.LakeFrame
+import com.prosperincode.tarn.picture.LakePainter
+import com.prosperincode.tarn.picture.Light
+import com.prosperincode.tarn.picture.hills
+import kotlinx.serialization.json.*
+import java.io.File
+import kotlin.math.abs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Replays the touches in data/motion.json and checks that everything moves, and is drawn, as it is in the web game. */
+class MotionTest {
+    private fun read(name: String) = Json.parseToJsonElement(File(System.getProperty("tarn.data"), name).readText()).jsonObject
+    private val file = read("motion.json")
+    private val drawn = read("picture.json")
+    private val rates = listOf<(Int) -> Float>({ 1 / 60f }, { 1 / 120f }, { listOf(1 / 60f, 1 / 90f, 1 / 60f, 0.05f)[it % 4] })
+    private var worst = HashMap<String, Float>()
+
+    private fun JsonElement.floats() = jsonArray.map { it.jsonPrimitive.float }
+    private fun JsonObject.list(k: String) = getValue(k).jsonArray
+    private fun JsonObject.num(k: String) = getValue(k).jsonPrimitive.float
+
+    private fun near(kind: String, want: Float, got: Float, slack: Float, what: () -> String) {
+        val off = abs(want - got)
+        worst.merge(kind, off, ::maxOf)
+        assertTrue(off <= slack, "${what()} $kind: want $want, got $got")
+    }
+
+    @Test
+    fun everythingMovesAsInTheWebGame() {
+        val screen = file.getValue("screen").jsonObject
+        var frames = 0
+        var pictures = 0
+        for ((nth, run) in file.list("runs").map { it.jsonObject }.withIndex()) {
+            val key = run.getValue("key").jsonPrimitive.content
+            val stage = Stage(Session(object : Store {
+                override fun get(key: String): String? = null
+                override fun put(key: String, value: String) = Unit
+            }).apply { start(key) })
+            stage.resize(screen.num("w"), screen.num("h"), screen.num("top"), screen.num("foot"))
+
+            run.list("stones").forEachIndexed { cell, pile ->
+                val got = deal(stage.session.board, key.drop(1).toInt())[cell]
+                assertEquals(pile.jsonArray.size, got.size)
+                pile.jsonArray.forEachIndexed { k, s ->
+                    val (id, kind, size, dx) = s.floats()
+                    assertEquals(id.toInt() to kind.toInt(), got[k].id to got[k].kind.ordinal, "$key stone")
+                    near("stone", size, got[k].size, 1e-5f) { key }
+                    near("stone", dx, got[k].dx, 1e-5f) { key }
+                }
+            }
+            val rate = rates[run.num("rate").toInt()]
+            val events = run.list("events").map { it.jsonArray }
+            val want = run.list("frames").map { it.jsonObject }.associateBy { it.num("f").toInt() }
+            val sketches = drawn.list("runs")[nth].jsonObject.list("pictures").map { it.jsonObject }.associateBy { it.num("f").toInt() }
+            val painter = LakePainter(stage, Light.valueOf(run.getValue("light").jsonPrimitive.content.uppercase()))
+            val picture = LakeFrame()
+            var e = 0
+            for (f in 0 until run.num("end").toInt()) {
+                while (e < events.size && events[e][0].jsonPrimitive.int == f) {
+                    val a = events[e++]
+                    when (a[1].jsonPrimitive.content) {
+                        "down" -> stage.down(a[2].jsonPrimitive.float, a[3].jsonPrimitive.float)
+                        "move" -> stage.move(a[2].jsonPrimitive.float, a[3].jsonPrimitive.float)
+                        "up" -> stage.up()
+                        "undo" -> stage.undo()
+                        "restart" -> stage.restart()
+                        else -> error("new event ${a[1]}")
+                    }
+                }
+                stage.tick(rate(f))
+                sketches[f]?.let {
+                    /* the beads of water fly at random, so they cannot be compared */
+                    stage.beads.clear()
+                    painter.paint(picture)
+                    compare("$key picture $f", picture, it)
+                    pictures++
+                }
+                want[f]?.let { compare("$key frame $f", stage, it) }
+                if (f in want) frames++
+            }
+            assertEquals(events.size, e)
+        }
+        println("compared $frames frames and $pictures pictures, furthest apart: $worst")
+    }
+
+    @Test
+    fun theHillsAreTheSame() {
+        val got = hills()
+        drawn.list("hills").forEachIndexed { i, v -> near("hills", v.jsonPrimitive.float, got[i], 2e-6f) { "point $i" } }
+        assertEquals(drawn.list("hills").size, got.size)
+    }
+
+    private fun compare(at: String, p: LakeFrame, want: JsonObject) {
+        val (horizon, _, look, sun, time) = want.getValue("view").floats()
+        near("horizon", horizon, p.horizon, 1e-3f) { at }
+        near("time", time, p.time, 1e-3f) { at }
+        assertEquals(look to sun, LakeFrame.LOOK_DOWN to LakeFrame.SUN_ACROSS)
+        /* the web game rounds its colours to whole steps of 255 */
+        want.getValue("light").floats().forEachIndexed { i, v -> near("light", v, p.light[i], 0.005f) { "$at light $i" } }
+        for ((k, marks) in listOf("shade" to p.shade, "under" to p.under, "over" to p.over)) {
+            assertEquals(want.list(k).size, marks.count, "$at $k")
+            want.list(k).forEachIndexed { i, m ->
+                m.floats().forEachIndexed { j, v -> near("mark", v, marks.data[i * LakeFrame.MARK + j], if (j < 3) 0.05f else 0.005f) { "$at $k $i.$j" } }
+            }
+        }
+        assertEquals(want.list("items").size, p.solidCount, "$at solids")
+        want.list("items").forEachIndexed { i, m ->
+            val order = intArrayOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14)
+            m.floats().forEachIndexed { j, v -> near("solid", v, p.solids[i * LakeFrame.SOLID + order[j]], if (j < 4) 0.05f else 0.002f) { "$at solid $i.$j" } }
+        }
+    }
+
+    private fun compare(at: String, stage: Stage, want: JsonObject) {
+        assertEquals(want.getValue("phase").jsonPrimitive.content, stage.phase.name.lowercase(), at)
+        near("rise", want.num("rise"), stage.rise, 1e-3f) { at }
+        near("glow", want.num("glow"), stage.glow, 1e-3f) { at }
+        /* a mark lasts exactly 78 frames at 60 Hz, so rounding decides which side of the last one it falls */
+        assertTrue(want.num("marks").toInt() in stage.marks.count { it.age < Stage.MARK - 1e-3f }..stage.marks.count { it.age < Stage.MARK + 1e-3f }, "$at marks")
+        val air = want.list("air")
+        assertEquals(air.size, stage.flights.size, "$at flights")
+        air.forEachIndexed { i, a ->
+            val (skip, x, y, z) = a.floats()
+            val f = stage.flights[i]
+            assertEquals(skip.toInt(), f.skip, "$at skip")
+            near("flight dp", x, f.x, 0.05f) { at }
+            near("flight dp", y, f.y, 0.05f) { at }
+            near("flight dp", z, f.z, 0.05f) { at }
+        }
+        val piles = stage.piles.filter { it.stones.isNotEmpty() }
+        assertEquals(want.list("piles").size, piles.size, "$at piles")
+        want.list("piles").forEachIndexed { i, a ->
+            val v = a.floats()
+            val p = piles[i]
+            assertEquals(v[0].toInt() to v[1].toInt(), p.cell to p.stones.size, at)
+            near("pile dp", v[2], p.z, 0.02f) { "$at bob" }
+            near("lean rad", v[3], p.lean, 0.002f) { at }
+            near("pile dp", v[4], p.dx, 0.02f) { "$at dx" }
+            near("pile dp", v[5], p.dy, 0.02f) { "$at dy" }
+            near("pile dp", v[6], p.lift, 0.02f) { "$at lift" }
+        }
+        want.list("water").forEachIndexed { i, a -> near("water", a.jsonPrimitive.float, stage.water.height[57 + i * 397], 0.002f) { at } }
+    }
+}
