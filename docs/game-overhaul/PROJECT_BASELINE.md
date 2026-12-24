@@ -140,7 +140,7 @@ No play test, no listening, no second phone. The five-person test in `docs/EVIDE
 
 ### F13. The game sends players to look for something that is not there (high, measured)
 
-After a daily, endless or bonus board the end line says "Come back and rest it somewhere else". Every finish of all 103 stored boards was counted: **90 have only one resting place.** 11 have two and 2 have three. With a mossy pile there can never be more than one, because it does not move. The numbers on the 16 path boards are all right.
+After a daily, endless or bonus board the end line says "Come back and rest it somewhere else". Every finish of all 103 stored boards was counted: **89 have only one resting place.** 12 have two and 2 have three. (First written as 90 and 11. Corrected in 002, see R11.) With a mossy pile there can never be more than one, because it does not move. The numbers on the 16 path boards are all right.
 
 ### F14. Nothing can remake the recorded board data (medium, read)
 

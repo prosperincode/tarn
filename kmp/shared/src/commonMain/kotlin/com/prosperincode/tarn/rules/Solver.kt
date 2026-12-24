@@ -7,7 +7,7 @@ class SolveResult(val sol: List<Move>?, val looked: Int, val full: Boolean)
 
 /** Depth-first search. [want]: only accept a finish on this cell. Gives up after [cap] positions. */
 fun solve(from: Sim, cap: Int = 60_000, want: Int = NONE): SolveResult {
-    val seen = HashSet<List<Int>>()
+    val seen = HashSet<Sim.Key>()
     val path = ArrayList<Move>()
     var looked = 0
     var out: List<Move>? = null

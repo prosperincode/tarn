@@ -20,7 +20,7 @@ One attempt per slot, chosen by how often a random player wins. Introductions: m
 | L4 | The path ends at 16. Similar games ship 50 to 100 (R6) | High |
 | L5 | Endless does not grow. `e5` has 7 stones, `e3` has 11 | Medium |
 | L6 | Most made boards with spires have idle ones | High |
-| L7 | 90 of 103 made boards have one resting place, so the replay idea does not exist outside the path (F13) | High |
+| L7 | 89 of 103 made boards have one resting place, so the replay idea does not exist outside the path (F13) | High |
 
 ## D. Proposals
 

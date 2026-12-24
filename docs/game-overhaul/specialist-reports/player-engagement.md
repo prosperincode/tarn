@@ -16,7 +16,7 @@ A ghost thumb on the first two boards. "Resting places found: 1 of 3" on path bo
 |---|---|---|
 | E1 | Quiet failure: by board 8 or so people may feel stuck instead of calm (`docs/EVIDENCE.md`) | High |
 | E2 | The first two boards teach the gesture, not the rule | High |
-| E3 | Made boards say "Come back and rest it somewhere else". On 90 of the 103 stored ones there is no other place (F13) | High |
+| E3 | Made boards say "Come back and rest it somewhere else". On 89 of the 103 stored ones there is no other place (F13) | High |
 | E4 | After board 16 there is no aim except more | High |
 | E5 | No measurements from people at all | High |
 

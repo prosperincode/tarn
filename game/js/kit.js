@@ -35,31 +35,6 @@ function setPref(k, v) {
   if (k === 'snap') Sfx.snap = v;
 }
 Sfx.snap = Prefs.snap;
-/* can this position still be finished? true, false, or null when it would take too long to know */
-function canFinish(sim, cap = 3000) {
-  const seen = new Set();
-  let n = 0;
-  const go = (s) => {
-    if (s.solved()) return true;
-    if (++n > cap) return null;
-    const k = s.key();
-    if (seen.has(k)) return false;
-    seen.add(k);
-    let u = false;
-    for (const m of s.moves()) {
-      const t = s.copy();
-      t.apply(m);
-      const r = go(t);
-      if (r) return true;
-      if (r === null) {
-        u = true;
-        if (n > cap) return null;
-      }
-    }
-    return u ? null : false;
-  };
-  return go(sim);
-}
 const Quiet = (() => {
   try {
     return matchMedia('(prefers-reduced-motion: reduce)');
@@ -136,7 +111,7 @@ const Log = {
 };
 
 /* ---------- the base class every game view extends ----------
-   A game supplies: sim (rules, no drawing), setup(), sync(), press/drag/release, paint(ctx), gesture(move), keepData(), releaseT, noteLine() */
+   A game supplies: sim (rules, no drawing), canFinish(sim), setup(), sync(), press/drag/release, paint(ctx), gesture(move), keepData(), releaseT, noteLine() */
 class Show {
   constructor(def, opts) {
     this.def = def;
@@ -284,7 +259,8 @@ class Show {
       this.stuck = this.sim.stuck();
       if (!this.stuck && Prefs.early && !this.auto)
         this.later(0.4, () => {
-          if (canFinish(this.sim) === false) this.stuck = true;
+          /* a low limit, because the page stands still while it looks */
+          if (this.def.canFinish(this.sim, 3000) === false) this.stuck = true;
         });
     }
     this.save();

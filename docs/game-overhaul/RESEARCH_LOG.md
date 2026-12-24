@@ -82,3 +82,25 @@ A trial script outside the project made 150 boards by the rules in the blueprint
 - **Seen here:** on an emulator (API 35) a new display size reports density, screen size and smallest screen size together (`configuration_changed: 7168`). With `density` listed the activity is not created again. A change that cannot be listed at all, such as another navigation bar style, still creates it again, so a finished board must survive that too, and now does.
 - **How to check:** `adb logcat -b events` and look for `wm_on_create_called` and `wm_on_destroy_called`. The `ActivityRecord` in `dumpsys` stays the same through a restart and proves nothing.
 - **Use:** task 001, and 018 when the window can change size.
+
+## R11. What `Outlook` measured (task 002)
+
+25 December 2026, by script. No outside source.
+
+- **One of the plan's numbers was wrong by one.** F13 said 90 made boards have one resting place. It is 89, with 12 that have two and 2 that have three. The old `key()` in `rules.js` joined the heights without a mark between them, so on `e49` (11 stones) a finished cairn, `11,0`, looked like an unfinished position, `1,10`, and place 20 was never counted. With the old key the count is 90, 11 and 2 again. A separate counter in Python agrees with the new one on all 103 boards, in places and in positions, and the answer that ends on 20 is legal under the untouched old rules. The second method in R9 used the same key, so it could not see this. `key()` is now sound, for `solve()` too.
+- **Unknown answers:** over 11,106 positions from random games on all 119 stored boards, 7 (0.06%) with the limit of 20,000. The old `canFinish` could not tell in 77 (0.7%) of the same positions, near R8's 0.6%. The difference: the old one counted every visit, the new one counts each position once. The two never disagreed where both knew.
+- **Largest board:** `e53`, 163,298 positions. All 8 recorded unknown answers are on it, after its first move.
+- **Pieces, as a share of unfinished positions:** spires 0 on `p7`, 0.02 on `p14`, 0.18 on `p13`, 0.16 on `p15`. 26 of 38 made boards have spires that never matter, moss 1 of 17, quartz 0 of 46: as in F3.
+- **Time in the `speed` build,** emulator (Android 15, x86_64, 4 cores), 735 to 751 questions a round, off the main thread:
+
+| | Middle | 95th in 100 | Slowest |
+|---|---|---|---|
+| Healthy emulator, first round, cold | under 0.1 ms | 22 ms | 1,554 ms (143 ms of processor time) |
+| The same, second and third round | under 0.1 ms | 4 and 3 ms | 1,184 and 321 ms |
+| Computer 83% busy, three rounds | under 0.1 ms | 25, 9 and 9 ms | 2,573, 2,254 and 816 ms |
+| The hardest position (20,000 looked at), healthy, then busy | 82 ms, 509 ms | | 151 ms, 1,820 ms |
+
+- **So the limit stays at 20,000.** The slow ones are mostly waits for a processor. For 005: on a starved phone the few hardest positions can take longer than 0.5 s, so a late "no" will happen.
+- **A run that was thrown away:** with graphics drawn in software and the emulator's memory full, single answers took up to 10 s, and the 95th in 100 was still 27 ms. That was the emulator, not the code. Start it with `-gpu host -memory 4096`.
+- **For 003:** a whole chart with a limit of 20,000 took 25 ms in the middle case, 898 ms for the 95th in 100 and 1,418 ms at most over all 119 boards, on the healthy emulator. Several tries for one board will not fit in 2 s on the largest ones.
+- **Not measured:** any real phone.

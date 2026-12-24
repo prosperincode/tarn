@@ -83,5 +83,22 @@ class Sim private constructor(
 
     fun copy(): Sim = Sim(board, c.copyOf(), white, note, last)
 
-    internal fun key(): List<Int> = c.asList() + white
+    /**
+     * The position, packed. Boards have at most 30 cells and 15 stones, so four bits do for each cell and five for the quartz:
+     * 16 cells in [Key.a], 14 and the quartz in [Key.b].
+     */
+    internal fun key(): Key {
+        require(c.size <= 30) { "a board has at most 30 cells" }
+        var a = 0L
+        var b = 0L
+        var stones = 0
+        for (i in c.indices) {
+            stones += c[i]
+            if (i < 16) a = a shl 4 or c[i].toLong() else b = b shl 4 or c[i].toLong()
+        }
+        require(stones <= 15) { "a board has at most 15 stones" }
+        return Key(a, b shl 5 or (white + 1).toLong())
+    }
+
+    internal data class Key(val a: Long, val b: Long)
 }

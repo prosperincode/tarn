@@ -57,7 +57,7 @@ None.
 ## 11. Accepted when
 
 1. Both languages give the same answers and counts for every recorded position.
-2. `chart` gives the `ends` of all 16 path boards, one resting place for 90 of the 103 stored boards, and no use for the spires of path board 8 (`p7`).
+2. `chart` gives the `ends` of all 16 path boards, one resting place for 89 of the 103 stored boards (planned as 90, see R11), and no use for the spires of path board 8 (`p7`).
 3. With a limit of 20,000, unknown answers stay near 0.6% of positions in random games (R8).
 4. No screen, sound or timing changes: `make_motion.js` gives the same files.
 

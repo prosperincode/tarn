@@ -5,9 +5,9 @@
 | | |
 |---|---|
 | **Overall status** | IMPLEMENTING |
-| **Last changed** | 25 December 2026, session for 001 |
-| **Built so far** | 001, not committed. Everything else is as at commit `b7ca4c0` |
-| **Next task** | 002 |
+| **Last changed** | 25 December 2026, session for 002 |
+| **Built so far** | 001, in commit `7df1b63`. 002, not committed |
+| **Next task** | 004 |
 | **Waiting for the owner** | Nothing yet. Next: Q-11, the five-person test, when 008 is done. Then Q-02. Q-05 and Q-08 can be answered at any time. See `QUESTIONS.md` |
 
 ## Tasks
@@ -15,10 +15,10 @@
 | ID | Title | Waits for | Status | Owner | Last finished step | Checks | Review | Stopped by | Next action |
 |---|---|---|---|---|---|---|---|---|---|
 | [001](implementation/001-endings-are-never-lost.md) | Endings are never lost | none | COMPLETE | session of 24 and 25 December 2026 | All 10 | Web 3,142, Kotlin 40; browser and emulator (API 35) | VERIFIED, fresh reviewer | | None |
-| [002](implementation/002-outlook.md) | Outlook | none | READY | none | none | none | none | | Start |
-| [003](implementation/003-boards-worth-playing.md) | Boards worth playing | 002 | NOT_STARTED | none | none | none | none | | Wait for 002 |
-| [004](implementation/004-hold-undo.md) | Hold undo | 001 | READY | none | none | none | none | | After 002 |
-| [005](implementation/005-honest-light.md) | Honest light | 002, 004 | NOT_STARTED | none | none | none | none | | Wait for 002 and 004 |
+| [002](implementation/002-outlook.md) | Outlook | none | COMPLETE | session of 25 December 2026 | All 10 | Web 4,478, Kotlin 46; browser and emulator (API 35), timing in R11 | VERIFIED, fresh reviewer | | None |
+| [003](implementation/003-boards-worth-playing.md) | Boards worth playing | 002 | READY | none | none | none | none | | After 006, see the order below |
+| [004](implementation/004-hold-undo.md) | Hold undo | 001 | READY | none | none | none | none | | Start |
+| [005](implementation/005-honest-light.md) | Honest light | 002, 004 | NOT_STARTED | none | none | none | none | | Wait for 004 |
 | [006](implementation/006-count-ahead.md) | Count ahead | none | READY | none | none | none | none | | Best after 004 |
 | [007](implementation/007-board-workshop.md) | Board workshop | 002, 003 | NOT_STARTED | none | none | none | none | | Wait for 003 |
 | [008](implementation/008-first-shore.md) | First shore | 001, 003, 007 | NOT_STARTED | none | none | none | none | | Wait for 007 |
@@ -63,11 +63,12 @@
 
 | | Before the overhaul | Now |
 |---|---|---|
-| `node tests/run.js` | 1,253 checks pass | 3,142 pass |
-| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 40 pass, 43 s without a rebuild |
+| `node tests/run.js` | 1,253 checks pass | 4,478 pass, about 30 s |
+| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 46 pass |
 | Path boards | 16, one a mirror of another | same |
 | Made boards with spires that do nothing | 26 of 38 | same |
-| Made boards with one resting place | 90 of 103 | same |
+| Made boards with one resting place | 89 of 103 (first written as 90, see R11) | same |
+| Can it still be finished? (limit 20,000, emulator, `speed`) | not there | median under 0.1 ms, 95th in 100 22 ms, slowest 1,554 ms, of which 143 ms of processor time |
 | Late frames, Note 10 Lite | 8 in 5,474 | same |
 | People who have played it | 0 | same |
 
@@ -79,6 +80,8 @@
 | 2026-12-24 | 005 | BLOCKED to NOT_STARTED | The owner answered Q-01 with A. It now waits for 002 and 004 only |
 | 2026-12-25 | 001 | READY to COMPLETE | A finished board comes back on its finished picture, silent, with its buttons, on the web and on Android. "Finished" is worked out from the moves. A new display size no longer restarts the app. Not checked: a real phone, sound by ear, TalkBack, browsers other than Chromium, Android versions other than 15 |
 | 2026-12-25 | 004, 018 | NOT_STARTED to READY | 001 was the last thing they waited for |
+| 2026-12-25 | 002 | READY to COMPLETE | `Outlook` in both languages: can a position still be finished, and what can happen on a board. The position key was unsound and is mended in both. Nothing the player sees or hears changed. Not checked: any real phone |
+| 2026-12-25 | 003 | NOT_STARTED to READY | 002 was the last thing it waited for |
 
 ## Noticed, not done
 

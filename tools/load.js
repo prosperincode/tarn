@@ -29,8 +29,8 @@ module.exports = function load(store) {
       : { getItem: () => null, setItem() {} },
   };
   vm.createContext(box);
-  const src = ['core', 'kit', 'rules', 'art', 'view', 'levels', 'game']
+  const src = ['core', 'kit', 'rules', 'outlook', 'art', 'view', 'levels', 'game']
     .map((f) => fs.readFileSync(path.join(__dirname, '../game/js', f + '.js'), 'utf8').replace("'use strict';", ''))
     .join('\n');
-  return vm.runInContext(src + '\n;({ game: Games[0], Log, rules: TarnRules, seeded, Sfx, Quiet, phone: navigator, world: globalThis })', box);
+  return vm.runInContext(src + '\n;({ game: Games[0], Log, rules: TarnRules, outlook: TarnOutlook, seeded, Sfx, Quiet, phone: navigator, world: globalThis })', box);
 };

@@ -81,8 +81,9 @@ const TarnRules = (() => {
       t.c = this.c.slice();
       return t;
     }
+    /* one character for each place, then the quartz. Joined numbers would not do: 1,11 and 11,1 would look the same */
     key() {
-      return this.c.join('') + this.wh;
+      return String.fromCharCode.apply(null, this.c) + this.wh;
     }
   }
   /* depth-first search. want: only accept a finish on this place. Gives up after cap positions */

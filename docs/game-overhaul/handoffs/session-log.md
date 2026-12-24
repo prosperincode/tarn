@@ -2,6 +2,17 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 25 December 2026: 002, Outlook
+
+- **Did:** all ten steps. `outlook.js` and `Outlook.kt` say whether a position can still be finished, and where the cairn can rest and which pieces matter on a board. The web's `early` switch uses it. `make_outlook.js` records 300 positions and 119 boards.
+- **Found:** the old position key in `rules.js` gave different positions the same key, and hid a resting place on `e49`. Mended in place, so `solve()` is sound too. The plan's 90 boards with one resting place are 89 (R11).
+- **Checks:** before: 3,142 and 40. After: `node tests/run.js` 4,478 pass, `:shared:jvmTest` 46 pass, 0 failed. `make_motion.js` gives the same files. Timing on an emulator of its own: 95 in 100 answers within 22 ms; the limit stays at 20,000. Browser: the `early` switch on and off, one board to its picture. See `reviews/phase-reviews.md`.
+- **Not checked:** a real phone, iPhone, browsers other than Chromium.
+- **Changed, not committed:** `game/index.html`; `game/js/rules.js`, `kit.js`, `game.js`, new `outlook.js`; `tools/load.js`, new `make_outlook.js`; `tests/run.js`, new `tests/outlook.js`; new `data/outlook.json`; in `kmp/shared`: `Sim.kt`, `Solver.kt`, new `Outlook.kt` and `OutlookTest.kt`; `CLAUDE.md`, `README.md`, `docs/PORTING.md`; in `docs/game-overhaul`: `TRACKER.md`, `README.md`, `DECISIONS.md`, `RESEARCH_LOG.md`, `PROJECT_BASELINE.md`, tasks 002, 003 and 005, two reports (90 to 89), `reviews/phase-reviews.md`, both files in `handoffs`.
+- **Good to know:** start the emulator with `-gpu host -memory 4096`; with software drawing it swaps, and timings mean nothing. A phone and another emulator may be attached: always name yours with `adb -s`. The desktop app's own page preview does not load the game's scripts: serve `game/` with `python -m http.server` and open it by `127.0.0.1`.
+- **Left on the machine:** nothing running.
+- **Next:** 004.
+
 ## 24 and 25 December 2026: 001, endings are never lost
 
 - **Did:** all ten steps. A finished board comes back on its finished picture on the web and on Android. The review's findings were settled the same night.

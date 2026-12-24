@@ -13,6 +13,7 @@ registerGame({
   lightNames: { dawn: 'First light', moon: 'Moonrise' },
   art: TarnArt,
   Sim: TarnRules.Sim,
+  canFinish: TarnOutlook.canFinish,
   levels: TARN_LEVELS,
   hero: 6,
   tick: (a) => Sfx.bell(Sfx.note(6, 220), 0.05 * a, 0.3, STONE),

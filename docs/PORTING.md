@@ -99,7 +99,7 @@ Ticked for the Android app, 24 December 2026. See `EVIDENCE.md`.
 - [x] Drag and tap both work. Reduced motion shortens the release.
 - [ ] No frame over 16.7 ms in a minute of play on the cheapest phone you own. Android, on a Note 10 Lite: about one frame in 700 is late.
 
-`golden.json`: `rng` has the first numbers for six seeds. `paths` has, for each board, the state before the first move and after each one, with the number of legal moves. `deadEnds` has random games that ended with no move left.
+`golden.json`: `rng` has the first numbers for six seeds. `paths` has, for each board, the state before the first move and after each one, with the number of legal moves. `deadEnds` has random games that ended with no move left. `outlook.json`: `asked` has positions as a board's key and the moves played, whether they can still be finished (`null`: not known after 20,000 positions) and how many positions that took; `charts` has every resting place of every stored board.
 
 ## Before you ship
 

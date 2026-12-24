@@ -39,3 +39,5 @@ When a task finds that something here is wrong: stop that part, write down what 
 | 2026-12-24 | D-021 | Added after the trial in R9 | Spires on 10 or 11 stones took seconds |
 | 2026-12-25 | D-005 | One exception: the web's `#clean` screen, a tool for filming, opens the next board instead | It has no buttons, so a finished picture could not be left |
 | 2026-12-25 | D-005 | Added: a finished board that is opened without its record or picture gets it then, once | On Android "Picture" stopped the game when there was none, as in a save from an older build |
+| 2026-12-25 | None. Baseline F13, tasks 002 and 003 | 89 made boards have one resting place, not 90; without moss 72 of 86, not 73 | The old position key hid a finish on `e49`. Counted three ways, see R11 |
+| 2026-12-25 | D-017 | The limit stays at 20,000. It now counts each position once, so 0.06% of answers are unknown instead of 0.6% | Measured in 002, R11 |
