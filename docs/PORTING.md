@@ -88,14 +88,16 @@ Translating the code is quick now. Matching the feel is not, because someone has
 
 ## How to know the port is done
 
-- [ ] The random numbers, all 16 path boards and all dead ends in `golden.json` match. `tests/reference_port.py` shows how to read the file.
-- [ ] Every daily, endless and bonus board in `boards.json` is solved by its `sol`. If you ported the generator, it makes the same boards.
-- [ ] Side by side with `reference/film_one_board_30fps.mp4`, the moves, the pause and the release take the same time.
-- [ ] The stills match in both lights, on a small phone (320 wide) and a tall one.
-- [ ] Undo after every kind of move, 50 times in a row, leaves the board as it was.
-- [ ] Killing the app in the middle of a board brings back the same position.
-- [ ] Drag and tap both work. Reduced motion shortens the release.
-- [ ] No frame over 16.7 ms in a minute of play on the cheapest phone you own.
+Ticked for the Android app, 24 December 2026. See `EVIDENCE.md`.
+
+- [x] The random numbers, all 16 path boards and all dead ends in `golden.json` match. `tests/reference_port.py` shows how to read the file.
+- [x] Every daily, endless and bonus board in `boards.json` is solved by its `sol`. If you ported the generator, it makes the same boards.
+- [x] Side by side with `reference/film_one_board_30fps.mp4`, the moves, the pause and the release take the same time.
+- [x] The stills match in both lights, on a small phone (320 wide) and a tall one.
+- [x] Undo after every kind of move, 50 times in a row, leaves the board as it was.
+- [x] Killing the app in the middle of a board brings back the same position.
+- [x] Drag and tap both work. Reduced motion shortens the release.
+- [ ] No frame over 16.7 ms in a minute of play on the cheapest phone you own. Android, on a Note 10 Lite: about one frame in 700 is late.
 
 `golden.json`: `rng` has the first numbers for six seeds. `paths` has, for each board, the state before the first move and after each one, with the number of legal moves. `deadEnds` has random games that ended with no move left.
 
@@ -108,7 +110,7 @@ Translating the code is quick now. Matching the feel is not, because someone has
 - [ ] Replace or remove the **AD** buttons. Today they give their reward for nothing. In the Android app both lights and the bonus boards are simply open, with no AD mark. The owner's plan (24 December 2026) is a free game supported by ads, with one payment that removes them. Two rules in `CLAUDE.md` need the owner's word before that is built: "no network calls", and what an ad may stand between or give.
 - [ ] Give "Picture" a real share button (done in the Android app). Pressing and holding the picture is a browser feature and probably will not work inside an app. Capacitor's Share and Filesystem plugins do this.
 - [ ] Check the name, make a real icon, and swap in the original font files.
-- [ ] Check the sheets with the phone's text size turned up.
+- [x] Check the sheets with the phone's text size turned up.
 - [ ] On iPhone, move saves from `localStorage` to Capacitor's Preferences plugin, because the system may clear web storage when space is low.
 
 ## A prompt to start a port with

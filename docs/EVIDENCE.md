@@ -77,7 +77,17 @@ The first version needed about 18 ms a picture on board 15. The shaders now skip
 
 On an emulator, with real touches: all 16 path boards (drag and tap in turn), a daily, an endless and a bonus board. Undo, closing in the middle of a board and closing during the release kept the right position. Reduced motion shortens the release. The stills were compared by eye at 390 x 844 and 320 x 568 in both lights, and the sheets with text at twice the size. One difference was found and put right: the glow round undo when no move is left was cut off at the edge of the button.
 
-Not done: smoothness on the phone against the build before, black bars when the picture gets coarser, and the film side by side.
+On the Galaxy Note 10 Lite, optimised builds, boards 15 and 16 with real touches, the same afternoon and at 24 degrees. Counted by Android's display system:
+
+| | Frames | Late (30-33 ms) |
+|---|---|---|
+| Before the release and boards sheet (b38e017) | 3,417 | 12 |
+| With them (1fbf7f4), the release included | 5,474 | 8 |
+
+Never more than one frame missed at a time. The goal of no late frames at all is still missed, by about one frame in 700. The app opens in 0.22 s in both builds.
+
+- **Coarser picture:** a test build was made to step down from 2 to 1 dots for each dp, and filmed twice. No edge went dark in 1,200 frames.
+- **The film side by side:** the horizon comes down along the same curve as in `reference/film_one_board_30fps.mp4`, within about 0.05 s.
 
 ### Readability
 
