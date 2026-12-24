@@ -171,16 +171,26 @@ class Show {
     if (k === 'p') return this.def.levels[n % this.def.levels.length];
     return this.def.make(k, n);
   }
+  /* a board with this key exists. A save may name one that does not */
+  known(key) {
+    return /^[deb]\d+$/.test(key) || (/^p\d+$/.test(key) && +key.slice(1) < this.def.levels.length);
+  }
+  /* the last pile has been sent: the board is finished, though it may still be landing. Worked out from the moves, never stored */
+  get over() {
+    return this.sim.solved();
+  }
+  /* without a key: the saved board at the same move, or on its finished picture if the moves finish it */
   start(key, asked = 'menu') {
-    const now = Store.get(this.id + '.now', null);
     let hist = [];
     if (!key) {
+      const now = Store.get(this.id + '.now', null);
+      key = 'p0';
       if (this.auto) key = 'p' + this.def.hero;
-      else if (now && !now.over) {
+      else if (now && this.known(now.key)) {
         key = now.key;
-        hist = now.hist;
+        if (Array.isArray(now.hist)) hist = now.hist;
         asked = 'resume';
-      } else key = now ? this.after(now.key) : 'p0';
+      }
     }
     this.q2 = [];
     this.key = key;
@@ -188,26 +198,32 @@ class Show {
     this.sim = new this.def.Sim(this.spec);
     this.hist = [];
     this.phrase = [];
-    this.state = 'play';
-    this.stateT = 0;
+    for (const h of hist) {
+      /* a damaged save may hold anything */
+      const m = this.sim.moves().find((q) => String(q) === String(h));
+      if (!m) break;
+      this.sim.apply(m);
+      this.hist.push(m);
+      this.phrase.push(this.sim.note);
+    }
+    /* a clean screen has no buttons to leave a finished picture with */
+    if (this.clean && this.over) return this.start(this.after(key), 'next');
+    /* a finished picture that comes back has its buttons at once */
+    this.state = this.over ? 'keep' : 'play';
+    this.stateT = this.over ? 1.3 : 0;
     this.idle = 0;
     this.kept = null;
-    this.stuck = false;
+    this.stuck = this.hist.length > 0 && this.sim.stuck();
     this.gest = null;
     this.wait = 0.9;
     this.asked = asked;
     this.layout();
     this.setup();
-    for (const m of hist) {
-      if (!this.sim.legal(m)) break;
-      this.sim.apply(m);
-      this.hist.push(m);
-      this.phrase.push(this.sim.note);
-    }
     this.sync(true);
-    this.stuck = this.hist.length > 0 && this.sim.stuck();
     if (!this.auto) {
-      Log.open(this.id, key, asked);
+      /* looking at a finished picture again is not a sitting with a board. It was counted when it was finished */
+      if (!this.over) Log.open(this.id, key, asked);
+      else if (!this.done[key]) this.record();
       this.save();
     }
   }
@@ -222,8 +238,9 @@ class Show {
     for (let i = 0; i < this.def.levels.length; i++) if (!this.done['p' + i]) return 'p' + i;
     return 'e' + (Store.get(this.id + '.far', 0) + 1);
   }
-  save(over = false) {
-    if (!this.auto) Store.set(this.id + '.now', { key: this.key, hist: this.hist, over });
+  /* over is only a note for whoever reads the storage: start() works it out again */
+  save() {
+    if (!this.auto) Store.set(this.id + '.now', { key: this.key, hist: this.hist, over: this.over });
   }
   restart() {
     if (this.state === 'play' && this.hist.length) {
@@ -238,7 +255,6 @@ class Show {
     this.sim = new this.def.Sim(this.spec);
     for (const m of this.hist) this.sim.apply(m);
     this.stuck = false;
-    this.over = false;
     this.sync(false);
     this.save();
   }
@@ -259,9 +275,7 @@ class Show {
     this.phrase.push(this.sim.note);
     this.idle = 0;
     if (!this.auto) Log.move(how);
-    this.save();
-    if (this.sim.solved()) {
-      this.over = true;
+    if (this.over) {
       if (!this.auto) {
         Log.solved();
         this.record();
@@ -273,6 +287,7 @@ class Show {
           if (canFinish(this.sim) === false) this.stuck = true;
         });
     }
+    this.save();
   }
   record() {
     const d = this.done[this.key] || { ways: [] },
@@ -284,7 +299,6 @@ class Show {
     this.done[this.key] = d;
     Store.set(this.id + '.done', this.done);
     if (this.key[0] === 'e') Store.set(this.id + '.far', Math.max(Store.get(this.id + '.far', 0), +this.key.slice(1)));
-    this.save(true);
   }
   /* the board is finished and has come to rest: hold still, then let go */
   hush() {
@@ -311,7 +325,6 @@ class Show {
     if (this.state === 'hush' && this.stateT > (Quiet.matches ? 0.3 : 0.45)) {
       this.state = 'release';
       this.stateT = 0;
-      this.over = false;
       this.letGo();
       buzz([12, 60, 18]);
     }
@@ -438,8 +451,13 @@ class Show {
     return true;
   }
   letGo() {}
+  /* the page is hidden or closed, or another game takes its place. A thumb still down is let go first */
+  leave() {
+    this.up();
+    this.save();
+  }
   dispose() {
-    this.save(this.state !== 'play');
+    this.leave();
     Log.shut('left');
     Sfx.hushDrone(0.4);
   }

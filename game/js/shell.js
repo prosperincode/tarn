@@ -309,19 +309,20 @@
   });
   document.addEventListener('visibilitychange', () => {
     Sfx.sleep(document.hidden);
-    if (document.hidden && inst) {
-      inst.up();
-      inst.save(inst.state !== 'play');
-    }
+    if (document.hidden && inst) inst.leave();
   });
   window.addEventListener('pagehide', () => {
     if (inst) {
-      inst.save(inst.state !== 'play');
+      inst.leave();
       Log.shut('left');
     }
   });
   window.addEventListener('hashchange', route);
-  if (document.fonts && document.fonts.load) Games.forEach((g) => document.fonts.load('20px ' + g.face).catch(() => {}));
+  /* what was written before the letters were ready is written again */
+  const lettered = () => {
+    if (inst) inst.sig = '';
+  };
+  if (document.fonts && document.fonts.load) Games.forEach((g) => document.fonts.load('20px ' + g.face).then(lettered, () => {}));
 
   /* the phone's back button: close an open sheet, leave film mode, otherwise let the system have it */
   window.appBack = () => {
@@ -333,7 +334,7 @@
       nav('');
       return true;
     }
-    if (inst) inst.save(inst.state !== 'play');
+    if (inst) inst.leave();
     return false;
   };
   if (!APP.dev) for (const id of ['film', 'info']) $(id).hidden = true;

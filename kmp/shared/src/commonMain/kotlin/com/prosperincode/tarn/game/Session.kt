@@ -13,9 +13,9 @@ import kotlin.math.max
  *
  * Boards have a key: `p0` to `p15` are the path, `d20270104` a daily, `e1` upwards endless, `b1` upwards bonus.
  *
- * Saved: `now` is "key, 1 if finished else 0, then the moves", for example `p5 0 42 200`. `done.<key>` lists the cells its
- * cairn has rested on, and `keep.<key>` is its [Keepsake]. `far` is the highest endless board finished, `bonus` the highest
- * bonus board opened.
+ * Saved: `now` is "key, 1 if finished else 0, then the moves", for example `p5 0 42 200`. The 1 is never read back: a board is
+ * finished when its moves solve it. `done.<key>` lists the cells its cairn has rested on, and `keep.<key>` is its [Keepsake].
+ * `far` is the highest endless board finished, `bonus` the highest bonus board opened.
  */
 class Session(private val store: Store, private val settings: Settings = Settings(store)) {
     lateinit var key: String
@@ -36,11 +36,9 @@ class Session(private val store: Store, private val settings: Settings = Setting
     init {
         val now = store.get(NOW)?.split(' ').orEmpty()
         val saved = now.firstOrNull()?.takeIf { boardOf(it) != null }
-        when {
-            saved == null -> start("p0")
-            now.getOrNull(1) == "1" -> start(after(saved))
-            else -> start(saved, now.drop(2).map(::readMove))
-        }
+        if (saved == null) start("p0") else start(saved, now.drop(2).map(::readMove))
+        /* finished before pictures were kept, or its picture is damaged */
+        if (solved && keepsake(key) == null) record()
     }
 
     fun start(key: String) = start(key, emptyList())

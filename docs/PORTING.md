@@ -74,7 +74,7 @@ Translating the code is quick now. Matching the feel is not, because someone has
 - Bonus boards that were opened also get a tile in the sheet, so none is lost. The web game only has a button for the next one.
 - The light in use has a tick as well as its colour.
 - With the phone's text size turned up, a word that no longer fits its button gets smaller.
-- A board finished before pictures were kept shows a small cairn mark. Finish it again and it gets its picture.
+- A board finished before pictures were kept shows a small cairn mark. Finish it again and it gets its picture. If it is the board that was left open, it gets it when the app opens.
 - A phone that cannot draw the lake, and an iPhone for now, shows a plain board, a plain release and plain pictures.
 
 ## Things that go wrong in a port
@@ -95,7 +95,7 @@ Ticked for the Android app, 24 December 2026. See `EVIDENCE.md`.
 - [x] Side by side with `reference/film_one_board_30fps.mp4`, the moves, the pause and the release take the same time.
 - [x] The stills match in both lights, on a small phone (320 wide) and a tall one.
 - [x] Undo after every kind of move, 50 times in a row, leaves the board as it was.
-- [x] Killing the app in the middle of a board brings back the same position.
+- [x] Killing the app in the middle of a board brings back the same position. Killing it at any moment after the last move brings back the finished picture. `tests/phases.js` does this to the web game, `PlayTest` to the port.
 - [x] Drag and tap both work. Reduced motion shortens the release.
 - [ ] No frame over 16.7 ms in a minute of play on the cheapest phone you own. Android, on a Note 10 Lite: about one frame in 700 is late.
 

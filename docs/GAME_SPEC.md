@@ -57,6 +57,7 @@ A **move** is `[cell, direction]`. Directions: 0 right, 1 down, 2 left, 3 up.
 - **Next** goes to the following path board, then to endless. After a daily it returns to the first unfinished path board.
 - **Undo** removes the last move and replays the rest from the start of the board, so what is on screen always matches the rules.
 - **Restart** (the round arrow in the bar) takes back every move.
+- **Closing the game** loses nothing, at any moment. An unfinished board opens again at the same move. A finished one, even if its last pile was still in the air, opens on its finished picture, silent and with its buttons at once, and waits there until the player chooses. Nothing is counted twice.
 - **No move left:** the undo button warms and slowly pulses. Nothing else happens.
 - **First two boards:** a ghost thumb shows the next stored move after 1.1 s without a touch, or 3.2 s once the player has started. It stops for good if the player leaves the stored answer.
 
@@ -88,7 +89,7 @@ A finished board can be saved as a 1080 × 1350 picture, redrawn from a few save
 
 | Key | Value |
 |---|---|
-| `calm.tarn.now` | `{key, hist, over}`: the open board and its moves. Written after every move |
+| `calm.tarn.now` | `{key, hist, over}`: the open board and its moves. Written after every move. `over` is only a note: whether a board is finished is always worked out from its moves. A key that names no board opens the first path board |
 | `calm.tarn.done` | For each finished board: `ways` (every different finish found), `keep` (the numbers that redraw its picture), `best`, `fresh` |
 | `calm.tarn.far` | Highest endless board finished |
 | `calm.tarn.light`, `calm.tarn.own.<light>` | Light in use, and lights owned |

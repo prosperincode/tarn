@@ -174,19 +174,20 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         settlePiles(false)
     }
 
-    /** Lays out the board the session has open. */
+    /** Lays out the board the session has open. One that was finished before the app was closed is back on its picture at once, without a sound. */
     private fun open() {
-        come = if (phase == Phase.KEEP && !quiet) 1f else 0f
+        val back = session.solved
+        come = if (phase == Phase.KEEP && !quiet && !back) 1f else 0f
         home = deal(session.board, session.key.drop(1).toInt())
-        phase = Phase.PLAY
+        phase = if (back) Phase.KEEP else Phase.PLAY
         tilt = 0f
-        phaseTime = 0f
+        phaseTime = if (back) SHOWN else 0f
         idle = 0f
-        rise = if (quiet) 1f else 0f
+        rise = if (quiet || back) 1f else 0f
         progress = goal()
         if (::at.isInitialized) resize(at.w, at.h, at.top, at.foot) else settlePiles(false)
         turn++
-        score.board()
+        if (!back) score.board()
     }
 
     private fun goal(): Float = session.moves.size / max(1f, session.board.stones.count { it > 0 } - 1f)
@@ -568,6 +569,9 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
 
         /** Seconds into the release before a tap skips it, so the tap that finished the board never does. */
         private const val SKIP_AFTER = 1.2f
+
+        /** Seconds into the finished picture when its buttons have faded in. */
+        const val SHOWN = 1.2f
 
         /** Seconds a mark on the water lasts. */
         const val MARK = 1.3f

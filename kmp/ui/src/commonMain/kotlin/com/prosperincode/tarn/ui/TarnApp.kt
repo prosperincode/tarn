@@ -347,7 +347,7 @@ private fun End(clock: Clock, light: Light, faces: Faces, foot: Dp, modifier: Mo
     val ready = { stage.phaseTime > 0.35f }
     Column(
         modifier.graphicsLayer {
-            if (stage.phaseTime < 1.2f) clock.frame
+            if (stage.phaseTime < Stage.SHOWN) clock.frame
             val t = ((stage.phaseTime - 0.35f) / 0.8f).coerceIn(0f, 1f)
             alpha = 1 - (1 - t) * (1 - t) * (1 - t)
         }.padding(start = 22.dp, end = 22.dp, bottom = foot + 46.dp).widthIn(max = 330.dp),

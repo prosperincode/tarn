@@ -9,10 +9,11 @@
         android:icon="@mipmap/icon"
         android:label="@string/app_name"
         android:theme="@style/Tarn">
-        <!-- a changed phone setting must not restart the game: a finished board would give way to the next one -->
+        <!-- a changed phone setting does not restart the game, which would silence it and make the lake start again. Nothing would be
+             lost: an open board comes back at the same move, a finished one on its picture -->
         <activity
             android:name=".MainActivity"
-            android:configChanges="fontScale|fontWeightAdjustment|uiMode|locale|layoutDirection|orientation|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
+            android:configChanges="density|fontScale|fontWeightAdjustment|uiMode|locale|layoutDirection|orientation|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
             android:exported="true"
             android:screenOrientation="portrait">
             <intent-filter>

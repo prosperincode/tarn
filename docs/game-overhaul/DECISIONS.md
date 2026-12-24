@@ -1,0 +1,41 @@
+# Decisions
+
+**Status:** *Standing* was decided before this plan by the owner or the project. *Decided by the owner* is an answer from `QUESTIONS.md`; only the owner changes it. *Planned* is approved within the plan; the owner may overrule it. *Needs the owner* may not be built until answered.
+
+To change one: add a new row in the change log at the bottom, change the entry, then every task that names it.
+
+| ID | Decision | Why | Turned down | Reports | Touches | Status |
+|---|---|---|---|---|---|---|
+| D-001 | Web first for rules, boards and motion; Kotlin follows with recorded data. Phone-only things in Kotlin only | Fastest trying-out, best safety net | Kotlin leads and the web is frozen | technical-architecture | All | Standing (`CLAUDE.md`) |
+| D-002 | Fix what is known, build one shore, test with five people, then build the rest | Forty boards on an untested idea would be waste | Build everything, then test | game-direction, player-engagement | Order of tasks | Planned |
+| D-003 | Lasting keys: `p101` to `p510`. The path is a list of keys. Saves from before are dropped | A place in a list cannot be a name | Keep `p0` upwards; write a conversion | technical-architecture | Saves, sheet, tests | Planned, see Q-07 |
+| D-004 | Every board passes the quality rules in the blueprint, section 4 | F3, F4, F13 | Pick by feel alone | progression-level-design, qa-reliability | Generator, tests, all made boards | Planned |
+| D-005 | A finished board reopens on its finished picture until the player leaves it. "Finished" is worked out from the moves | F6, F7 | Open the next board (today); only add `density` | state-machine-audit | `Session`, `Stage`, `kit.js`, `shell.js`, three tests | Planned, see Q-06. Built in 001 |
+| D-006 | Honest light, with a thin ring round undo after the second lost move | F1, F2 | As today; undo warms at once; mist or darkness | gameplay, art-direction, animation-vfx | `Stage`, `view.js`, undo | Decided by the owner, 24 December 2026 (Q-01, A) |
+| D-007 | Undo can be held: 0.35 s, then every 0.22 s | About five taps are needed today | A jump to the last good position (gives the answer away) | gameplay, game-feel | Undo, `motion.json` | Planned |
+| D-008 | Show the sum at each landing while a pile is held or picked | Removes adding, keeps thinking | Show the second move ahead | gameplay | `LakePen`, `view.js` | Planned |
+| D-009 | The aim holds until the other axis is 1.2 times as long | Direction flickers near a diagonal | None | game-feel | `Thumb`, `view.js` | Planned |
+| D-010 | End lines are true. Made boards store how many resting places they have, or 0 for not known, which says "Resting places found: *n*" | F13 | Drop the line | player-engagement | Generator, `endLine`, `line()` | Planned |
+| D-011 | Found resting places carry a flat mark when a board is played again | Gives replay a purpose | A list in the sheet | gameplay | `LakePen`, `view.js` | Planned |
+| D-012 | Each shore has its own hills and a small lean in the hour | Variety within one lake | One look for all; one for each board | art-direction | `art.js`, `lake.js`, `Hills.kt`, `Light.kt`, `Keepsake` | **Needs the owner: Q-03** |
+| D-013 | Mark the app as a game. On wide screens the lake fills the screen | F9, R1 | Rely on the portrait lock | ui-ux, mobile-performance | Manifest, `TarnApp`, `LakePainter` | Planned |
+| D-014 | Piles are items for a screen reader, with their moves as actions | F8 | A separate text mode | ui-ux | `TarnApp`, new file | Planned |
+| D-015 | Named touches made with Android's primitives, with fallbacks | F11, R2 | Longer one-shots | game-feel | `Senses`, `Score`, `Motor` | Planned |
+| D-016 | No state-machine library, no other new library before payment | Nothing needs one | XState and the like | state-machine-audit | All | Planned |
+| D-017 | `Outlook` has a limit; "do not know" counts as "can be finished" | A wrong "lost" would be a lie | Wait for the full answer | technical-architecture, mobile-performance | `Outlook` | Planned |
+| D-021 | Work on made boards is limited by positions looked at, not by time. A made board in play is saved whole and read back | R9; both languages must stop at the same place, and the app opens saved boards on the main thread | A time limit; making it again | technical-architecture, mobile-performance | Generator, saves | Planned |
+| D-018 | Work on the current branch. No branches or worktrees with branches | The owner's global rule | The planning brief's "dedicated branches" | None | All sessions | Standing |
+| D-019 | iPhone is out of scope | The owner, 24 December 2026 | None | None | All | Standing |
+| D-020 | Name, theme, price and launch order are the owner's. No task chooses them | `CLAUDE.md` | None | None | 020, 021 | Standing |
+
+## Change control
+
+When a task finds that something here is wrong: stop that part, write down what was seen, check it, list the tasks and decisions it touches, and choose the smallest sound change. Changes to a *Needs the owner* or *Standing* entry, to the vision, or to the architecture in section 10 go to `QUESTIONS.md` first. Smaller ones are made and logged.
+
+| Date | Decision | Change | Why |
+|---|---|---|---|
+| 2026-12-24 | All | First version | Planning |
+| 2026-12-24 | D-006 | The owner chose A: the light holds at once, the ring comes after the second lost move | Q-01 answered |
+| 2026-12-24 | D-021 | Added after the trial in R9 | Spires on 10 or 11 stones took seconds |
+| 2026-12-25 | D-005 | One exception: the web's `#clean` screen, a tool for filming, opens the next board instead | It has no buttons, so a finished picture could not be left |
+| 2026-12-25 | D-005 | Added: a finished board that is opened without its record or picture gets it then, once | On Android "Picture" stopped the game when there was none, as in a save from an older build |

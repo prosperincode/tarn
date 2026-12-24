@@ -46,7 +46,7 @@ I ran every step but the last here, and the project was created with the game in
 | `reference/` | Eleven stills and a film of one board, to compare a port against. The film has no sound. `before_after.mp4` compares it with the first version, and `choices/` shows the three matters of taste |
 | `fonts/` | Marcellus and Instrument Sans as TTF, with their licences |
 | `assets/` | Placeholder icon and splash, drawn by the game |
-| `tests/` | `node tests/run.js` checks the rules. `reference_port.py` is the rules in a second language |
+| `tests/` | `node tests/run.js` checks the rules, and that closing the game never loses a board or its ending. `reference_port.py` is the rules in a second language |
 | `tools/` | `make_levels.js` remakes the 16 boards from scratch. `make_motion.js` records `data/motion.json` and `data/picture.json` again. `make_shaders.js` copies the shaders from `lake.js` into the Android app. `make_sounds.js` copies the list in `sounds.json` into it |
 
 ## Licences

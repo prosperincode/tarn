@@ -92,7 +92,6 @@ class Tarn extends Show {
     return [this.ox + (i % this.spec.w) * this.u, this.oy + ((i / this.spec.w) | 0) * this.u * this.sq];
   }
   setup() {
-    this.over = false;
     this.fl = [];
     this.marks = [];
     this.beads = [];

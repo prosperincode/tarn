@@ -1,6 +1,7 @@
 'use strict';
 /* node tests/run.js
-   Replays data/golden.json and data/boards.json against the rules in game/js. A port should pass the same data: see docs/PORTING.md. */
+   Replays data/golden.json and data/boards.json against the rules in game/js. A port should pass the same data: see docs/PORTING.md.
+   Then runs phases.js: closing and reopening the game in every phase. */
 const fs = require('fs'),
   path = require('path');
 const { game, seeded } = require('../tools/load.js')();
@@ -61,5 +62,6 @@ for (const kind of ['daily', 'endless', 'bonus'])
     for (const m of want.sol) s.apply(m);
     same(key + ' solved by its stored answer', s.solved(), true);
   }
+require('./phases.js')(same);
 console.log(bad ? `${bad} of ${checks} checks FAILED` : `all ${checks} checks pass`);
 process.exitCode = bad ? 1 : 0;

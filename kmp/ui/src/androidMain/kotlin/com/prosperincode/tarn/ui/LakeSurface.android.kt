@@ -2,6 +2,7 @@ package com.prosperincode.tarn.ui
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Typeface
 import android.opengl.GLSurfaceView
 import android.os.Process
@@ -54,7 +55,6 @@ private class LakeView(context: Context, private val glass: Glass, face: Typefac
     private var fresh = false
 
     private val prefs = context.getSharedPreferences("picture", Context.MODE_PRIVATE)
-    private val density = resources.displayMetrics.density
     private val pacing = Pacing(prefs.getFloat("dots", 2f))
     private val chip = LakeChip(face)
     private var last = 0L
@@ -84,9 +84,16 @@ private class LakeView(context: Context, private val glass: Glass, face: Typefac
         resolution()
     }
 
+    /* another display size in the phone's settings changes how many pixels a dp is, but not the size of this view */
+    override fun onConfigurationChanged(newConfig: Configuration?) {
+        super.onConfigurationChanged(newConfig)
+        resolution()
+    }
+
     /* the picture is made at this size and the phone's display hardware stretches it to the screen, which costs nothing */
     private fun resolution() {
         if (width == 0 || height == 0) return
+        val density = resources.displayMetrics.density
         val k = min(density, pacing.dots) / density
         holder.setFixedSize((width * k).roundToInt(), (height * k).roundToInt())
     }

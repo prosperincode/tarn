@@ -1,0 +1,84 @@
+# Research log
+
+Checked 24 December 2026 unless a line says otherwise. **Page read** means a helper read the official page and reported it. **Search summary** means only a search result was seen: read the page itself before building on it.
+
+## R1. Wide screens in Android 17
+
+- **Source:** [Restrictions on orientation and resizability are ignored](https://developer.android.com/about/versions/17/changes/ff-restrictions-ignored). Page read.
+- **Version:** apps that target API 37. Tarn does.
+- **Finding:** on screens 600 dp and wider, `screenOrientation`, `resizeableActivity` and the aspect ratio limits are ignored. The temporary way out from Android 16 is gone. Games are exempt, "based on the android:appCategory flag". The page warns that rotation recreates activities more often and can lose state.
+- **Seen here:** the tablet emulator (Android 16) opened Tarn sideways.
+- **Use:** task 018 marks the app as a game and also makes the wide layout good, because a user can still choose to resize it. Task 001 makes a recreated activity harmless.
+- **Uncertain:** the page does not spell out the value. `android:appCategory="game"` is the value in the manifest reference; check it on a tablet, not only in the file.
+
+## R2. Touch feedback
+
+- **Sources:** [Haptics design principles](https://developer.android.com/develop/ui/views/haptics/haptics-principles), [Custom haptic effects](https://developer.android.com/develop/ui/views/haptics/custom-haptic-effects), [VibrationEffect.Composition](https://developer.android.com/reference/android/os/VibrationEffect.Composition). Pages read; the second was partly cut off.
+- **Finding:** avoid `createOneShot` for touch feedback. Prefer the system's constants, then predefined effects and composition primitives. `PRIMITIVE_CLICK` and `PRIMITIVE_TICK` need API 30, `PRIMITIVE_LOW_TICK` and `PRIMITIVE_THUD` API 31. A composition with one unsupported primitive does not play at all, so ask `areAllPrimitivesSupported` first. Strengths should differ by 1.4 times or more. Two pulses need about 50 ms between them to feel like two. "Given the choice of buzzy haptics or no haptics for touch feedback, choose no haptics."
+- **Effect on Tarn:** one skip takes 185 ms, so a tick per skip can be felt separately. Minimum SDK 26 needs a fallback.
+- **Use:** task 015.
+
+## R3. Play Store rules
+
+- **Sources:** [Target API level requirements](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en) (page read), [Testing requirements for new personal accounts](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) and [16 KB page sizes](https://developer.android.com/guide/practices/page-sizes) (search summaries).
+- **Finding:** new apps must target API 36 or higher since 31 August 2026. Tarn targets 37. Updates must support 16 KB pages from 1 February 2027; the `speed` build passes `zipalign -c -P 16`. A personal account opened after 13 November 2023 needs a closed test with at least 12 people for 14 days without a break before it can publish.
+- **Use:** task 021. **Uncertain:** which kind of account the owner has (Q-08).
+
+## R4. Payment library
+
+- **Sources:** [Billing Library deprecation](https://developer.android.com/google/play/billing/deprecation-faq), [release notes](https://developer.android.com/google/play/billing/release-notes). Search summaries.
+- **Finding:** version 8 or later is required since 31 August 2026; 9.1.0 was the newest seen. Two Google pages did not agree on dates.
+- **Use:** only task 020, which must check again on the day.
+
+## R5. Making a drawn board usable with a screen reader
+
+- **Source:** [Semantics in Compose](https://developer.android.com/develop/ui/compose/accessibility/semantics). Search summary.
+- **Finding:** a canvas says nothing by itself. Give each item its own semantics, use `customActions` for anything that is not a plain tap, and `traversalIndex` for order. No official example covers a game board.
+- **Use:** task 017.
+
+## R6. Other games
+
+- **Sources:** store pages and reviews of [Hook](https://apps.apple.com/gb/app/hook/id956794130) and [Klocki](https://apps.apple.com/gb/app/klocki/id1105390093), [Klocki's announcement](https://www.pocketgamer.com/articles/070089/r/), [Turning road noise into music in Mini Motorways](https://gamasutra.com/design/turning-road-noise-into-music-mini-motorways), [The Monte Carlo Player](https://www.electrondance.com/the-monte-carlo-player/) and [a talk with the maker of Patrick's Parabox](https://gamedeveloper.com/design/patrick-s-parabox-). Search summaries.
+- **What they show:** small wordless puzzle games of this kind ship about 50 (Hook) to 100 (Klocki) hand-picked boards. New ideas come in tiny boards first. Undo is a basic part of the form, and restarting belongs in it too. Too heavy a price for a mistake causes stress, too light a one makes the game dull. Music that answers what the player does ties a plain picture together.
+- **Use:** the size and shape of the path (tasks 008, 010, 011), and the caution about telling the player too much (task 005).
+- **A search for the same rule** (a pile moves as far as it is tall, all into one, on a grid, on a phone) found no phone game that has it. That is one search, not proof.
+
+## R7. Library versions
+
+No upgrade is proposed. Nothing in this plan needs a newer version than the ones in `libs.versions.toml`, and no new library is needed before task 020. Compose and Android calls new to this project (`VibrationEffect.Composition`, `customActions`) must be checked in current documents when their task starts.
+
+## R8. Measurements made for this plan
+
+- **Boards:** see `PROJECT_BASELINE.md` F1 to F5. Every reachable position was visited, so these are counts, not estimates, except random play (400 games a board).
+- **Can a board still be finished?** The web game's own `canFinish` was asked about 14,973 positions. With its limit of 3,000 it could not tell in 817 (5.5%). With 20,000 it could not tell in 94 (0.6%), and the slowest answer took 141 ms on a fast desktop. A phone will be several times slower, so it must run off the main thread.
+- **A full map of a board:** over 28 endless boards, 2,159 positions in the middle case, 20,710 for the 95th in 100, 62,889 at most (13 stones, about 3 to 7 s in plain JavaScript). Too much to do whole when a board opens; fine for a tool, and fine step by step in the background.
+- **Spires that matter:** of 40 plain boards, 20 could take one spire that keeps the board solvable and changes the moves in at least 10% of positions (18% in the middle case). So a better generator is possible with a few more tries.
+- **Boards that begin with taller piles:** `make()` already supports them through `start`; 60 of 60 tries worked.
+
+## R9. Can the new board rules be kept while the game runs?
+
+A trial script outside the project made 150 boards by the rules in the blueprint, section 4 (at most 24 tries a board, on a fast desktop, in plain JavaScript).
+
+| Boards | Positions looked at, middle and most | Tries, middle | Result |
+|---|---|---|---|
+| Moss, 7 to 11 stones | 466 to 2,736; 14,160 | 1 to 2 | Always found (one place, as moss must) |
+| Quartz, 7 to 11 | 147 to 3,210; 17,087 | 1 to 3 | Two places or more every time |
+| Plain, 7 to 9 | 880 to 2,614; 14,563 | 2 | Two places or more every time |
+| Plain, 10 or 11 | 15,152 to 34,329; 95,112 | 4 to 11 | Two or more in most |
+| Spires, 7 or 8 | 4,066; 23,404 | 4 | Two or more every time |
+| Spires, 9 | 41,682; 88,218 | 11 | Two or more in 6 of 9 |
+| **Spires alone, 10 or 11** | **409,150 to 710,982; 774,432** | 24 | **3 to 10 s each. Too slow** |
+
+- **So:** made boards need a limit on work, counted in positions and not in time, so that both languages stop at the same place. Spires alone are for boards of 9 stones or fewer. A saved made board must be read back, not made again, because `Session` opens it on the main thread.
+- **Why today's boards have so few places (F13):** of 8-stone candidates about half have two or more, of 9-stone ones about a fifth, and nothing chooses between them.
+- F13 was counted again by a second method (the game's own solver asked for each cell): 73 boards compared before the time ran out, no disagreement.
+- **Not measured:** the same work on a phone.
+
+## R10. Phone settings that restart an activity
+
+- **Sources:** [`<activity>`, `android:configChanges`](https://developer.android.com/guide/topics/manifest/activity-element) and [Handle configuration changes](https://developer.android.com/guide/topics/resources/runtime-changes). Pages read by a helper, 24 December 2026. Neither shows a date.
+- **Version:** Tarn is built against and targets API 37; its minimum is 26.
+- **Finding:** `density` is a value of `configChanges` since API 24. It covers a new display scale or another display becoming the active one. An activity that does not list a change is stopped and created again. From API 37 the system no longer restarts for keyboard, navigation, touchscreen or colour mode changes unless the app asks for it with `recreateOnConfigChanges`.
+- **Seen here:** on an emulator (API 35) a new display size reports density, screen size and smallest screen size together (`configuration_changed: 7168`). With `density` listed the activity is not created again. A change that cannot be listed at all, such as another navigation bar style, still creates it again, so a finished board must survive that too, and now does.
+- **How to check:** `adb logcat -b events` and look for `wm_on_create_called` and `wm_on_destroy_called`. The `ActivityRecord` in `dumpsys` stays the same through a restart and proves nothing.
+- **Use:** task 001, and 018 when the window can change size.

@@ -5,6 +5,9 @@ import com.prosperincode.tarn.rules.Move
 import com.prosperincode.tarn.rules.PATH_BOARDS
 import com.prosperincode.tarn.rules.Rng
 import com.prosperincode.tarn.rules.Sim
+import com.prosperincode.tarn.sound.Note
+import com.prosperincode.tarn.sound.Senses
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -117,13 +120,17 @@ class PlayTest {
     }
 
     @Test
-    fun aFinishedBoardIsKeptAndTheNextOneOpens() {
+    fun aFinishedBoardIsKeptUntilThePlayerLeavesIt() {
         val store = MapStore()
         val s = Session(store).apply { start("p3") }
         s.board.sol.forEach(s::play)
         assertEquals("Resting places found: 1 of 3", s.endLine())
+        val again = Session(store)
+        assertEquals("p3" to s.moves, again.key to again.moves)
+        assertTrue(again.solved)
+        assertEquals("Resting places found: 1 of 3", again.endLine(), "opening it again finds nothing new")
+        assertEquals("p4" to emptyList(), again.apply { next() }.let { it.key to it.moves })
         assertEquals("p4", Session(store).key)
-        assertEquals("p5", Session(store).apply { next() }.key)
         s.start("p3")
         s.board.sol.forEach(s::play)
         assertEquals(1, s.waysFound(), "the same place counts once")
@@ -143,7 +150,7 @@ class PlayTest {
         repeat(600) { t.tick(1 / 60f) }
         assertEquals(Phase.KEEP, t.phase)
         t.undo()
-        assertEquals("p1", Session(store).key, "a board at rest stays finished")
+        assertEquals("p0" to s.board.sol, Session(store).let { it.key to it.moves }, "a board at rest stays finished")
     }
 
     @Test
@@ -260,19 +267,134 @@ class PlayTest {
         assertNull(a.finished.getValue("p5"), "finished before pictures were kept")
     }
 
+    /** Writes down everything it is asked to play. */
+    private class Ear : Senses {
+        val heard = ArrayList<String>()
+        override fun play(note: Note, wait: Float) { heard += note.timbre.name }
+        override fun drone(note: Note?) { heard += "drone" }
+        override fun buzz(ms: Int) { heard += "buzz" }
+        override fun buzz(on: Int, off: Int, again: Int) { heard += "buzz" }
+        override fun sound(on: Boolean) = Unit
+    }
+
+    private fun Stage.sized() = apply { resize(390f, 844f, 74f, 24f) }
+
+    private fun Stage.until(there: Stage.() -> Boolean) {
+        while (!there()) tick(1 / 60f)
+    }
+
+    /** Closes the game at some moment of a board and opens it again from the same store. */
     @Test
-    fun closingDuringTheReleaseLosesNothing() {
-        for (calm in listOf(false, true)) for (wait in listOf(1, 40, 90, 200, 400)) {
+    fun closingAtAnyMomentLosesNothing() {
+        val moments = mapOf<String, Stage.() -> Unit>(
+            "in the air" to { tick(1 / 60f) },
+            "still settling" to { until { flights.isEmpty() } },
+            "hush" to { until { phase == Phase.HUSH } },
+            "release" to { until { phase == Phase.RELEASE && phaseTime > 1 } },
+            "keep, before the buttons" to { until { phase == Phase.KEEP } },
+            "keep" to { until { phase == Phase.KEEP && phaseTime > 2 } },
+        )
+        for (key in listOf("p0", "p15", "d20270104", "e3", "b2")) for (calm in listOf(false, true)) for ((name, wait) in moments) {
+            val what = "$key, $name, calm $calm"
             val store = MapStore()
             val s = Session(store)
-            val t = Stage(s).apply { quiet = calm; resize(390f, 844f, 74f, 24f) }
-            t.start("p4")
-            for (m in s.board.sol) drag(t, m)
-            repeat(wait) { t.tick(1 / 60f) }
-            val again = Session(store)
-            assertEquals("p5", again.key)
-            assertTrue(again.keepsake("p4") != null)
+            val t = Stage(s).apply { quiet = calm }.sized()
+            t.start(key)
+            for (m in s.board.sol.dropLast(1)) {
+                drag(t, m)
+                val open = Stage(Session(store)).sized()
+                assertEquals(Triple(key, Phase.PLAY, s.moves), Triple(open.session.key, open.phase, open.session.moves), what)
+                assertEquals(s.sim.stones(), open.piles.map { it.stones.size }, what)
+            }
+            drag(t, s.board.sol.last())
+            t.wait()
+            val before = store.map.toMap()
+
+            val ear = Ear()
+            val again = Stage(Session(store), ear).apply { quiet = calm }.sized()
+            assertEquals(Triple(key, Phase.KEEP, s.moves), Triple(again.session.key, again.phase, again.session.moves), what)
+            /* the first frame is the whole picture: the sun is up, the cairn is there and so are the buttons */
+            assertEquals(listOf(1f, 1f, 0f, 1f), listOf(again.evening, again.progress, again.come, again.rise), what)
+            assertEquals(Stage.SHOWN, again.phaseTime, what)
+            assertEquals(again.session.keepsake(key)!!.stones.map { it.id to it.kind }, again.piles.single { it.stones.isNotEmpty() }.stones.map { it.id to it.kind }, what)
+            repeat(120) { again.tick(1 / 60f) }
+            assertEquals(Phase.KEEP to 1f, again.phase to again.evening, what)
+            assertEquals(emptyList(), ear.heard, "$what: nothing is heard")
+            assertEquals(before, store.map, "$what: nothing is counted twice")
+
+            assertEquals(Phase.PLAY to emptyList(), Stage(Session(MapStore(store.map.toMutableMap()))).sized().apply { again() }.let { it.phase to it.session.moves }, what)
+            val following = again.session.following
+            again.next()
+            assertEquals(Triple(following, Phase.PLAY, emptyList()), Triple(again.session.key, again.phase, again.session.moves), what)
+            assertEquals(listOf("drone"), ear.heard, what)
+            assertEquals(following, Session(store).key, what)
         }
+    }
+
+    @Test
+    fun finishedIsWorkedOutFromTheMovesAndNotReadFromTheSave() {
+        val sol = PATH_BOARDS[4].sol
+        fun open(flag: Int, moves: List<Move>) =
+            Stage(Session(MapStore(hashMapOf("now" to (listOf("p4", "$flag") + moves.map { "${it.cell}${it.dir}" }).joinToString(" "))))).let { Triple(it.session.key, it.phase, it.session.moves) }
+        for (flag in 0..1) {
+            assertEquals(Triple("p4", Phase.KEEP, sol), open(flag, sol))
+            assertEquals(Triple("p4", Phase.PLAY, sol.dropLast(1)), open(flag, sol.dropLast(1)))
+        }
+        assertEquals("p0", Session(MapStore(hashMapOf("now" to "p99 1 42"))).key, "a finished board that no longer exists")
+    }
+
+    @Test
+    fun aFinishedBoardWithNoPictureGetsOneWhenItIsOpened() {
+        val whole = MapStore().also { Session(it).finish("p4") }
+        for (lost in listOf(setOf("keep.p4"), setOf("keep.p4", "done.p4"))) {
+            val store = MapStore((whole.map - lost).toMutableMap())
+            assertEquals("p4", Session(store).key)
+            assertEquals<Map<String, String>>(whole.map, store.map)
+        }
+    }
+
+    /** Everything a player can do, at random, with the app closed again and again. */
+    @Test
+    fun aFinishedBoardIsNeverLeftInPlay() {
+        val store = MapStore()
+        val r = Rng(11)
+        var t = Stage(Session(store)).sized()
+        var solves = 0
+        val met = HashMap<String, Int>()
+        fun found() = store.map.filterKeys { it.startsWith("done.") }.values.sumOf { it.split(' ').size }
+        repeat(12_000) { step ->
+            val s = t.session
+            val was = s.solved
+            when (r.int(0, 100)) {
+                in 0..44 -> {
+                    val n = s.moves.size
+                    val legal = s.sim.moves()
+                    val m = if (s.moves == s.board.sol.take(n) && r.int(0, 20) > 0) s.board.sol.getOrNull(n) else if (legal.isEmpty()) null else r.pick(legal)
+                    if (m != null) drag(t, m)
+                    if (!was && s.solved) solves++
+                }
+                in 45..49 -> t.undo()
+                50 -> t.restart()
+                in 51..60 -> {
+                    val at = if (t.phase == Phase.PLAY && was) "landing" else "${t.phase}"
+                    met[at] = (met[at] ?: 0) + 1
+                    val before = found()
+                    t = Stage(Session(store)).sized()
+                    assertEquals(Triple(s.key, s.moves, if (was) Phase.KEEP else Phase.PLAY), Triple(t.session.key, t.session.moves, t.phase), "step $step, reopened in $at")
+                    assertEquals(before, found(), "step $step")
+                }
+                in 61..63 -> {
+                    if (t.phase == Phase.KEEP) if (r.int(0, 5) > 0) t.next() else t.again()
+                    if (t.session.key[0] != 'p' && r.int(0, 2) == 0) t.start("p${r.int(0, 16)}")
+                }
+                else -> repeat(r.int(1, 60)) { t.tick(1 / 60f) }
+            }
+            if (t.phase == Phase.PLAY && t.session.solved && t.flights.isEmpty()) {
+                val p = t.piles[t.session.sim.way()]
+                assertTrue(abs(p.vz) >= 6 || abs(p.vLean) >= 0.12f || abs(p.lean) >= 0.05f, "step $step: ${t.session.key} is finished and at rest, but still in play")
+            }
+        }
+        assertTrue(solves > 100 && listOf("PLAY", "landing", "HUSH", "RELEASE", "KEEP").all { (met[it] ?: 0) >= 5 }, "$solves boards finished, $met")
     }
 
     @Test

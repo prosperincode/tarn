@@ -1,9 +1,10 @@
 'use strict';
-/* Loads the game's own files in Node with a stub page, so tests and tools always use exactly the rules players use. */
+/* Loads the game's own files in Node with a stub page, so tests and tools always use exactly the rules players use.
+   store: a Map that stands in for the phone's storage. Without one, nothing is remembered. */
 const fs = require('fs'),
   vm = require('vm'),
   path = require('path');
-module.exports = function load() {
+module.exports = function load(store) {
   const canvas = () => ({
     getContext: () =>
       new Proxy(
@@ -23,11 +24,13 @@ module.exports = function load() {
     window: {},
     navigator: {},
     document: { createElement: canvas },
-    localStorage: { getItem: () => null, setItem() {} },
+    localStorage: store
+      ? { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => void store.set(k, String(v)) }
+      : { getItem: () => null, setItem() {} },
   };
   vm.createContext(box);
   const src = ['core', 'kit', 'rules', 'art', 'view', 'levels', 'game']
     .map((f) => fs.readFileSync(path.join(__dirname, '../game/js', f + '.js'), 'utf8').replace("'use strict';", ''))
     .join('\n');
-  return vm.runInContext(src + '\n;({ game: Games[0], rules: TarnRules, seeded, Sfx, Quiet, phone: navigator, world: globalThis })', box);
+  return vm.runInContext(src + '\n;({ game: Games[0], Log, rules: TarnRules, seeded, Sfx, Quiet, phone: navigator, world: globalThis })', box);
 };
