@@ -31,23 +31,23 @@ I ran every step but the last here, and the project was created with the game in
 |---|---|
 | `game/` | The whole game. Also the folder Capacitor puts in the app |
 | `game/js/` | `app.js` (settings), `native.js` (phone bridge), `core.js` (sound, storage, helpers), `kit.js` (undo, saving, boards, the end of a board), `rules.js` (rules only, no drawing), `art.js` (colours, piles and the flat pictures), `lake.js` (the lake, drawn with WebGL2), `view.js` (touch, motion, drawing), `levels.js`, `game.js` (this game's settings and text), `shell.js` (page, bar, boards sheet) |
-| `kmp/` | The native port, in Kotlin Multiplatform. `shared/` has the rules, boards, undo, saving, touch, motion and water, with tests and no drawing. `ui/` draws, `androidApp/` starts it. So far every board can be played on the living lake, with all its motion: no sound, release or boards sheet yet. An iPhone still shows a plain board, because the lake needs rewriting in Metal |
+| `kmp/` | The native port, in Kotlin Multiplatform. `shared/` has the rules, boards, undo, saving, touch, motion, water, and what is heard and when, with tests and no drawing. `ui/` draws, `androidApp/` starts it and has the speaker and the vibration motor. So far every board can be played on the living lake, with all its motion, sound and vibration: no release or boards sheet yet. An iPhone still shows a plain board and is silent, because the lake needs rewriting in Metal and the sound needs a player of its own |
 | `data/levels.json` | The 16 path boards |
 | `data/boards.json` | 31 daily, 60 endless and 12 bonus boards, already made |
 | `data/golden.json` | Every step of every board, for checking a port |
-| `data/motion.json` | How everything moves in the web game, recorded frame by frame, for checking a port |
+| `data/motion.json` | How everything moves in the web game, recorded frame by frame, with every sound and vibration, for checking a port |
 | `data/picture.json` | What the web game asks the lake to draw at 71 moments, for checking a port |
 | `docs/GAME_SPEC.md` | Rules, boards, touch, saving, every line of text |
 | `docs/LOOK_MOTION_SOUND.md` | Colours, layout, timings, drawing order, sound and vibration |
 | `docs/PORTING.md` | Which platform, how, what goes wrong, and how to know it is done |
 | `docs/EVIDENCE.md` | What was tested, what was not, and the five-person script |
 | `CLAUDE.md` | Short brief for an AI working in this folder |
-| `sounds/` | Every sound as a WAV, with `sounds.json` saying what plays when. The web game does not use these; it makes its sound in code |
+| `sounds/` | Every sound as a WAV, with `sounds.json` saying what plays when. The Android app plays these. The web game makes the same sounds in code |
 | `reference/` | Eleven stills and a film of one board, to compare a port against. The film has no sound. `before_after.mp4` compares it with the first version, and `choices/` shows the three matters of taste |
 | `fonts/` | Marcellus and Instrument Sans as TTF, with their licences |
 | `assets/` | Placeholder icon and splash, drawn by the game |
 | `tests/` | `node tests/run.js` checks the rules. `reference_port.py` is the rules in a second language |
-| `tools/` | `make_levels.js` remakes the 16 boards from scratch. `make_motion.js` records `data/motion.json` and `data/picture.json` again. `make_shaders.js` copies the shaders from `lake.js` into the Android app |
+| `tools/` | `make_levels.js` remakes the 16 boards from scratch. `make_motion.js` records `data/motion.json` and `data/picture.json` again. `make_shaders.js` copies the shaders from `lake.js` into the Android app. `make_sounds.js` copies the list in `sounds.json` into it |
 
 ## Licences
 

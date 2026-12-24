@@ -29,5 +29,5 @@ module.exports = function load() {
   const src = ['core', 'kit', 'rules', 'art', 'view', 'levels', 'game']
     .map((f) => fs.readFileSync(path.join(__dirname, '../game/js', f + '.js'), 'utf8').replace("'use strict';", ''))
     .join('\n');
-  return vm.runInContext(src + '\n;({ game: Games[0], rules: TarnRules, seeded })', box);
+  return vm.runInContext(src + '\n;({ game: Games[0], rules: TarnRules, seeded, Sfx, phone: navigator })', box);
 };

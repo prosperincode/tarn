@@ -82,6 +82,12 @@ class Session(private val store: Store) {
         rebuild()
     }
 
+    /** The pitch of every landing so far, for the release to play again. */
+    fun landings(): List<Int> {
+        val again = Sim(board)
+        return hist.map { again.apply(it); again.note }
+    }
+
     /** How many different places this board's cairn has rested, counting every visit. */
     fun waysFound(): Int = ways(key).size
 

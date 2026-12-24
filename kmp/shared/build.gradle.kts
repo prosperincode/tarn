@@ -33,7 +33,10 @@ kotlin {
 
 /* the tests read the same files as the web game's own tests */
 val data = rootDir.resolve("../data")
+val sounds = rootDir.resolve("../sounds")
 tasks.withType<Test>().configureEach {
     inputs.dir(data).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(sounds).withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("tarn.data", data.path)
+    systemProperty("tarn.sounds", sounds.path)
 }

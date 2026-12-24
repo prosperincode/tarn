@@ -32,6 +32,8 @@ android {
             matchingFallbacks += "release"
         }
     }
+    /* the sounds are the project's own files, not copies */
+    sourceSets.getByName("main").assets.directories.add(rootDir.resolve("../sounds").path)
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

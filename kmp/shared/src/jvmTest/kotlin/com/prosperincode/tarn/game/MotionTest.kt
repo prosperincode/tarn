@@ -4,6 +4,9 @@ import com.prosperincode.tarn.picture.LakeFrame
 import com.prosperincode.tarn.picture.LakePainter
 import com.prosperincode.tarn.picture.Light
 import com.prosperincode.tarn.picture.hills
+import com.prosperincode.tarn.sound.Note
+import com.prosperincode.tarn.sound.Score
+import com.prosperincode.tarn.sound.Senses
 import kotlinx.serialization.json.*
 import java.io.File
 import kotlin.math.abs
@@ -11,7 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Replays the touches in data/motion.json and checks that everything moves, and is drawn, as it is in the web game. */
+/** Replays the touches in data/motion.json and checks that everything moves, is drawn, is heard and is felt as it is in the web game. */
 class MotionTest {
     private fun read(name: String) = Json.parseToJsonElement(File(System.getProperty("tarn.data"), name).readText()).jsonObject
     private val file = read("motion.json")
@@ -34,12 +37,14 @@ class MotionTest {
         val screen = file.getValue("screen").jsonObject
         var frames = 0
         var pictures = 0
+        val heard = HashMap<String, Int>()
         for ((nth, run) in file.list("runs").map { it.jsonObject }.withIndex()) {
             val key = run.getValue("key").jsonPrimitive.content
+            val ear = Ear()
             val stage = Stage(Session(object : Store {
                 override fun get(key: String): String? = null
                 override fun put(key: String, value: String) = Unit
-            }).apply { start(key) })
+            }).apply { start(key) }, ear)
             stage.resize(screen.num("w"), screen.num("h"), screen.num("top"), screen.num("foot"))
 
             run.list("stones").forEachIndexed { cell, pile ->
@@ -60,6 +65,7 @@ class MotionTest {
             val picture = LakeFrame()
             var e = 0
             for (f in 0 until run.num("end").toInt()) {
+                ear.frame = f
                 while (e < events.size && events[e][0].jsonPrimitive.int == f) {
                     val a = events[e++]
                     when (a[1].jsonPrimitive.content) {
@@ -83,8 +89,44 @@ class MotionTest {
                 if (f in want) frames++
             }
             assertEquals(events.size, e)
+
+            val sounds = run.list("sounds").map { it.jsonArray }
+            sounds.zip(ear.heard).forEachIndexed { i, (a, b) -> assertEquals(a[0].jsonPrimitive.int, b[0], "$key sound $i ${b[1]} in its frame"); same("$key sound $i", a.drop(1), b.drop(1)) }
+            assertEquals(sounds.size, ear.heard.size, "$key sounds")
+            ear.heard.forEach { heard.merge(it[1].toString(), 1, Int::plus) }
+            /* nothing calls the release yet, so it is played here from the landings the session kept */
+            run.list("ending").map { it.jsonArray }.takeIf { it.isNotEmpty() }?.let { want ->
+                ear.heard.clear()
+                Score(ear).release(stage.session.landings())
+                want.zip(ear.heard).forEachIndexed { i, (a, b) -> same("$key release $i", a, b.drop(1)) }
+                assertEquals(want.size, ear.heard.size, "$key release")
+                heard.merge("release", 1, Int::plus)
+            }
         }
+        assertEquals(setOf("stone", "drop", "pure", "click", "refuse", "drone", "hush", "buzz", "release"), heard.keys, "the recording has every sound of play")
+        println("compared $heard")
         println("compared $frames frames and $pictures pictures, furthest apart: $worst")
+    }
+
+    /** Writes down what the stage asks for, in the words of tools/make_motion.js. */
+    private class Ear : Senses {
+        var frame = 0
+        val heard = ArrayList<List<Any>>()
+        private fun add(vararg what: Any) = heard.add(listOf(frame, *what)).let { }
+        override fun play(note: Note, wait: Float) = add(note.timbre.name.lowercase(), note.pitch, note.level, note.seconds, wait)
+        override fun drone(note: Note?) = if (note == null) add("hush", 0.5) else add("drone", note.pitch, note.level)
+        override fun buzz(ms: Int) = add("buzz", ms)
+        override fun buzz(on: Int, off: Int, again: Int) = add("buzz", on, off, again)
+        override fun sound(on: Boolean) = Unit
+    }
+
+    private fun same(at: String, want: List<JsonElement>, got: List<Any>) {
+        assertEquals(want.size, got.size, at)
+        want.zip(got).forEach { (a, b) ->
+            /* a drone is known by the first of its pitches */
+            val v = (if (a is JsonArray) a[0] else a).jsonPrimitive
+            if (b is Number) assertEquals(v.double, b.toDouble(), 1e-5 * maxOf(1.0, v.double), "$at of $want") else assertEquals(v.content, b, at)
+        }
     }
 
     @Test

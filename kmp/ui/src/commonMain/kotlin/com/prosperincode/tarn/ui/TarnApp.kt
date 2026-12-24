@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -28,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -36,7 +38,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
@@ -60,9 +64,12 @@ import androidx.compose.ui.unit.sp
 import com.prosperincode.tarn.game.Layout
 import com.prosperincode.tarn.game.Phase
 import com.prosperincode.tarn.game.Session
+import com.prosperincode.tarn.game.Settings
 import com.prosperincode.tarn.game.Stage
 import com.prosperincode.tarn.picture.LakePainter
 import com.prosperincode.tarn.picture.Light
+import com.prosperincode.tarn.sound.Senses
+import com.prosperincode.tarn.sound.Silence
 import com.prosperincode.tarn.ui.res.Res
 import com.prosperincode.tarn.ui.res.instrument_sans_semibold
 import com.prosperincode.tarn.ui.res.marcellus_regular
@@ -96,12 +103,14 @@ private class Clock(val stage: Stage) {
 }
 
 /**
- * The lake with its board, and the few buttons over it. Sound, the release and the boards sheet come in later steps of docs/PORTING.md.
- * [quiet]: the phone asks for less motion.
+ * The lake with its board, and the few buttons over it. The release and the boards sheet come in the last step of docs/PORTING.md.
+ * [senses]: the phone's speaker and motor. An iPhone has none yet. [quiet]: the phone asks for less motion.
  */
 @Composable
-fun TarnApp(session: Session, quiet: Boolean) {
-    val stage = remember(session) { Stage(session) }
+fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, quiet: Boolean) {
+    val stage = remember(session, senses) { Stage(session, senses) }
+    var sound by remember(settings) { mutableStateOf(settings.sound) }
+    LaunchedEffect(senses, sound) { senses.sound(sound) }
     val clock = remember(stage) { Clock(stage) }
     val serif = FontFamily(Font(Res.font.marcellus_regular))
     val insets = WindowInsets.safeDrawing.asPaddingValues()
@@ -118,7 +127,10 @@ fun TarnApp(session: Session, quiet: Boolean) {
             clock.turn
             Lake(clock, stage.at, serif)
             Touch(clock)
-            Bar(serif, top, stage::restart)
+            Bar(serif, top, stage::restart, sound) {
+                sound = !sound
+                settings.sound = sound
+            }
             when (stage.phase) {
                 Phase.PLAY -> Undo(clock, foot, Modifier.align(Alignment.BottomCenter))
                 Phase.HUSH -> Unit
@@ -184,17 +196,37 @@ private fun Touch(clock: Clock) {
 }
 
 @Composable
-private fun Bar(serif: FontFamily, top: Dp, restart: () -> Unit) {
+private fun Bar(serif: FontFamily, top: Dp, restart: () -> Unit, sound: Boolean, toggle: () -> Unit) {
     Row(
         Modifier.padding(top = top).fillMaxWidth().height(50.dp).padding(start = 16.dp, end = 4.dp),
-        Arrangement.SpaceBetween,
+        Arrangement.Start,
         Alignment.CenterVertically,
     ) {
-        BasicText("Tarn", style = TextStyle(INK, 21.sp, fontFamily = serif))
+        BasicText("Tarn", Modifier.weight(1f), style = TextStyle(INK, 21.sp, fontFamily = serif))
         Canvas(
             Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = restart).semantics { contentDescription = "Start this board again" },
         ) { roundArrow(8.dp.toPx(), again = true) }
+        Canvas(
+            Modifier.size(48.dp).clip(CircleShape).toggleable(sound, role = Role.Switch) { toggle() }.semantics { contentDescription = "Sound" },
+        ) { note(sound) }
     }
+}
+
+/** Two joined notes. With the sound off they fade back and a line goes through them. */
+private fun DrawScope.note(on: Boolean) {
+    /* the web game's picture is 20 units wide, drawn at 21 */
+    val u = 1.05.dp.toPx()
+    val at = { x: Float, y: Float -> center + Offset((x - 10) * u, (y - 10) * u) }
+    val alpha = if (on) 1f else 0.4f
+    val line = 1.8f * u
+    val stem = Path().apply {
+        at(7.5f, 15f).let { moveTo(it.x, it.y) }
+        for (p in listOf(at(7.5f, 5f), at(15.5f, 3.5f), at(15.5f, 13f))) lineTo(p.x, p.y)
+    }
+    drawPath(stem, INK, alpha, Stroke(line, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawCircle(INK, 2 * u, at(5.5f, 15f), alpha, Stroke(line))
+    drawCircle(INK, 2 * u, at(13.5f, 13f), alpha, Stroke(line))
+    if (!on) drawLine(INK, at(2.5f, 2.5f), at(17.5f, 17.5f), line, StrokeCap.Round)
 }
 
 /** One quiet control while playing, under the thumb. It warms and slowly pulses when no move is left. */

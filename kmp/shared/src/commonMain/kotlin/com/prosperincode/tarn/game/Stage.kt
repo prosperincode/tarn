@@ -3,6 +3,9 @@ package com.prosperincode.tarn.game
 import com.prosperincode.tarn.rules.Board.Companion.NONE
 import com.prosperincode.tarn.rules.Move
 import com.prosperincode.tarn.rules.Sim
+import com.prosperincode.tarn.sound.Score
+import com.prosperincode.tarn.sound.Senses
+import com.prosperincode.tarn.sound.Silence
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -90,12 +93,13 @@ enum class Phase {
 }
 
 /**
- * Everything that moves: touch, flights, springs, water and timing. The rules in [session] are always ahead of it: a move counts
+ * Everything that moves, and when it is heard: touch, flights, springs, water and timing. The rules in [session] are always ahead of it: a move counts
  * the moment the thumb lets go, and nothing ever waits for an animation.
  *
  * The numbers come from view.js. data/motion.json holds this class to them frame by frame.
  */
-class Stage(val session: Session) : Touches {
+class Stage(val session: Session, senses: Senses = Silence) : Touches {
+    private val score = Score(senses)
     val thumb = Thumb(session, this)
 
     /** The phone asks for less motion. */
@@ -164,6 +168,7 @@ class Stage(val session: Session) : Touches {
         progress = goal()
         if (::at.isInitialized) resize(at.w, at.h, at.top, at.foot) else settlePiles(false)
         turn++
+        score.board()
     }
 
     private fun goal(): Float = session.moves.size / max(1f, session.board.stones.count { it > 0 } - 1f)
@@ -196,6 +201,7 @@ class Stage(val session: Session) : Touches {
         idle = 0f
         settlePiles(false)
         turn++
+        score.undo()
         if (quiet) return
         val pile = piles[m.cell]
         val to = session.sim.land(m.cell, m.dir)
@@ -254,9 +260,15 @@ class Stage(val session: Session) : Touches {
         /* other piles may still be in the air. Only one on its way to this pile has to come down now */
         finish(pile)
         if (pile != session.board.root) water.drop(at.x(pile), at.y(pile), 0.42f)
+        score.press(piles[pile].stones.size)
     }
 
-    override fun splash(x: Float, y: Float) = water.drop(x, y, 0.35f)
+    override fun splash(x: Float, y: Float) {
+        water.drop(x, y, 0.35f)
+        score.water()
+    }
+
+    override fun aim() = score.aim()
 
     /** It cannot land there: it leans that way, and comes back. */
     override fun refuse(pile: Int, dx: Float, dy: Float) {
@@ -264,6 +276,7 @@ class Stage(val session: Session) : Touches {
         p.dx = (dx * 0.3f).coerceIn(-14f, 14f)
         p.dy = (dy * 0.3f).coerceIn(-10f, 10f)
         p.vLean = if (dx == 0f) 1.5f else (dx * 0.05f).coerceIn(-3f, 3f)
+        score.refuse()
     }
 
     override fun send(m: Move) {
@@ -306,6 +319,8 @@ class Stage(val session: Session) : Touches {
         p.vLean += if (f.dir % 2 == 0) (1 - f.dir) * (2.4f + n * 0.1f) else 0.9f
         water.drop(x, y, 1.25f + n * 0.09f)
         spray(x, y, 0.7f, true)
+        /* one that is hurried down makes no sound, because the thumb is already making the next one */
+        if (!quick) score.land(n)
     }
 
     /** The cell under a flight after [skips]. */
@@ -374,7 +389,10 @@ class Stage(val session: Session) : Touches {
         water.tick(dt)
         progress += (goal() - progress) * min(1f, dt * 1.5f)
         if (rise < 1) rise = min(1f, rise + dt / if (touching) 0.15f else 0.8f)
-        if (phase == Phase.PLAY && session.solved && settled()) enter(Phase.HUSH)
+        if (phase == Phase.PLAY && session.solved && settled()) {
+            enter(Phase.HUSH)
+            score.hush()
+        }
     }
 
     private fun enter(next: Phase) {
@@ -419,6 +437,7 @@ class Stage(val session: Session) : Touches {
         val hit = pile.stones.isNotEmpty()
         if (hit) pile.vz = -50f else spray(x, y, 0.8f, false)
         water.drop(x, y, (if (hit) 0.4f else 1f) * 0.93f.pow(f.skip - 1))
+        score.skip(f.places, f.skip, hit)
     }
 
     private fun spring(p: Pile, dt: Float) {

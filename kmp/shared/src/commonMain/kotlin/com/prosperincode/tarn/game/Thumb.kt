@@ -15,6 +15,9 @@ internal interface Touches {
     /** Open water was touched. */
     fun splash(x: Float, y: Float)
 
+    /** The thumb now points somewhere the pile can land. */
+    fun aim()
+
     /** The pile was sent somewhere it cannot land. */
     fun refuse(pile: Int, dx: Float, dy: Float)
 }
@@ -68,11 +71,13 @@ class Thumb internal constructor(private val session: Session, private val on: T
         if (held == NONE) return
         dx = x - x0
         dy = y - y0
+        val was = aim
         aim = when {
             hypot(dx, dy) <= 14 -> NONE
             abs(dx) > abs(dy) -> if (dx > 0) 0 else 2
             else -> if (dy > 0) 1 else 3
         }
+        if (aim != was && aim != NONE && session.sim.land(held, aim) != NONE) on.aim()
     }
 
     internal fun release() {

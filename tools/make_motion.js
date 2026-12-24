@@ -2,11 +2,11 @@
 /* node tools/make_motion.js
    Records how the web game moves, frame by frame, into data/motion.json, and now and then everything it hands to the lake
    to be drawn, into data/picture.json. The Kotlin port replays the same touches and must
-   move the same way. Run it again after changing any timing, spring or wave in view.js,
-   or any size or colour in art.js. */
+   move the same way. data/motion.json also has every sound and vibration, with the frame it came in. Run it again after
+   changing any timing, spring, wave or sound in view.js or kit.js, or any size or colour in art.js. */
 const fs = require('fs'),
   path = require('path');
-const { game, seeded } = require('./load.js')();
+const { game, seeded, Sfx, phone } = require('./load.js')();
 const W = 390,
   H = 844,
   top = 74,
@@ -21,6 +21,22 @@ const r4 = (v) => +v.toFixed(4),
   r6 = (v) => +v.toFixed(6);
 /* screens refresh at different rates, and sometimes stall */
 const DT = [() => 1 / 60, () => 1 / 120, (i) => [1 / 60, 1 / 90, 1 / 60, 0.05][i % 4]];
+
+/* stands where the speaker and the motor would, and writes down what they are asked for:
+   [timbre, pitch, level, seconds, seconds to wait], ['drone', pitches, level], ['hush', seconds] or ['buzz', ms on, ms off, ms on] */
+let hear = () => {};
+const TIMBRE = { 1: 'pure', '1,2.76,5.4': 'stone', '1,2': 'chord', '1,2,3': 'deep' };
+Sfx.bell = (freq, vol, dur, parts, wait = 0) => {
+  /* a drop and a chord have the same two partials, one shorter and quieter than the other */
+  const t = parts.length === 2 && parts[1][1] === 0.18 ? 'drop' : TIMBRE[parts.map((p) => p[0])];
+  if (!t) throw new Error('a new timbre: ' + JSON.stringify(parts));
+  hear(t, r6(freq), vol, dur, r6(wait));
+};
+Sfx.tone = (freq, dur, type, vol) => hear('refuse', freq, vol, dur, 0);
+Sfx.noise = (dur, vol, freq) => hear('click', freq, vol, dur, 0);
+Sfx.drone = (freqs, vol) => hear('drone', freqs, vol);
+Sfx.hushDrone = (s) => hear('hush', s);
+phone.vibrate = (ms) => hear('buzz', ...[ms].flat());
 
 /* stands where the lake would, and keeps what it is told to draw */
 function sketch(s) {
@@ -47,10 +63,13 @@ function record(key, rate, script, light = 'dawn') {
   g.foot = foot;
   g.start(key, 'test');
   g.resize(W, H);
-  g.start(key, 'test');
-  const events = [],
-    frames = [];
   let f = 0;
+  const events = [],
+    frames = [],
+    sounds = [],
+    ending = [];
+  hear = (...a) => sounds.push([f, ...a]);
+  g.start(key, 'test');
   const does = {
     down: (x, y) => g.down(x, y),
     move: (x, y) => g.move(x, y),
@@ -106,9 +125,16 @@ function record(key, rate, script, light = 'dawn') {
     run(wait);
   };
   script({ g, act, run, drag, tap, sol: g.spec.sol });
+  const end = f;
+  /* the release belongs to the ending, not to a frame. Its own waits say when each part comes */
+  if (g.state === 'hush') {
+    hear = (...a) => ending.push(a);
+    while (g.state === 'hush') g.update(1 / 60);
+  }
+  hear = () => {};
   const stones = g.home.map((st) => st.map((s) => [s.id, s.kind, r6(s.s), r6(s.dx)]));
   const tall = g.piles.map((p) => r4(p.st.length ? g.seat(p.st, []) : 0));
-  return { key, rate, light, events, end: f, stones, tall, frames, pictures };
+  return { key, rate, light, events, end, stones, tall, sounds, ending, frames, pictures };
 }
 const finish = (o) => {
   while (o.g.state === 'play') o.run(3);
@@ -178,4 +204,4 @@ const cv = { addEventListener() {}, getContext: () => chip };
 Lake.on(cv).shore(0);
 save('motion.json', { screen: { w: W, h: H, top, foot }, runs: runs.map(({ pictures, ...r }) => r) });
 save('picture.json', { runs: runs.map(({ key, pictures }) => ({ key, pictures })), hills: Array.from(hills, r6) });
-console.log(runs.map((r) => `${r.key}: ${r.end} frames, ${r.pictures.length} pictures, ends in ${r.frames.at(-1).phase}`).join('\n'));
+console.log(runs.map((r) => `${r.key}: ${r.end} frames, ${r.pictures.length} pictures, ${r.sounds.length} sounds and vibrations, ends in ${r.frames.at(-1).phase}`).join('\n'));
