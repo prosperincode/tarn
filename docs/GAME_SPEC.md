@@ -51,7 +51,7 @@ A **move** is `[cell, direction]`. Directions: 0 right, 1 down, 2 left, 3 up.
 |---|---|---|
 | `play` | The player moves. Undo is under the thumb | The last move solves the board and everything has come to rest |
 | `hush` | Everything holds still, 0.45 s (0.3 s with reduced motion) | Time is up |
-| `release` | The big moment. A tap after 1.2 s skips to the end of it | Its own length, see `LOOK_MOTION_SOUND.md` |
+| `release` | The big moment. A tap after 1.2 s jumps straight to the end of it, with no easing (the owner's choice, 24 December 2026) | Its own length, see `LOOK_MOTION_SOUND.md` |
 | `keep` | The finished picture, one line of text, and Again, Next, Picture | The player chooses |
 
 - **Next** goes to the following path board, then to endless. After a daily it returns to the first unfinished path board.
