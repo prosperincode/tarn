@@ -36,6 +36,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -85,6 +86,7 @@ internal val PLATE = Color(0xFF22323F)
 internal val INK = Color(0xFFFBF3E8)
 internal val ACCENT = Color(0xFFF7DCB9)
 private val MOON_INK = Color(0xFFE6EDFB)
+private fun inkOf(light: Light) = if (light == Light.MOON) MOON_INK else INK
 
 /** The game lives outside Compose. [frame] redraws the board every frame; [turn] redraws the buttons, only when they may change. */
 private class Clock(val stage: Stage, val painter: LakePainter) {
@@ -154,7 +156,7 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
                     settings.sound = sound
                 }
                 when (stage.phase) {
-                    Phase.PLAY -> Undo(clock, foot, Modifier.align(Alignment.BottomCenter))
+                    Phase.PLAY -> Undo(clock, light, foot, Modifier.align(Alignment.BottomCenter))
                     Phase.HUSH, Phase.RELEASE -> Unit
                     Phase.KEEP -> {
                         End(clock, light, faces, foot, Modifier.align(Alignment.BottomCenter)) { over = Over.PICTURE }
@@ -300,43 +302,47 @@ private fun DrawScope.note(on: Boolean) {
 
 /** One quiet control while playing, under the thumb. It warms and slowly pulses when no move is left. */
 @Composable
-private fun Undo(clock: Clock, foot: Dp, modifier: Modifier) {
+private fun Undo(clock: Clock, light: Light, foot: Dp, modifier: Modifier) {
     val stage = clock.stage
     clock.turn
     val any = stage.session.moves.isNotEmpty()
     val stuck = stage.session.stuck
-    val halo = remember { Brush.radialGradient(listOf(ACCENT, ACCENT.copy(alpha = 0f))) }
+    val ink = inkOf(light)
+    val reach = with(LocalDensity.current) { 65.dp.toPx() }
+    val halo = remember(ink, reach) { Brush.radialGradient(0.23f to ink, 1f to ink.copy(alpha = 0f), radius = reach) }
     Canvas(
-        modifier.padding(bottom = foot + 16.dp).size(60.dp).clip(CircleShape)
+        modifier.padding(bottom = foot + 16.dp).size(60.dp)
+            /* before the clip, because the glow reaches well past the button */
+            .drawBehind {
+                if (stuck || stage.glow > 0.01f) clock.frame
+                drawCircle(halo, reach, alpha = 0.5f * stage.glow * (0.7f + 0.3f * sin(stage.time * 2.2f)))
+            }
+            .clip(CircleShape)
             .clickable(enabled = any, role = Role.Button, onClick = stage::undo)
             .semantics {
                 contentDescription = "Undo"
                 if (stuck) stateDescription = "No move is left"
             },
     ) {
-        if (stuck || stage.glow > 0.01f) clock.frame
-        val warm = stage.glow * (0.7f + 0.3f * sin(stage.time * 2.2f))
-        drawCircle(halo, alpha = warm)
-        drawCircle(PLATE, 25.dp.toPx(), alpha = 0.4f + 0.35f * stage.glow)
-        drawCircle(ACCENT, 25.dp.toPx(), alpha = stage.glow, style = Stroke(2.dp.toPx()))
-        roundArrow(8.5.dp.toPx(), alpha = if (any) 0.9f else 0.28f)
+        drawCircle(PLATE, 25.dp.toPx(), alpha = 0.34f)
+        roundArrow(8.5.dp.toPx(), alpha = if (any) 0.82f else 0.24f, ink = ink)
     }
 }
 
 /** Undo points back to the left. Start again is nearly a whole turn and points the other way, so the two never look alike. */
-private fun DrawScope.roundArrow(r: Float, again: Boolean = false, alpha: Float = 1f) = scale(if (again) -1f else 1f, 1f) {
+private fun DrawScope.roundArrow(r: Float, again: Boolean = false, alpha: Float = 1f, ink: Color = INK) = scale(if (again) -1f else 1f, 1f) {
     val line = 2.1.dp.toPx()
     val c = center
-    drawArc(INK, -155f, if (again) 310f else 267f, false, c - Offset(r, r), Size(r * 2, r * 2), alpha, Stroke(line, cap = StrokeCap.Round))
+    drawArc(ink, -155f, if (again) 310f else 267f, false, c - Offset(r, r), Size(r * 2, r * 2), alpha, Stroke(line, cap = StrokeCap.Round))
     val tip = Offset(c.x - r * 0.95f, c.y - r * 0.42f)
-    drawLine(INK, Offset(tip.x - r * 0.08f, tip.y - r * 0.8f), tip, line, StrokeCap.Round, alpha = alpha)
-    drawLine(INK, tip, Offset(tip.x + r * 0.8f, tip.y - r * 0.08f), line, StrokeCap.Round, alpha = alpha)
+    drawLine(ink, Offset(tip.x - r * 0.08f, tip.y - r * 0.8f), tip, line, StrokeCap.Round, alpha = alpha)
+    drawLine(ink, tip, Offset(tip.x + r * 0.8f, tip.y - r * 0.08f), line, StrokeCap.Round, alpha = alpha)
 }
 
 @Composable
 private fun End(clock: Clock, light: Light, faces: Faces, foot: Dp, modifier: Modifier, picture: () -> Unit) {
     val stage = clock.stage
-    val ink = if (light == Light.MOON) MOON_INK else INK
+    val ink = inkOf(light)
     /* they fade in, and wait a moment so a quick tap on undo does not land on one of them */
     val ready = { stage.phaseTime > 0.35f }
     Column(

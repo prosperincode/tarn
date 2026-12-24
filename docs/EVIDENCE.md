@@ -73,6 +73,12 @@ The same phone, slightly warm, with its graphics chip held at its slowest speed 
 
 The first version needed about 18 ms a picture on board 15. The shaders now skip work that cannot show, such as clouds that have faded out and the faces of a spire worked out again for every dot. Old and new pictures were compared in both lights, from the first move to the end of the release: no more than 1 step in 255 apart, apart from three values in one frame.
 
+### The Kotlin app, final checks, 24 December 2026
+
+On an emulator, with real touches: all 16 path boards (drag and tap in turn), a daily, an endless and a bonus board. Undo, closing in the middle of a board and closing during the release kept the right position. Reduced motion shortens the release. The stills were compared by eye at 390 x 844 and 320 x 568 in both lights, and the sheets with text at twice the size. One difference was found and put right: the glow round undo when no move is left was cut off at the edge of the button.
+
+Not done: smoothness on the phone against the build before, black bars when the picture gets coarser, and the film side by side.
+
 ### Readability
 
 Contrast against the water beside it, middle value across all pieces of that kind, at the start of a board. Higher is clearer.
