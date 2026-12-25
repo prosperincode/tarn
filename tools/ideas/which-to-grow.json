@@ -1,0 +1,7 @@
+{
+  "for": "Choose which pile to grow.",
+  "stones": [7, 8],
+  "start": 3,
+  "aim": 0.08,
+  "show": { "moves": [5, 7], "tallest": [0, 0], "long": [0.5, 1], "tall": [2, 3] }
+}

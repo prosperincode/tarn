@@ -160,3 +160,27 @@ A trial script outside the project made 150 boards by the rules in the blueprint
 - **On the web,** all at once: 18 ms in the middle, 488 ms for the 95th in 100, 993 ms at most (`e32`). This is how long the page stands still when another tile is opened. In steps of 4 ms: 4 frames in the middle, 102 at most, and no step is longer than about 8 ms by itself (Node; in the starved browser single steps took up to 162 ms, on a board where Node shows 5).
 - **Numbers lying on each other,** as in R14 but with four random games a board and without the path: 0 in 207,424 pictures at each of 320 x 568, 390 x 844 and 411 x 914. With the step-aside rule switched off the same script finds 85 in 99,050.
 - **Not measured:** any real phone.
+
+## R16. What the board workshop measured (task 007)
+
+25 December 2026, by script. No outside source.
+
+- **Old path, by the exact chance of a random player (1 in ...):** 1.0, 1.8, 2.6, 6.6, 6.0, 5.8, 9.9, 9.9, 33.5, 41.7, 125.4, 55.6, 317.1, 38.8, 139.2, 1,891.7. Sorted: 1 2 3 6 5 4 7 8 9 14 10 12 11 15 13 16. It rises, with 12 easier than 11 and 13. Board 14 is far easier than its place.
+- **By the three numbers of rule 3** (share of the way a random player gets, living first moves, narrowest point) board 12 is about as hard as 13 and harder than 11.
+- **What stands wrong on the old path:** 8 is 7 in a mirror, and its spire never matters. 14, 15 and 16 have spires that hardly matter (the least of them 0%). On 14 and 16 the ring decides nothing. No board begins with a taller pile (wanted: a third). 37% of the moves of the stored answers go further than one place (wanted: half).
+- **Spires need room.** Boards on which each spire changes enough positions, a tall pile allowed (up to 3):
+
+| Stones | Spires | Least share | Found |
+|---|---|---|---|
+| 7, a tall pile standing | 2 | 10% | 2 boards in about 17,000 seeds, on each of four sizes of board |
+| 8, a tall pile standing | 2 | 10% | 14 in 6,036 |
+| 9, a tall pile standing | 2 | 10% | 28 in 1,987 |
+| 5 | 1 | 30% | 0 in 30,000 |
+| 6 | 1 | 30% | 1 in 30,000 |
+| 7 | 1 | 30% | 1 in 30,000 |
+| 7 | 1 | 20% | 94 in 22,066 |
+| 8 | 1 | 30% | 10 in 2,341 |
+| 9 | 1 | 30% | 1 in 627 |
+
+- **Everything together** (12 stones, quartz, ring, two spires, before idle rings were refused): 3 boards in 69 seeds, for the whole million positions. Such an idea needs a larger `work`.
+- **Time for an idea:** 3 to 14 s with all five running at once.

@@ -5,9 +5,9 @@
 | | |
 |---|---|
 | **Overall status** | IMPLEMENTING |
-| **Last changed** | 25 December 2026, fifth session, for 003 |
-| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, not committed |
-| **Next task** | 007 |
+| **Last changed** | 25 December 2026, sixth session, for 007 |
+| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, not committed |
+| **Next task** | 008 |
 | **Waiting for the owner** | Nothing yet. Next: Q-11, the five-person test, when 008 is done. Then Q-02. Q-05 and Q-08 can be answered at any time. See `QUESTIONS.md` |
 
 ## Tasks
@@ -20,8 +20,8 @@
 | [004](implementation/004-hold-undo.md) | Hold undo | 001 | COMPLETE | session of 25 December 2026, second | All | Web 5,994, Kotlin 54; browser and emulator (API 35), TalkBack included | VERIFIED, fresh reviewer | | None |
 | [005](implementation/005-honest-light.md) | Honest light | 002, 004 | COMPLETE | session of 25 December 2026, third | All 10 | Web 6,509, Kotlin 62; browser and emulator (API 35), late frames compared in R13 | VERIFIED, fresh reviewer | | None |
 | [006](implementation/006-count-ahead.md) | Count ahead | none | COMPLETE | session of 25 December 2026, fourth | All 7 | Web 7,567, Kotlin 68; browser and emulator (API 35), overlaps counted in R14 | VERIFIED, fresh reviewer | | None |
-| [007](implementation/007-board-workshop.md) | Board workshop | 002, 003 | READY | none | none | none | none | | Step 1 |
-| [008](implementation/008-first-shore.md) | First shore | 001, 003, 007 | NOT_STARTED | none | none | none | none | | Wait for 007 |
+| [007](implementation/007-board-workshop.md) | Board workshop | 002, 003 | COMPLETE | session of 25 December 2026, sixth | All 7 | Web 9,148, Kotlin 78 (no Kotlin changed); browser. Five ideas, 12 candidates each, 3 to 14 s | VERIFIED: a fresh reviewer asked for changes, all made | | None |
+| [008](implementation/008-first-shore.md) | First shore | 001, 003, 007 | READY | none | none | none | none | | Step 1 |
 | [009](implementation/009-five-person-test.md) | Five people | 001, 003, 004, 005, 006, 008 | NOT_STARTED | none | none | none | none | | Wait for 008; then Q-11 |
 | [010](implementation/010-shores-two-and-three.md) | Shores two and three | 009 | BLOCKED | none | none | none | none | Q-02 | Owner answers after 009 |
 | [011](implementation/011-shores-four-and-five.md) | Shores four and five | 010 | BLOCKED | none | none | none | none | Q-02 | Wait for 010 |
@@ -63,7 +63,7 @@
 
 | | Before the overhaul | Now |
 |---|---|---|
-| `node tests/run.js` | 1,253 checks pass | 8,281 pass, 1 to 2 min |
+| `node tests/run.js` | 1,253 checks pass | 9,148 pass, about 2 min |
 | `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 78 pass |
 | Path boards | 16, one a mirror of another | same |
 | Made boards with spires that do nothing | 26 of 38 | 0 of 39 |
@@ -93,6 +93,8 @@
 | 2026-12-25 | 017 | NOT_STARTED to READY | 006 was the last thing it waited for |
 | 2026-12-25 | 003 | READY to COMPLETE | Every daily, endless and bonus board is made by new rules, the same in both languages: each piece matters, and without moss there are mostly two places to rest or more. 102 of the 103 stored boards are new. End lines are true. In the app no made board is made on the main thread, and the open one is saved whole; the store is called `tarn2`, so old saves and settings are not read. Not checked: a real phone, "Next" while its board is still being made (it was always ready first), sound by ear, browsers other than Chromium, Android versions other than 15 |
 | 2026-12-25 | 007 | NOT_STARTED to READY | 003 was the last thing it waited for |
+| 2026-12-25 | 007 | READY to COMPLETE | `node tools/workshop.js idea.json` makes a sheet with the 12 best boards for an idea, and without an idea it prints the path with its faults. The measures are in `tools/measure.js`, for `tests/boards.js` too. No board, rule or file of the game changed. Not checked: whether the boards it finds are pleasant to play (one was played, by script), browsers other than Chromium |
+| 2026-12-25 | 008 | NOT_STARTED to READY | 007 was the last thing it waited for |
 
 ## Noticed, not done
 
@@ -105,3 +107,6 @@
 | `TarnApp.kt`, class `Maker` | No test covers the waiting: two who wait for the same board, a wait that is left, a late board. Read by a reviewer, no fault found | 013, which works on the sheet |
 | The web, a tile not made ahead | Making its board holds the page up, up to 1 s in a slow browser. The app does not | 013, if the web version matters by then |
 | Endless and daily boards with spires | On 38 of 40 the stored answer never meets a spire. In random games one closes a move in about half | 009: ask whether people notice what the spire is for |
+| Made boards, and "always building the tallest pile fails" in `GAME_SPEC.md` | The maker tries six games. With lucky ties 78 of the 103 stored boards can be finished that way, with a chance of 19% at most (`b5`, `b8`) and mostly under 5%. The rule was meant to stop a habit from winning, and it does | Whoever changes the maker next. Until then the sentence means "in six games" |
+| Spires on small boards | They seldom matter. With 7 stones and a tall pile standing, only two boards were found on which two spires each change 10% of positions. One spire that changes 30% was found on one board each of 6 and 7 stones, and on 10 in 2,341 seeds of 8 stones. See R16 | 010: plan its first spire board with 8 stones, or lower the 30% through change control |
+| A ring together with moss | It decides nothing, because the last pile always stands on the moss. The old boards 14 and 16 also have a ring that decides nothing | 011, whose last board asks for "everything together" |

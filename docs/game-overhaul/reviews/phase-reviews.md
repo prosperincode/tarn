@@ -275,3 +275,42 @@ Checks in section 12:
 
 Not seen: "Next" while its board is still being made. The next board was always ready first, even in the slow build; that part is only read. Not looked at: a real phone, how long a board takes there, sound by ear, TalkBack, late frames for this change, browsers other than Chromium, Android versions other than 15, iPhone.
 Result: VERIFIED
+
+## 007, 25 December 2026
+
+Reviewer: fresh. A helper that had not seen the author's reasons, with a copy of the project to try things in.
+Looked at: the whole change. It worked out 154 boards again (138 candidates and the path) with a program of its own in Python, on `tests/reference_port.py`: nothing differed in stones, moves, first moves, narrowest point, pieces, resting places, long moves, positions or exact chance. It tried odd ideas, and put in 31 faults.
+Findings:
+
+| Grade | What | What became of it |
+|---|---|---|
+| Must | "Always the tallest pile: fails" was untrue on 28 of 154 boards. It came from the maker's `easy`, which tries six games | Fixed: an exact chance with every tie followed. The reviewer's two values, 50% and 25%, come out |
+| Should | 40 of 400 games won gave a hair less than 0.1, so `wins: [0.1, ...]` left such boards out | Fixed |
+| Should | A ring that decides nothing was never judged | Fixed: refused unless asked for. In `DECISIONS.md` |
+| Should | The 10% rule was barely held: `tests/boards.js` asked the code it was testing | Fixed: it compares the shares itself again, and the old boards 8 and 14 are fixed cases |
+| Should | "When it loses" was tested only for "never" | Fixed: compared with the exact average |
+| Should | The words and the picture on the sheet had no test | Fixed: one whole card and one whole picture |
+| Should | Seeds that give no board cost no work, so an idea that hardly fits could run for minutes | Fixed: they count, and too many stones for the places are refused |
+| Could | Work that ran out while spires were placed was called "no place" | Fixed |
+| Could | Names such as `constructor`, and `aim` as text, were taken | Fixed |
+
+Of its 31 faults the tests caught 12. After the fixes 24 faults were put in: 18 of the 19 that had slipped through, and six on the fixes. All 24 are caught, one of them (row and column changed over) only after another check was added. The nineteenth, ties in the answer broken another way, does no harm.
+The fixes were checked by the author with these faults, the tests and the Python program, not by the reviewer again.
+
+How each "accepted when" line was seen:
+
+1. All five in `tools/ideas/`, side by side: 12 candidates each, in 2.7 to 13.7 s.
+2. Each run twice: the same file. The reviewer also with another time zone and language.
+3. `tests/workshop.js`, and `node tools/workshop.js`: `p7` is refused as the same as `p6`, and for a spire that changes 0% of positions.
+4. Nine candidates by a Python program written for this, sharing nothing with the tool, and the reviewer's 154.
+
+Section 8, the old boards in order: see R16. They rise, with 12 as the breather, by the exact chance and not by the three numbers alone.
+
+Checks in section 12:
+
+- `node tests/run.js`: 9,148 pass.
+- **The sheet in the browser** (Chromium): opened from disk, light and dark, wide and 390 wide, with all pieces and with the answer unfolded. This was before the fixes, which change only the words "Always the tallest pile" and which boards are chosen.
+- **One candidate played** through `__lab` with thumb paths: `two-spires`, seed 359. The spire refused the first move it should, the stored answer ended on the finished picture, "The only place it could rest".
+
+Not looked at: whether the boards are lovely, which only playing can say; three spires on one board (none was found in 593 seeds); browsers other than Chromium; another version of Node.
+Result: VERIFIED

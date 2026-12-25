@@ -1,19 +1,20 @@
 'use strict';
 /* node tests/boards.js, or as part of node tests/run.js
    Is every stored daily, endless and bonus board worth playing, and is what it says at the end true? The path boards are only reported:
-   they are changed by hand, in the board workshop. */
+   they are chosen by hand, with tools/workshop.js. What a board is judged by is in tools/measure.js, for both. */
 const fs = require('fs'),
   path = require('path');
-const load = require('../tools/load.js');
+const load = require('../tools/load.js'),
+  measure = require('../tools/measure.js');
 
 module.exports = function boards(same) {
-  const { game, rules, outlook, maker } = load(),
-    /* written here and not taken from the maker, so that it cannot change them for itself */
+  const loaded = load(),
+    { game, rules, maker } = loaded,
+    M = measure(loaded),
+    /* written here and not taken from what is tested, so that neither the maker nor the workshop can change it for themselves */
     FELT = 0.1,
-    ONE = 20000,
     stored = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/boards.json'), 'utf8')),
-    sum = (b) => b.c.reduce((a, v) => a + v, 0),
-    pieces = (c) => [c.root, c.white, ...c.spires].filter((v) => v !== null);
+    sum = (b) => b.c.reduce((a, v) => a + v, 0);
 
   /* how many stones a board may have, from least to most */
   const size = (k, n) => {
@@ -35,12 +36,12 @@ module.exports = function boards(same) {
     free = 0,
     alone = 0;
   for (const [key, b] of Object.entries({ ...stored.daily, ...stored.endless, ...stored.bonus })) {
-    const c = outlook.chart(b, ONE);
+    const c = M.chart(b);
     same(key + ' can be played', rules.whole(b), true);
     same(key + ' has a fair size', fits(key, b), true);
     same(key + ' is not finished by always building the tallest pile', maker.easy(b), false);
     same(key + ' can be counted', c.full, true);
-    same(key + ' has only pieces that matter', pieces(c).filter((v) => v < FELT), []);
+    same(key + ' has only pieces that matter', [c.root, c.white, ...c.spires].filter((v) => v !== null && v < FELT), []);
     same(key + ' knows how many places it has', b.ends, c.ends.length);
     count++;
     if (b.ends === 1) one++;
@@ -81,11 +82,12 @@ module.exports = function boards(same) {
   }
 
   console.log(`${one} of ${count} made boards have one resting place, ${alone} of the ${free} without moss`);
-  const path_ = game.levels.map((b, i) => ({ key: 'p' + i, b, c: outlook.chart(b) })),
+  const path_ = game.levels.map((b, i) => ({ key: 'p' + i, b, c: M.chart(b) })),
     list = (f) => path_.filter(f).map((p) => p.key).join(' ') || 'none';
   console.log(
     `path, only reported. One resting place: ${list((p) => p.c.ends.length === 1 && p.b.ring === undefined && p.b.root === undefined)}. ` +
-      `Finished by the tallest pile: ${list((p) => maker.easy(p.b))}. A piece that hardly matters: ${list((p) => pieces(p.c).some((v) => v < FELT))}`,
+      `Can be finished by always building the tallest pile: ${list((p) => M.tallest(p.b) > 0)}. A piece that hardly matters: ${list((p) => M.idle(p.b, p.c).length)}. ` +
+      `The same as an earlier one, but for turning or spires: ${list((p) => path_.slice(0, path_.indexOf(p)).some((o) => M.looks(o.b) === M.looks(p.b)))}`,
   );
 };
 

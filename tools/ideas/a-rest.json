@@ -1,0 +1,7 @@
+{
+  "for": "A rest: several ways, and more than one place to finish.",
+  "stones": 6,
+  "start": 2,
+  "aim": 0.4,
+  "show": { "ends": [2, 6], "down": [2, 6], "across": [3, 5] }
+}

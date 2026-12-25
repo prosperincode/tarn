@@ -2,6 +2,17 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 25 December 2026, sixth session: 007, the board workshop
+
+- **Did:** all seven steps. `node tools/workshop.js tools/ideas/two-spires.json` makes a sheet in `tools/sheets/` with the 12 best boards: picture, numbers, answer move by move, text to paste. Without an idea it prints the path with its faults. The nine findings of the review were settled in the same session.
+- **Differs from the task, each in `DECISIONS.md`:** difficulty is sorted by the exact chance of a random player, with the three numbers beside it; a ring that decides nothing is refused; boards are taken further apart than `make` does. The spire idea has 8 or 9 stones, not 7: with 7 there are only two such boards (R16).
+- **Checks:** before: 8,281 and 78. After: `node tests/run.js` 9,148 pass, `:shared:jvmTest` 78 pass, 0 failed. `make_data.js`: 0 boards changed. No file in `game/`, `data/` or `kmp/` changed.
+- **Not checked:** whether the boards are pleasant to play, browsers other than Chromium.
+- **Changed, not committed:** new `tools/workshop.js`, `tools/measure.js`, `tests/workshop.js` and five files in `tools/ideas/`; `tests/boards.js`, `tests/run.js`; `.gitignore`, `CLAUDE.md`, `README.md`; in `docs/game-overhaul`: `README.md`, `TRACKER.md`, `DECISIONS.md`, `RESEARCH_LOG.md`, `reviews/phase-reviews.md`, both files in `handoffs`.
+- **Good to know:** the list of what an idea may hold is at the top of `tools/workshop.js`, and a wrong word in an idea is named. To choose a board that looks like an old one it replaces, name the old one in `instead`. Boards of 4 stones are few: the idea for two at once needs 4 or 5. To play a candidate without changing a file: `__lab.game.def.levels[4] = board; __lab.game.start('p4')`. The four ideas for shore 1 were trials of the tool; 008 may change them freely.
+- **Left on the machine:** nothing running, apart from Gradle's own daemon.
+- **Next:** 008.
+
 ## 25 December 2026, fifth session: 003, pieces that matter, and end lines that are true
 
 - **Did:** all twelve steps. Daily, endless and bonus boards are made by new rules, by `maker.js` and `Generator.kt` alike. Every piece matters, and boards without moss mostly have two resting places or more. The end line says what is true. In the app boards are made on another thread, and the open one is saved whole. `make_data.js` writes the stored data, `tests/boards.js` judges it. The review's findings were settled in the same session.

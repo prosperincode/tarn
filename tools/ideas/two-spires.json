@@ -1,0 +1,8 @@
+{
+  "for": "Two spires close two lines, and a tall pile is standing.",
+  "stones": [8, 9],
+  "start": 3,
+  "spires": 2,
+  "aim": 0.05,
+  "show": { "tall": [2, 3], "tallest": [0, 0.1] }
+}
