@@ -19,7 +19,20 @@ This describes what the game does. The code in `game/js` is the final word where
 
 Missing fields mean the board does not have that thing.
 
-Cells are numbered from 0. Boards have a key: `p0` to `p15` are the path, `d20270104` is the daily for that date, `e1` upwards are endless, `b1` upwards are bonus boards.
+Cells are numbered from 0. Boards have a key: `p101` is a board of the path, `d20270104` is the daily for that date, `e1` upwards are endless, `b1` upwards are bonus boards.
+
+## The path
+
+The path is an ordered list in `game/js/levels.js`. Each entry has a `key`, a `shore` (the part of the path it belongs to), `for` (what the board is for, in one sentence, for whoever chooses boards and never shown) and the `board`.
+
+**A key belongs to its board for ever.** What a player finds is kept under it. It does not say where the board stands: next, the first unfinished board, the hints, the sheet and film mode all walk the list. So a board can be put in, taken out or moved, and everything that was found stays with the board it was found on. A key is never used again for another board: `data/keys.json` remembers every key there has been, `make_data.js` refuses one that has got another board, and `tests/boards.js` checks it.
+
+| Keys | What they are |
+|---|---|
+| `p101` to `p110` | The first shore. They teach that height is distance, without a word: one stone and then two, a pile of two already standing, a pile that moves again and again, the first board that is easily lost, a pile too tall to go anywhere, a corner, a rest, a stone left behind on purpose, a long first move, and which pile to grow |
+| `p901` to `p912` | Boards 5 to 16 of the first path, until better ones take their place. There is no `p904`: old board 8 was old board 7 with a spire that did nothing |
+
+`tests/boards.js` holds the path to its rules: every piece changes the moves in a tenth of the positions or more, no board is another one turned or mirrored, a third or more begin with a taller pile, half of the moves of the stored answers go further than one place, each says what it is for, and no stored answer needs a pile of six or more in front of a pile that must be read. The `p9…` boards are excused by name.
 
 ## Rules
 
@@ -57,7 +70,7 @@ A **move** is `[cell, direction]`. Directions: 0 right, 1 down, 2 left, 3 up.
 | `release` | The big moment. A tap after 1.2 s jumps straight to the end of it, with no easing (the owner's choice, 24 December 2026) | Its own length, see `LOOK_MOTION_SOUND.md` |
 | `keep` | The finished picture, one line of text, and Again, Next, Picture | The player chooses |
 
-- **Next** goes to the following path board, then to endless. After a daily it returns to the first unfinished path board.
+- **Next** goes to the following board of the path, then to endless. After a daily it returns to the first unfinished board of the path, in the order of the list.
 - **Undo** removes the last move and replays the rest from the start of the board, so what is on screen always matches the rules.
   - **A tap** takes back one move, when it is let go.
   - **Held,** it takes back the first move after 0.35 s and another every 0.22 s, until it is let go or no move is left. Eight moves take 1.9 s.
@@ -71,7 +84,7 @@ A **move** is `[cell, direction]`. Directions: 0 right, 1 down, 2 left, 3 up.
   - "Lost" is only said when it is certain. `outlook.js` stops after 20,000 positions, and not knowing counts as "it can be finished".
   - It is worked out again each time a board is opened, and never saved.
 - **No move left:** the undo button warms and slowly pulses, in place of the ring. Nothing else happens.
-- **First two boards:** a ghost thumb shows the next stored move after 1.1 s without a touch, or 3.2 s once the player has started. It stops for good if the player leaves the stored answer.
+- **The first two boards of the path:** a ghost thumb shows the next stored move after 1.1 s without a touch, or 3.2 s once the player has started. It stops for good if the player leaves the stored answer.
 
 ### The end line
 
@@ -84,7 +97,7 @@ A **move** is `[cell, direction]`. Directions: 0 right, 1 down, 2 left, 3 up.
 
 ## The boards sheet
 
-Today's board, the 16 path boards, endless boards, two lights (colour sets) and a bonus board. Finished boards show their picture, so the sheet is also the album. Nothing is locked: any path board can be opened at any time.
+Today's board, the path, endless boards, two lights (colour sets) and a bonus board. Finished boards show their picture, so the sheet is also the album. Nothing is locked: any path board can be opened at any time. A tile says how far along its shore the board stands. The boards left of the first path are under "More boards".
 
 The daily uses the phone's own date. The sheet says "The same board for everyone. A day you miss is only a day you missed."
 
@@ -109,7 +122,7 @@ A finished board can be saved as a 1080 × 1350 picture, redrawn from a few save
 | `calm.tarn2.bonus` | Bonus boards given so far |
 | `calm.muted`, `calm.prefs`, `calm.log` | Sound, the four switches, the play log |
 
-The 2 in `tarn2`: since December 2026 made boards are other boards. What was saved under `calm.tarn.` belongs to the old ones. It is left where it is and not read. In the app the preferences are called `tarn2` for the same reason, and `now` is one line: `key, 0 or 1, the board, the moves`.
+The 2 in `tarn2`: since December 2026 made boards are other boards. What was saved under `calm.tarn.` belongs to the old ones. It is left where it is and not read. Path boards that were finished before the keys changed (`p0` to `p15`, December 2026) stay in `done` and are not read either, and a save that names one opens the first board. In the app the preferences are called `tarn2` for the same reason, and `now` is one line: `key, 0 or 1, the board, the moves`.
 
 ## Switches
 

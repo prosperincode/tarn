@@ -98,6 +98,6 @@ Measured on a Galaxy Note 10 Lite (see `EVIDENCE.md`). The script part of a fram
 Under everything is a very quiet drone during play, and a slightly fuller one in the release.
 
 - Pitches come from a five-note scale, so any run of notes sounds right: steps 0, 2, 4, 7, 9 semitones, then up an octave. `Sfx.note(step, base)` in `core.js` has the formula.
-- `sounds/` has 54 files covering every pitch and length the 16 boards use. All are at the same peak level; `playAtGain` in `sounds.json` is the level to play each one at. The reverb is already in them.
+- `sounds/` has 54 files covering every pitch and length the first sixteen boards used. Newer boards use the same lengths, and now and then a pitch between two files. All are at the same peak level; `playAtGain` in `sounds.json` is the level to play each one at. The reverb is already in them.
 - For a pitch that has no file, play the nearest one a little faster or slower.
 - I have checked these files by measurement, not by ear. Listen before you commit to them.

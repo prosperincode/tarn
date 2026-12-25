@@ -11,7 +11,7 @@ const loaded = require('./load.js')(),
   M = require('./measure.js')(loaded);
 
 /* the path as it is now: [key, board] */
-const trail = game.levels.map((b, i) => ['p' + i, b]);
+const trail = game.path.map((e) => [e.key, e.board]);
 const BEST = 12;
 /* positions one idea may look at, about half a minute. Counted and not timed, so that a slow computer makes the same sheet */
 const WORK = 1000000;
@@ -33,7 +33,7 @@ const IDEA = {
   seeds: '[first, last]. [1, 4000] if left out',
   work: 'how many positions may be looked at. 1000000 if left out, about half a minute. Large boards with spires need more',
   show: 'what the board must show: {name: [least, most]}, with the names below',
-  instead: 'boards of the path that this one takes the place of, as ["p2"]. It may look like them',
+  instead: 'boards of the path that this one takes the place of, as ["p103"]. It may look like them',
 };
 const SHOW = {
   stones: 'stones',

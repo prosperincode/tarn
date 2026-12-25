@@ -88,8 +88,9 @@
       day: 'numeric',
       month: 'short',
     });
-  const tile = (k, label, on) =>
-    `<button data-b="${k}" class="tile${on ? ' on' : ''}" aria-label="${label}${inst.done[k] ? ', finished' : ''}">${inst.done[k] ? `<canvas width="120" height="150" data-k="${k}"></canvas>` : ''}<span>${label}</span></button>`;
+  /* say is for a screen reader, which reads a tile without the heading above it */
+  const tile = (k, label, say = label) =>
+    `<button data-b="${k}" class="tile${inst.key === k ? ' on' : ''}" aria-label="${say}${inst.done[k] ? ', finished' : ''}">${inst.done[k] ? `<canvas width="120" height="150" data-k="${k}"></canvas>` : ''}<span>${label}</span></button>`;
   /* the boards sheet doubles as the album: a finished board shows the picture you left on it */
   function boards() {
     const T = 'd' + today(),
@@ -102,13 +103,14 @@
         .filter((k) => k[0] === 'e')
         .sort((a, b) => +b.slice(1) - +a.slice(1))
         .slice(0, 11),
-      bonus = Store.get(def.saves + '.bonus', 0);
-    show(`<h2>${def.name}</h2><div><h3>Today</h3><div class="tiles">${tile(T, day(today()), inst.key === T)}${days
+      bonus = Store.get(def.saves + '.bonus', 0),
+      path = inst.shores.map((s) => `<div><h3>${s.name}</h3><div class="tiles">${s.tiles.map((t) => tile(t.key, t.label, t.say)).join('')}</div></div>`).join('');
+    show(`<h2>${def.name}</h2><div><h3>Today</h3><div class="tiles">${tile(T, day(today()), 'Today, ' + day(today()))}${days
       .slice(0, 11)
-      .map((k) => tile(k, day(+k.slice(1)), inst.key === k))
+      .map((k) => tile(k, day(+k.slice(1))))
       .join('')}</div><p class="fine">The same board for everyone. A day you miss is only a day you missed.</p></div>
-      <div><h3>The path</h3><div class="tiles">${def.levels.map((_, i) => tile('p' + i, String(i + 1), inst.key === 'p' + i)).join('')}</div></div>
-      <div><h3>Endless</h3><div class="tiles">${tile('e' + (far + 1), 'New', inst.key === 'e' + (far + 1))}${ends.map((k) => tile(k, k.slice(1), inst.key === k)).join('')}</div></div>
+      ${path}
+      <div><h3>Endless</h3><div class="tiles">${tile('e' + (far + 1), 'New', 'New endless board')}${ends.map((k) => tile(k, k.slice(1), 'Endless board ' + k.slice(1))).join('')}</div></div>
       <div><h3>Light</h3><div class="opts two">${def.lights
         .map((l, i) => {
           const own = !i || Store.get(def.saves + '.own.' + l, false);

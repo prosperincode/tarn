@@ -5,7 +5,8 @@
    node tests/light.js all: the random games on every stored board, which takes about a minute. Otherwise the largest are left out. */
 const fs = require('fs'),
   path = require('path'),
-  load = require('../tools/load.js');
+  load = require('../tools/load.js'),
+  kinds = require('../tools/kinds.js')(load());
 const D = [
   [1, 0],
   [0, 1],
@@ -311,7 +312,7 @@ module.exports = function light(same, all = false) {
   /* random games on the stored boards. What is true is worked out here, by looking at everything that can follow */
   const stored = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/boards.json'), 'utf8')),
     { own, charts } = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/outlook.json'), 'utf8')),
-    boards = { ...Object.fromEntries(game.levels.map((s, i) => ['p' + i, s])), ...stored.daily, ...stored.endless, ...stored.bonus };
+    boards = { ...Object.fromEntries(game.path.map((e) => [e.key, e.board])), ...stored.daily, ...stored.endless, ...stored.bonus };
   let games = 0,
     holds = 0,
     missed = 0;
@@ -388,7 +389,7 @@ module.exports = function light(same, all = false) {
   }
 
   /* anything at all, with answers that come when they like, in any order, or not at all */
-  for (const key of ['p4', 'p12', 'p14', 'e9']) {
+  for (const key of [kinds.moss(), kinds.ring(), kinds.quartz(), 'e9']) {
     const spec = boards[key],
       box = [],
       p = page(spec, { world: W, oracle: (sim, tell) => box.push(() => now(sim, tell)) }),

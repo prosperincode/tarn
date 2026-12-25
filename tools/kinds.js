@@ -1,0 +1,40 @@
+'use strict';
+/* Boards of the path by what they are, for recordings and tests. The path may change at any time: whoever needs the first board with moss
+   asks for that, and never for a key. Give it what load.js returns. */
+module.exports = ({ game, rules: T }) => {
+  const { path } = game;
+  const find = (what, fits) => {
+    const e = path.find((one) => fits(one.board));
+    if (!e) throw new Error(`the path has no ${what} any more. Whatever needs one needs a board of its own`);
+    return e.key;
+  };
+  const plain = (b) => [b.root, b.white, b.ring].every((v) => v === undefined) && !(b.rock || []).length;
+  /* the first way to be left without a move after n moves, or null */
+  const stuck = (b, n) => {
+    const look = (s, play) => {
+      if (play.length === n) return s.stuck() ? play : null;
+      for (const m of s.moves()) {
+        const t = s.copy();
+        t.apply(m);
+        const found = look(t, [...play, m]);
+        if (found) return found;
+      }
+      return null;
+    };
+    return look(new T.Sim(b), []);
+  };
+  return {
+    board: (key) => path.find((e) => e.key === key).board,
+    /* 0 is the first, -1 the last */
+    at: (n) => path.at(n).key,
+    moss: () => find('board with moss', (b) => b.root !== undefined),
+    quartz: () => find('board with quartz', (b) => b.white !== undefined),
+    ring: () => find('board with a ring', (b) => b.ring !== undefined),
+    /* everything at once */
+    rich: (moves = 0) => find(`board with spires, quartz and a ring and ${moves} moves`, (b) => (b.rock || []).length && b.white !== undefined && b.ring !== undefined && b.sol.length >= moves),
+    plain: (moves) => find(`board without pieces and with ${moves} moves`, (b) => plain(b) && b.sol.length >= moves),
+    stuck,
+    /* the first that can be stuck after n moves */
+    trap: (n) => find(`board that is stuck after ${n} moves`, (b) => stuck(b, n)),
+  };
+};

@@ -7,19 +7,21 @@ const load = require('../tools/load.js');
 
 module.exports = function workshop(same) {
   const { rules: T, outlook } = load(),
-    path = Object.fromEntries(trail);
+    path = Object.fromEntries(trail),
+    old = require('./old_path.js');
 
   /* ---------- what it refuses ---------- */
-  const faults = (key, others) => M.faults(path[key], M.chart(path[key]), others.map((k) => [k, path[k]]));
-  same('p6 alone is good', faults('p6', []), []);
-  same('p6 beside p7 is refused', faults('p6', ['p7']), ['the same as p7']);
-  same('p7 beside p6 is refused', faults('p7', ['p6']).slice(1), ['the same as p6']);
-  same('p7 alone is refused for its spire', faults('p7', []), ['spire at 6 changes the moves in 0% of positions']);
-  same('of the path only p6 and p7 are the same', new Set(trail.map(([, b]) => M.looks(b))).size, trail.length - 1);
+  const faults = (key, others) => M.faults(old[key], M.chart(old[key]), others.map((k) => [k, old[k]]));
+  same('old7 alone is good', faults('old7', []), []);
+  same('old7 beside old8 is refused', faults('old7', ['old8']), ['the same as old8']);
+  same('old8 beside old7 is refused', faults('old8', ['old7']).slice(1), ['the same as old7']);
+  same('old8 alone is refused for its spire', faults('old8', []), ['spire at 6 changes the moves in 0% of positions']);
+  same('of the old path only old7 and old8 are the same', new Set(Object.values(old).map(M.looks)).size, 15);
+  same('of the path no two', new Set(trail.map(([, b]) => M.looks(b))).size, trail.length);
 
-  same('p12 needs its ring', faults('p12', []), []);
-  same('a tenth is the line: p13 has spires at 4% and at 0', faults('p13', []).slice(0, 2), ['spire at 17 changes the moves in 4% of positions', 'spire at 8 changes the moves in 0% of positions']);
-  same('and a ring for nothing', faults('p13', [])[2], M.NO_RING);
+  same('old13 needs its ring', faults('old13', []), []);
+  same('a tenth is the line: old14 has spires at 4% and at 0', faults('old14', []).slice(0, 2), ['spire at 17 changes the moves in 4% of positions', 'spire at 8 changes the moves in 0% of positions']);
+  same('and a ring for nothing', faults('old14', [])[2], M.NO_RING);
   same('the line itself', [M.idle({ root: 3 }, { root: 0.0999, white: null, spires: [] }).length, M.idle({ root: 3 }, { root: 0.1, white: null, spires: [] }).length], [1, 0]);
 
   /* turned and mirrored by its own rule here: every place of the new board says where it was */
@@ -27,8 +29,8 @@ module.exports = function workshop(same) {
     const to = (i) => (i === undefined ? undefined : [...Array(w * h).keys()].find((j) => was(j % w, (j / w) | 0) === i));
     return { w, h, c: [...Array(w * h).keys()].map((j) => b.c[was(j % w, (j / w) | 0)]), root: to(b.root), white: to(b.white), ring: to(b.ring), rock: (b.rock || []).map(to) };
   };
-  for (const key of ['p5', 'p14', 'p15']) {
-    const b = path[key],
+  for (const key of ['old6', 'old15', 'old16']) {
+    const b = old[key],
       quarter = (o) => turned(o, o.h, o.w, (x, y) => (o.h - 1 - x) * o.w + y),
       mirror = turned(b, b.w, b.h, (x, y) => y * b.w + b.w - 1 - x);
     for (let o = b, q = mirror, i = 0; i < 4; i++, o = quarter(o), q = quarter(q)) same(`${key} turned ${i} times, and in a mirror`, [M.looks(o), M.looks(q)], [M.looks(b), M.looks(b)]);
@@ -139,15 +141,15 @@ module.exports = function workshop(same) {
     }
     same(key + ' no answer has more long moves', far(b, best), Math.max(...a.answers.map((sol) => far(b, sol))));
   }
-  for (const [key, b] of trail) numbers(key, b);
-  same('never lost', judge(path.p0).n.lost, null);
+  for (const [key, b] of [...Object.entries(old), ...trail.filter(([, b]) => !Object.values(old).some((o) => JSON.stringify(o) === JSON.stringify(b)))]) numbers(key, b);
+  same('never lost', judge(old.old1).n.lost, null);
   /* a tie that the dice decide is not "fails" */
   const lucky = { w: 5, h: 4, c: [0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1] };
   same('the tallest pile finishes this one half the time', near(M.tallest(lucky)), 0.5);
-  const shares = trail.map(([, b]) => judge(b).n.wins);
+  const shares = Object.values(old).map((b) => judge(b).n.wins);
   same('a share of games is a whole number of games', shares, shares.map((v) => Math.round(v * M.GAMES) / M.GAMES));
-  same('more positions than allowed are not counted', M.tree(path.p3, 111), null);
-  same('just enough', M.tree(path.p3, 112).at.size, 112);
+  same('more positions than allowed are not counted', M.tree(old.old4, 111), null);
+  same('just enough', M.tree(old.old4, 112).at.size, 112);
 
   /* one card, word for word. Its numbers were found by a program in Python that shares nothing with these files */
   const known = { w: 4, h: 3, c: [1, 2, 0, 2, 0, 0, 0, 1, 1, 1, 0, 1], sol: [[1, 0], [7, 1], [11, 3], [9, 2], [8, 3], [0, 0]], ends: 1, rock: [5, 10] },
@@ -169,8 +171,8 @@ module.exports = function workshop(same) {
       'Positions: 104',
     ],
   );
-  const p9 = judge(path.p9);
-  same('where a piece stands', facts({ board: path.p9, n: p9.n, felt: M.pieces(path.p9, p9.c) })[4][0], 'Quartz, column 2, row 1');
+  const ten = judge(old.old10);
+  same('where a piece stands', facts({ board: old.old10, n: ten.n, felt: M.pieces(old.old10, ten.c) })[4][0], 'Quartz, column 2, row 1');
   same('the numbers that only an idea asks for', [n.stones, n.moves, n.across, n.down, n.tall, n.talls, n.shut, n.step, near(n.open), near(n.long), near(n.felt)], [9, 6, 4, 3, 2, 2, 1, 2, near(3 / 9), near(4 / 6), near(c.spires[1])]);
   same('two sets of three', M.together([{ tall: 1, long: 0 }, { tall: 2, long: 0.5 }, { tall: 3, long: 1 }]), { boards: 3, tall: 2, long: 0.5 });
   /* what stands where on the picture: each shape with its middle */
@@ -179,7 +181,7 @@ module.exports = function workshop(same) {
   same('and its counts', [...picture(known).matchAll(/>(\d+)<\/text>/g)].map((v) => +v[1]), known.c.filter((v) => v));
 
   /* the old path rose, with a rest on board 12. The measure of difficulty must say so too */
-  const hard = trail.map(([, b]) => M.hard(judge(b).n)),
+  const hard = Object.values(old).map((b) => M.hard(judge(b).n)),
     mean = (a, b) => hard.slice(a, b).reduce((x, v) => x + v, 0) / (b - a);
   same('the old path gets harder, four boards at a time', [mean(0, 4) < mean(4, 8), mean(4, 8) < mean(8, 12), mean(8, 12) < mean(12, 16)], [true, true, true]);
   same('board 12 is a rest', hard[11] < hard[10] && hard[11] < hard[12], true);
@@ -201,7 +203,7 @@ module.exports = function workshop(same) {
     same(name + ' shows what its boards are for, as text', [page.includes(idea.for.replace('<', '&lt;').replace('>', '&gt;')), page.includes('<test>')], [true, false]);
     const off = found.best.map(({ n }) => Math.abs(Math.log2(n.chance / idea.aim)) - n.far / n.moves);
     same(name + ' begins with the nearest to what is wanted', off.map(near), off.map(near).sort((a, b) => a - b));
-    same(name + ' has no two that look alike', new Set([...found.best.map((o) => M.looks(o.board)), ...trail.map(([, b]) => M.looks(b))]).size, found.best.length + trail.length - 1);
+    same(name + ' has no two that look alike', new Set([...found.best.map((o) => M.looks(o.board)), ...trail.map(([, b]) => M.looks(b))]).size, found.best.length + trail.length);
     for (const { seed, board, n } of found.best) {
       const key = `${name} ${seed}`,
         [least, most] = [idea.stones, idea.stones].flat();
@@ -215,9 +217,9 @@ module.exports = function workshop(same) {
     }
   }
   /* a board of the path may be taken again only when it makes room */
-  const four = { for: 'A test', stones: 4, aim: 0.5, seeds: [1, 300] },
-    has = (idea) => search(idea).best.some((o) => M.looks(o.board) === M.looks(path.p1));
-  same('p1 is not offered again, unless instead of itself', [has(four), has({ ...four, instead: ['p1'] })], [false, true]);
+  const five = { for: 'A test', stones: 5, aim: 0.7, seeds: [1, 300] },
+    has = (idea) => search(idea).best.some((o) => M.looks(o.board) === M.looks(path.p103));
+  same('p103 is not offered again, unless instead of itself', [has(five), has({ ...five, instead: ['p103'] })], [false, true]);
   const short = search({ ...ideas.pieces, work: 5000 });
   same('it stops when the work is done', [short.all, short.looked < 5000 + 2 * M.ONE], [false, true]);
 

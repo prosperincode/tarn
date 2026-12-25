@@ -1,8 +1,11 @@
 package com.prosperincode.tarn.game
 
 import com.prosperincode.tarn.rules.Board
+import com.prosperincode.tarn.rules.Kinds
 import com.prosperincode.tarn.rules.Move
 import com.prosperincode.tarn.rules.Outlook
+import com.prosperincode.tarn.rules.PATH
+import com.prosperincode.tarn.rules.PathBoard
 import com.prosperincode.tarn.rules.Rng
 import com.prosperincode.tarn.rules.Sim
 import kotlin.math.abs
@@ -174,10 +177,9 @@ class LightTest {
             open(now, store = store).let { t -> tallest.take(n).forEach { m -> t.drag(m) } }
             val saved = store.map.getValue("now")
             assertEquals(2 + n, saved.split(' ').size, "nothing new is saved")
-            /* a real board, so that it can be opened from its key */
-            val key = "p12"
-            store.map["now"] = saved.replace("p90", key)
-            val t = Stage(Session(store), oracle = now).apply { resize(390f, 844f, 74f, 24f) }
+            /* on a path that has this board, so that it can be opened from its key */
+            val path = PATH + PathBoard("p90", 1, ringed)
+            val t = Stage(Session(store, path = path), oracle = now).apply { resize(390f, 844f, 74f, 24f) }
             assertEquals(ringed.stones to n, t.session.board.stones to t.session.moves.size)
             near(minOf(n, lost - 1) / 8f, t.progress, "the first picture at move $n")
             t.run(100)
@@ -185,7 +187,7 @@ class LightTest {
             assertEquals(if (n == 6) 1f else 0f, t.ring)
             /* answers that come after the first picture: from the first hour up, never too far and back */
             val box = ArrayDeque<() -> Unit>()
-            val late = Stage(Session(store), oracle = { from, answer -> box += { now.ask(from, answer) } }).apply { resize(390f, 844f, 74f, 24f) }
+            val late = Stage(Session(store, path = path), oracle = { from, answer -> box += { now.ask(from, answer) } }).apply { resize(390f, 844f, 74f, 24f) }
             assertEquals(0f, late.progress)
             var was = 0f
             repeat(200) {
@@ -216,7 +218,7 @@ class LightTest {
     @Test
     fun neitherTheSunNorTheRingEverSaysLostOnABoardThatCanBeFinished() {
         var holds = 0
-        for (key in listOf("p3", "p7", "p8", "p11", "p12", "p13", "p14", "d20270104", "e2", "e9", "b2")) {
+        for (key in PATH.map { it.key }.filter { Kinds.board(it).sol.size >= 5 } + listOf("d20270104", "e2", "e9", "b2")) {
             val board = Session.boardOf(key)!!
             val known = HashMap<Sim.Key, Boolean>()
             fun can(s: Sim): Boolean = known[s.key()] ?: (s.solved() || s.moves().any { m -> can(s.copy().also { it.apply(m) }) }).also { known[s.key()] = it }

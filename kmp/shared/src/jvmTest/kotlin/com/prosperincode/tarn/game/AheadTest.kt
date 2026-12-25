@@ -6,7 +6,8 @@ import com.prosperincode.tarn.picture.LakePen
 import com.prosperincode.tarn.picture.Light
 import com.prosperincode.tarn.picture.Numbers
 import com.prosperincode.tarn.rules.Move
-import com.prosperincode.tarn.rules.PATH_BOARDS
+import com.prosperincode.tarn.rules.Kinds
+import com.prosperincode.tarn.rules.PATH
 import com.prosperincode.tarn.rules.Rng
 import com.prosperincode.tarn.rules.Sim
 import com.prosperincode.tarn.sound.Note
@@ -83,8 +84,8 @@ class AheadTest {
     @Test
     fun everyLandingShowsTheHeightAfterTheMoveAndNoNumberLiesOnAnother() {
         var shown = 0
-        for (b in PATH_BOARDS.indices) for (screen in listOf(small, phone)) for (game in 0..2) {
-            val key = "p$b"
+        for ((b, one) in PATH.withIndex()) for (screen in listOf(small, phone)) for (game in 0..2) {
+            val key = one.key
             val r = Rng(b * 7L + game + 1)
             val stage = open(key, screen)
             val painter = LakePainter(stage, Light.DAWN)
@@ -136,7 +137,7 @@ class AheadTest {
 
     @Test
     fun theSumsComeAndGoWithTheRings() {
-        val stage = open("p1", phone)
+        val stage = open(Kinds.at(0), phone)
         fun said() = stage.numbers().map { it.n }
         val m = stage.session.sim.moves()[0]
         val lands = stage.session.sim.moves().filter { it.cell == m.cell }.map { 2 }
@@ -152,7 +153,7 @@ class AheadTest {
         stage.up()
         assertEquals(emptyList(), said(), "dropped")
         /* stones that are still in the air count, also where nothing stands yet */
-        val home = open("p15", phone, PATH_BOARDS[15].sol.take(1))
+        val home = open(Kinds.rich, phone, Kinds.board(Kinds.rich).sol.take(1))
         val from = home.session.moves[0].cell
         home.undo()
         assertEquals(1 to 0, home.flights.size to home.piles[from].stones.size)
@@ -162,7 +163,7 @@ class AheadTest {
         val sum = home.session.sim[near.cell] + home.session.sim[from]
         assertTrue(home.numbers().any { it.n == sum && it.x == home.at.x(from) && abs(it.y - home.at.y(from) - home.at.u * 0.45f) < 0.1f })
         /* the mossy pile goes nowhere */
-        val moss = open("p5", phone)
+        val moss = open(Kinds.moss, phone)
         val root = moss.session.board.root
         moss.down(moss.at.x(root), moss.at.y(root))
         assertEquals(root, moss.thumb.held)
@@ -206,7 +207,7 @@ class AheadTest {
     @Test
     fun aCountDoesNotJumpWhileItsPileIsPulled() {
         val sides = HashSet<Pair<Boolean, Int>>()
-        for (key in listOf("d20270105", "d20270117", "e32", "e38", "e47", "p13")) for (game in 0..2) {
+        for (key in listOf("d20270105", "d20270117", "e32", "e38", "e47", Kinds.rich)) for (game in 0..2) {
             val stage = open(key, small)
             val sim = stage.session.sim
             val w = stage.session.board.w
@@ -279,7 +280,7 @@ class AheadTest {
     /** One pile that can go right and down, and the thumb at any angle and distance from where it took it. */
     private inner class Hand {
         val ticks = Ticks()
-        val stage = open("p15", phone, senses = ticks)
+        val stage = open(Kinds.rich, phone, senses = ticks)
         private val cell = (0 until stage.session.sim.size).first { c -> stage.session.sim[c] > 0 && (0..1).all { stage.session.sim.legal(Move(c, it)) } }
 
         fun press() {

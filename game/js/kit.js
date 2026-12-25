@@ -158,12 +158,14 @@ class Show {
     this.kept = null;
     if (this.spec) this.layout();
   }
-  /* boards: p0..pN are the path, d20261222 is a day, e5 is the fifth endless board, b7 a bonus board */
+  /* where a board stands on the path, from 0, or -1. Its key does not say */
+  place(key) {
+    return this.def.path.findIndex((e) => e.key === key);
+  }
+  /* boards: p101 is on the path, which is a list in levels.js, d20261222 is a day, e5 is the fifth endless board, b7 a bonus board */
   specOf(key) {
-    const k = key[0],
-      n = +key.slice(1);
-    if (k === 'p') return this.def.levels[n % this.def.levels.length];
-    return this.def.make(k, n);
+    if (key[0] === 'p') return this.def.path[this.place(key)].board;
+    return this.def.make(key[0], +key.slice(1));
   }
   /* the board to open. Making one can take a while, so the one that is open, the one that was saved and the one that was made ahead are
      used as they are */
@@ -194,7 +196,7 @@ class Show {
   }
   /* a board with this key exists. A save may name one that does not */
   known(key) {
-    return /^[deb]\d+$/.test(key) || (/^p\d+$/.test(key) && +key.slice(1) < this.def.levels.length);
+    return /^[deb]\d+$/.test(key) || this.place(key) >= 0;
   }
   /* the last pile has been sent: the board is finished, though it may still be landing. Worked out from the moves, never stored */
   get over() {
@@ -206,8 +208,8 @@ class Show {
       saved = null;
     if (!key) {
       const now = Store.get(this.def.saves + '.now', null);
-      key = 'p0';
-      if (this.auto) key = 'p' + this.def.hero;
+      key = this.def.path[0].key;
+      if (this.auto) key = this.def.hero;
       else if (now && this.known(now.key)) {
         key = now.key;
         if (Array.isArray(now.hist)) hist = now.hist;
@@ -256,15 +258,25 @@ class Show {
     }
   }
   after(key) {
-    const k = key[0],
-      n = +key.slice(1);
-    if (k === 'p') return n + 1 < this.def.levels.length ? 'p' + (n + 1) : 'e1';
-    if (k === 'd') return this.nextPath();
-    return k + (n + 1);
+    if (key[0] === 'p') {
+      const next = this.def.path[this.place(key) + 1];
+      return next ? next.key : 'e1';
+    }
+    if (key[0] === 'd') return this.nextPath();
+    return key[0] + (+key.slice(1) + 1);
   }
+  /* the first board of the path that is not finished, in the order of the list */
   nextPath() {
-    for (let i = 0; i < this.def.levels.length; i++) if (!this.done['p' + i]) return 'p' + i;
-    return 'e' + (Store.get(this.def.saves + '.far', 0) + 1);
+    const next = this.def.path.find((e) => !this.done[e.key]);
+    return next ? next.key : 'e' + (Store.get(this.def.saves + '.far', 0) + 1);
+  }
+  /* the path as the boards sheet shows it. A tile says how far along its shore a board stands. Shore 9 is what is left of the first path */
+  get shores() {
+    const path = this.def.path;
+    return [...new Set(path.map((e) => e.shore))].map((n) => {
+      const name = n === 9 ? 'More boards' : 'The path';
+      return { name, tiles: path.filter((e) => e.shore === n).map((e, i) => ({ key: e.key, label: String(i + 1), say: n === 9 ? `${name}, ${i + 1}` : `Board ${i + 1}` })) };
+    });
   }
   /* over is only a note for whoever reads the storage: start() works it out again. A made board is saved whole, so that opening the game
      never has to make it */
@@ -451,7 +463,8 @@ class Show {
   /* film mode: play the stored answer through the same press, drag and release a thumb would use */
   bot(dt) {
     if (this.state === 'keep' && this.stateT > 2.4) {
-      this.start(this.key[0] === 'p' ? 'p' + ((+this.key.slice(1) + 1) % this.def.levels.length) : this.after(this.key));
+      const { path } = this.def;
+      this.start(this.key[0] === 'p' ? path[(this.place(this.key) + 1) % path.length].key : this.after(this.key));
       return;
     }
     if (this.state !== 'play' || this.over) {
@@ -492,14 +505,16 @@ class Show {
       this.wait = this.hist.length > n ? this.pace || 0.75 : 0.4;
     }
   }
-  /* first boards show the next stroke with a ghost thumb after a short wait, and never insist */
+  /* the first two boards of the path show the next stroke with a ghost thumb after a short wait, and never insist */
+  get hints() {
+    return this.key === this.def.path[0].key || this.key === this.def.path[1].key;
+  }
   hint(ctx) {
     if (
       this.clean ||
       this.state !== 'play' ||
       this.over ||
-      this.key[0] !== 'p' ||
-      +this.key.slice(1) > 1 ||
+      !this.hints ||
       this.idle < (this.hist.length ? 3.2 : 1.1) ||
       this.holding
     )

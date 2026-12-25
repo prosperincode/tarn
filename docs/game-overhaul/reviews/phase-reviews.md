@@ -314,3 +314,46 @@ Checks in section 12:
 
 Not looked at: whether the boards are lovely, which only playing can say; three spires on one board (none was found in 593 seeds); browsers other than Chromium; another version of Node.
 Result: VERIFIED
+
+## 008, 25 December 2026
+
+Reviewer: fresh. A helper that had not seen the author's reasons, with a copy of the project to try things in.
+Looked at: the whole change. It worked out the ten boards again with a program of its own, in exact fractions: every stored answer solves its board, every `ends` is right, and its chances are those of `tests/boards.js`. It put in 27 faults on the web and 21 in Kotlin.
+Findings:
+
+| Grade | What | What became of it |
+|---|---|---|
+| Should | No web test saw the ghost thumb being drawn. With the old number test left in `hint()` no board would show it, and all tests passed | Fixed: `tests/path.js` draws all 21 boards and looks where the thumb goes |
+| Should | No test loads `shell.js`, so the new part of the sheet was not guarded | Fixed for the path: the list is `shores` in `kit.js`, and tested. The rest of `shell.js`, and all of `Sheet.kt`, still have no test |
+| Should | On the web two tiles were called "1" for a screen reader | Fixed: "Board 1", "More boards, 1", and the words of the app for today and endless |
+| Should | The sentence of `p110` was untrue: the tall pile is the one that must wait, not the one that must not grow | Fixed |
+| Should | Nothing held "a key belongs to its board for ever" | Fixed: `data/keys.json`, see `DECISIONS.md` |
+| Could | Two tests would fail when `p903` leaves or shore 2 comes, though nothing is wrong | Fixed |
+| Could | The design notes named "about board 8", the old one | Fixed |
+| Could | The hint on board 2 shows a pile of two setting off, not that it goes two places: the thumb travels 48 where a place is 84 | Left. The landing ring and the sum show where it goes. 009 will tell |
+| Could | On board 2 there is one legal move at a time | Left, as the task asks: "one way to go" |
+| Could | Whether a sentence is true cannot be tested, and Kotlin's copies of them are not compared | Left. They are for people who choose boards |
+
+Of the 27 web faults the tests caught 19. Of the eight that slipped, five were about the thumb and the sheet. All five were put in again after the fixes and are caught, and so are two boards that exchange keys. The other three: two sentences changed over; the seeds of the lost games (harmless); a ring left out of `PathBoards.kt`, which by reading `GoldenTest` holds, though nobody ran it. All 21 Kotlin faults were caught.
+The fixes were checked by the author, not by the reviewer again.
+
+How each "accepted when" line was seen:
+
+1. `tests/boards.js`. Old board 8 is refused for its spire, and its copy without the spire as a mirror of old board 7. The reviewer also really put it back.
+2. `tests/path.js` and `PlayTest`: a board put in the middle and first, two changed over, one taken out.
+3. `PlayTest`, all 21 boards on four sizes of screen.
+4. `tests/boards.js` for the shape. Read by the author and the reviewer for the truth.
+5. `run.js` holds `levels.js` to `levels.json`, `GoldenTest` holds Kotlin's list to it, with keys and shores.
+6. `tests/boards.js`, with a case that fails. The tallest pile before a last move is five.
+
+Checks in section 12:
+
+- `node tests/run.js` 9,513 pass; `node tests/light.js all` 467; `:shared:jvmTest` 80; `python tests/reference_port.py` 1,089.
+- **The ten in the browser** (Chromium, 375 x 812): each to the end by drag and by tap, in both lights, with touches sent by a script that wobble as a thumb does. 40 of 40 ended on the picture. Before that each was opened, looked at and tried by hand through the mouse, on 3, 4 and 5 with refused or losing moves too. The honest lines are in `TRACKER.md`.
+- **All ten on the emulator** (Android 15), drag and tap in turn, going on with Next, which led to `p901`.
+- **Regression, both:** the sheet, Next, a daily to the first unfinished board, a board left in the middle and opened again, an old save (`p5`) opening board 1. On the web also film mode.
+- **Section 8.** Boards 1 to 5 against the test script: a first solve is two moves, the goal is shown on board 1, and boards 4 to 6 can be lost, so there is something to undo. No pile hides another on 9 and 10.
+
+The sheet's list and its spoken names were changed after the emulator was closed. They were seen in the browser; in the app they did not change.
+Not looked at: a real phone, people, sound by ear, vibration, TalkBack, browsers other than Chromium, Android versions other than 15.
+Result: VERIFIED

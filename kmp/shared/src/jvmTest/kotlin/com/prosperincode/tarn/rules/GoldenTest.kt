@@ -24,14 +24,14 @@ class GoldenTest {
     private fun read(name: String) = Json.parseToJsonElement(File(System.getProperty("tarn.data"), name).readText()).jsonObject
 
     private val golden = read("golden.json")
-    private val levels = read("levels.json").getValue("levels").jsonArray.map { board(it.jsonObject) }
+    private val levels = read("levels.json").getValue("levels").jsonArray.map { it.jsonObject }
 
     private fun JsonElement.ints() = jsonArray.map { it.jsonPrimitive.int }
     private fun JsonElement.moves() = jsonArray.map { m -> m.ints().let { Move(it[0], it[1]) } }
     private fun JsonObject.text(k: String) = getValue(k).jsonPrimitive.content
     private fun JsonObject.list(k: String) = getValue(k).jsonArray.map { it.jsonObject }
 
-    private fun level(key: String) = levels[key.drop(1).toInt()]
+    private fun level(key: String) = board(levels.first { it.text("key") == key }.getValue("board").jsonObject)
 
     private fun check(what: String, s: Sim, want: JsonObject) {
         for ((k, v) in want) {
@@ -64,14 +64,16 @@ class GoldenTest {
 
     @Test
     fun pathBoardsMatchTheirFile() {
-        assertEquals(16, levels.size)
-        assertEquals(levels, PATH_BOARDS)
+        assertEquals(levels.map { it.text("key") to it.text("shore").toInt() }, PATH.map { it.key to it.shore })
+        assertEquals(levels.map { level(it.text("key")) }, PATH.map { it.board })
+        assertEquals((1..10).map { "p${100 + it}" }, PATH.filter { it.shore == 1 }.map { it.key }, "the first shore")
+        assertEquals(PATH.size, PATH.map { it.key }.toSet().size, "a key belongs to one board")
     }
 
     @Test
     fun everyStepOfEveryPathBoardMatches() {
         val paths = golden.list("paths")
-        assertEquals(16, paths.size)
+        assertEquals(PATH.map { it.key }, paths.map { it.text("key") })
         for (p in paths) {
             val key = p.text("key")
             val steps = p.list("steps")
@@ -90,7 +92,7 @@ class GoldenTest {
     @Test
     fun deadEndsMatch() {
         val ends = golden.list("deadEnds")
-        assertTrue(ends.isNotEmpty())
+        assertEquals(30, ends.size)
         for (d in ends) {
             val s = Sim(level(d.text("key")))
             d.getValue("play").moves().forEach(s::apply)
@@ -143,7 +145,7 @@ class GoldenTest {
 
     @Test
     fun solverFindsAnswersThatWork() {
-        for (b in PATH_BOARDS) {
+        for (b in PATH.map { it.board }) {
             val start = Sim(b)
             val s = start.copy()
             assertNotNull(solve(start).sol).forEach(s::apply)
@@ -154,8 +156,8 @@ class GoldenTest {
 
     @Test
     fun illegalMovesAreRefusedAndChangeNothing() {
-        val s = Sim(PATH_BOARDS[0])
+        val s = Sim(PATH[0].board)
         assertFailsWith<IllegalArgumentException> { s.apply(Move(0, 3)) }
-        assertEquals(PATH_BOARDS[0].stones, s.stones())
+        assertEquals(PATH[0].board.stones, s.stones())
     }
 }

@@ -1,8 +1,11 @@
 package com.prosperincode.tarn.game
 
 import com.prosperincode.tarn.picture.Light
+import com.prosperincode.tarn.rules.Board
+import com.prosperincode.tarn.rules.Kinds
 import com.prosperincode.tarn.rules.Move
-import com.prosperincode.tarn.rules.PATH_BOARDS
+import com.prosperincode.tarn.rules.PATH
+import com.prosperincode.tarn.rules.PathBoard
 import com.prosperincode.tarn.rules.Rng
 import com.prosperincode.tarn.rules.Sim
 import com.prosperincode.tarn.sound.Note
@@ -41,13 +44,13 @@ class PlayTest {
     }
 
     private fun solveAll(play: (Stage, Move, Session) -> Unit) {
-        for ((w, h) in screens) for (i in PATH_BOARDS.indices) {
-            val s = Session(MapStore()).apply { start("p$i") }
+        for ((w, h) in screens) for (key in PATH.map { it.key }) {
+            val s = Session(MapStore()).apply { start(key) }
             val t = Stage(s).apply { resize(w, h, 74f, 24f) }
             for (m in s.board.sol) {
                 val before = s.moves.size
                 play(t, m, s)
-                assertEquals(before + 1, s.moves.size, "p$i on $w x $h, $m")
+                assertEquals(before + 1, s.moves.size, "$key on $w x $h, $m")
                 assertEquals(m, s.moves.last())
             }
             assertTrue(s.solved)
@@ -81,8 +84,8 @@ class PlayTest {
 
     @Test
     fun undoWalksBackThroughEveryPosition() {
-        for (i in PATH_BOARDS.indices) {
-            val s = Session(MapStore()).apply { start("p$i") }
+        for ((i, one) in PATH.withIndex()) {
+            val s = Session(MapStore()).apply { start(one.key) }
             val seen = ArrayList<Pair<List<Int>, Int>>()
             val r = Rng(i + 1L)
             repeat(50) {
@@ -95,7 +98,7 @@ class PlayTest {
             }
             for (want in seen.reversed()) {
                 s.undo()
-                assertEquals(want, s.sim.stones() to s.sim.white, "p$i")
+                assertEquals(want, s.sim.stones() to s.sim.white, one.key)
             }
             repeat(50) { assertNull(s.undo()) }
             assertEquals(s.board.stones, s.sim.stones())
@@ -104,7 +107,7 @@ class PlayTest {
 
     @Test
     fun closingAfterAnyMoveBringsBackTheSamePosition() {
-        for (key in listOf("p5", "p14", "p15", "d20270104", "e7", "b3")) {
+        for (key in listOf(Kinds.moss, Kinds.quartz, Kinds.rich, "d20270104", "e7", "b3")) {
             val store = MapStore()
             var s = Session(store).apply { start(key) }
             for (m in s.board.sol.dropLast(1)) {
@@ -123,16 +126,20 @@ class PlayTest {
     @Test
     fun aFinishedBoardIsKeptUntilThePlayerLeavesIt() {
         val store = MapStore()
-        val s = Session(store).apply { start("p3") }
+        /* a board with more than one place to rest, and the one after it */
+        val at = PATH.indexOfFirst { it.board.ends > 1 }
+        val (key, following) = listOf(at, at + 1).map(Kinds::at)
+        val s = Session(store).apply { start(key) }
+        val line = "Resting places found: 1 of ${PATH[at].board.ends}"
         s.board.sol.forEach(s::play)
-        assertEquals("Resting places found: 1 of 3", s.endLine())
+        assertEquals(line, s.endLine())
         val again = Session(store)
-        assertEquals("p3" to s.moves, again.key to again.moves)
+        assertEquals(key to s.moves, again.key to again.moves)
         assertTrue(again.solved)
-        assertEquals("Resting places found: 1 of 3", again.endLine(), "opening it again finds nothing new")
-        assertEquals("p4" to emptyList(), again.apply { next() }.let { it.key to it.moves })
-        assertEquals("p4", Session(store).key)
-        s.start("p3")
+        assertEquals(line, again.endLine(), "opening it again finds nothing new")
+        assertEquals(following to emptyList(), again.apply { next() }.let { it.key to it.moves })
+        assertEquals(following, Session(store).key)
+        s.start(key)
         s.board.sol.forEach(s::play)
         assertEquals(1, s.waysFound(), "the same place counts once")
     }
@@ -151,12 +158,12 @@ class PlayTest {
         repeat(600) { t.tick(1 / 60f) }
         assertEquals(Phase.KEEP, t.phase)
         t.undo()
-        assertEquals("p0" to s.board.sol, Session(store).let { it.key to it.moves }, "a board at rest stays finished")
+        assertEquals(Kinds.at(0) to s.board.sol, Session(store).let { it.key to it.moves }, "a board at rest stays finished")
     }
 
     @Test
     fun touchingAndUndoingAtRandomNeverPartsThePictureFromTheRules() {
-        for (key in listOf("p4", "p10", "p14", "p15", "e9")) for (calm in listOf(false, true)) {
+        for (key in listOf(Kinds.moss, Kinds.quartz, Kinds.ring, Kinds.rich, "e9")) for (calm in listOf(false, true)) {
             val s = Session(MapStore()).apply { start(key) }
             val t = Stage(s).apply { quiet = calm; resize(360f, 740f, 74f, 24f) }
             val r = Rng(key.length * 7L + s.board.sol.size)
@@ -186,9 +193,9 @@ class PlayTest {
     private fun dealt(t: Stage) = gather(t.session.board, deal(t.session.board, t.session.key.drop(1).toInt()), t.session.moves).map { st -> st.map { it.id } }
     private fun stones(t: Stage) = t.piles.map { p -> (p.stones + t.flights.filter { it.to == p.cell }.flatMap { it.stones }).map { it.id } }
 
-    /** Board 16 after [moves] moves, everything at rest. */
-    private fun sixteen(moves: Int, senses: Senses = Silence) = Stage(Session(MapStore()), senses).sized().apply {
-        start("p15")
+    /** The board with everything on it after [moves] moves, everything at rest. */
+    private fun played(moves: Int, senses: Senses = Silence) = Stage(Session(MapStore()), senses).sized().apply {
+        start(Kinds.rich)
         for (m in session.board.sol.take(moves)) {
             drag(this, m)
             repeat(80) { tick(1 / 60f) }
@@ -197,7 +204,7 @@ class PlayTest {
 
     @Test
     fun aTapOnUndoTakesBackOneMoveWhenItIsLetGo() {
-        val t = sixteen(3)
+        val t = played(3)
         t.undoDown()
         repeat(20) { t.tick(1 / 60f) }
         assertEquals(3, t.session.moves.size)
@@ -211,7 +218,7 @@ class PlayTest {
     fun holdingUndoGoesOnUntilItIsLetGoOrNothingIsLeft() {
         for (calm in listOf(false, true)) for (dt in listOf(1 / 60f, 1 / 120f, 0.013f, 0.05f)) {
             val ear = Ear()
-            val t = sixteen(8, ear).apply { quiet = calm }
+            val t = played(8, ear).apply { quiet = calm }
             ear.heard.clear()
             t.undoDown()
             var time = 0f
@@ -228,7 +235,7 @@ class PlayTest {
             at.forEachIndexed { i, s -> assertTrue(s - (0.35f + 0.22f * i) in -1e-4f..dt + 1e-4f, "move $i came at $s, frames of $dt") }
             assertEquals(8 to 8, ear.heard.count { it == "STONE" } to ear.heard.count { it == "buzz" })
         }
-        val t = sixteen(8)
+        val t = played(8)
         t.undoDown()
         t.until { session.moves.size == 3 }
         repeat(5) { t.tick(1 / 60f) }
@@ -242,7 +249,7 @@ class PlayTest {
     fun whateverTakesTheThumbAwayEndsTheHold() {
         val ends = mapOf<String, Stage.() -> Unit>("slid off" to { undoCancel() }, "covered" to { cancel() }, "another size" to { resize(411f, 890f, 74f, 24f) })
         for ((name, end) in ends) for ((before, left) in listOf(10 to 5, 30 to 4)) {
-            val t = sixteen(5)
+            val t = played(5)
             t.undoDown()
             repeat(before) { t.tick(1 / 60f) }
             t.end()
@@ -250,8 +257,8 @@ class PlayTest {
             t.undoUp()
             assertEquals(left, t.session.moves.size, "$name after $before frames")
         }
-        for ((name, go) in mapOf<String, Stage.() -> Unit>("start again" to { restart() }, "another board" to { start("p4") })) {
-            val t = sixteen(5)
+        for ((name, go) in mapOf<String, Stage.() -> Unit>("start again" to { restart() }, "another board" to { start(Kinds.moss) })) {
+            val t = played(5)
             t.undoDown()
             repeat(30) { t.tick(1 / 60f) }
             t.go()
@@ -264,7 +271,7 @@ class PlayTest {
 
     @Test
     fun undoAndAPileAreNeverHeldTogether() {
-        val t = sixteen(4)
+        val t = played(4)
         val m = t.session.board.sol[4]
         t.down(t.at.x(m.cell), t.at.y(m.cell))
         t.undoDown()
@@ -310,7 +317,11 @@ class PlayTest {
     /** They are held up there by hand, because on a real board they land before the first is back. */
     @Test
     fun aRewindNeverHasMoreThanThreePilesInTheAir() {
-        val t = Stage(Session(MapStore())).sized().apply { start("p8") }
+        val quick = Board(
+            5, 3, listOf(1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0),
+            listOf(Move(1, 2), Move(12, 2), Move(0, 1), Move(11, 0), Move(4, 2), Move(10, 0), Move(3, 1)), ends = 4,
+        )
+        val t = Stage(Session(MapStore(), path = listOf(PathBoard("p90", 1, quick)) + PATH)).sized()
         for (m in listOf(Move(3, 0), Move(13, 2), Move(0, 0), Move(10, 0))) drag(t, m)
         for (f in t.flights) f.t = -99f
         assertEquals(listOf(3, 13, 0, 10), t.flights.map { it.from })
@@ -329,7 +340,7 @@ class PlayTest {
     @Test
     fun aRewindGetsSofterButNeverUnderHalf() {
         val levels = ArrayList<Float>()
-        val t = sixteen(9, object : Senses by Silence {
+        val t = played(9, object : Senses by Silence {
             override fun play(note: Note, wait: Float) { levels += note.level }
         })
         levels.clear()
@@ -344,11 +355,11 @@ class PlayTest {
         val store = MapStore()
         val s = Session(store)
         fun finish(key: String) = s.start(key).also { s.board.sol.forEach(s::play) }
-        for (i in 0 until 2) finish("p$i")
+        for (one in PATH.take(2)) finish(one.key)
         finish("d20270104")
         s.next()
-        assertEquals("p2", s.key)
-        for (i in 2 until 16) finish("p$i")
+        assertEquals(Kinds.at(2), s.key)
+        for (one in PATH.drop(2)) finish(one.key)
         s.next()
         assertEquals("e1", s.key)
         finish("e4")
@@ -358,22 +369,80 @@ class PlayTest {
         assertEquals("e5", s.key)
     }
 
+    /** The key of a board does not say where it stands, so a board can come, go or move, and what was found stays where it was found. */
+    @Test
+    fun whatWasFoundStaysWithItsBoardWhenThePathChanges() {
+        val store = MapStore()
+        val s = Session(store)
+        for (one in PATH.take(6)) s.start(one.key).also { s.board.sol.forEach(s::play) }
+        s.next()
+        s.play(s.board.sol[0])
+        val before = store.map.toMap()
+        val made = PathBoard("p999", 1, Board(2, 1, listOf(1, 1), listOf(Move(0, 0)), ends = 2))
+        val paths = mapOf(
+            "a board put in the middle" to PATH.take(3) + made + PATH.drop(3),
+            "a board put first" to listOf(made) + PATH,
+            "two boards the other way round" to listOf(PATH[1], PATH[0]) + PATH.drop(2),
+            "a finished board taken out" to PATH - PATH[2],
+        )
+        for ((what, path) in paths) {
+            val kept = MapStore(before.toMutableMap())
+            val again = Session(kept, path = path)
+            assertEquals<Map<String, String>>(before, kept.map, what)
+            assertEquals(Triple(s.key, s.board, s.moves), Triple(again.key, again.board, again.moves), what)
+            for (one in path) {
+                val picture = again.keepsake(one.key) ?: continue
+                assertEquals(one.board.stones.sum(), picture.stones.size, "$what: the picture of ${one.key}")
+                assertTrue(kept.map.getValue("done.${one.key}").split(' ').all { one.board.stones[it.toInt()] > 0 }, "$what: the places of ${one.key}")
+            }
+            assertEquals(path.map { it.key }, again.album(20261224).shores.flatMap { it.boards }, what)
+            again.start("d20270104")
+            assertEquals(path.first { "done.${it.key}" !in before }.key, again.following, "$what: the first that is not finished")
+            assertEquals(path.drop(1).map { it.key } + "e1", path.map { one -> again.start(one.key); again.following }, "$what: one after the other")
+            assertEquals(path.take(2), path.filter { one -> again.start(one.key); again.hinted }, "$what: the hints")
+        }
+        val gone = Session(MapStore(before.toMutableMap()), path = PATH.filter { it.key != s.key })
+        assertEquals(Kinds.at(0) to emptyList(), gone.key to gone.moves, "the open board has gone")
+    }
+
+    /** A thumb shows the next move of the stored answer on the first two boards. On the second one that is a move of two places. */
+    @Test
+    fun theFirstTwoBoardsShowTheNextMove() {
+        for ((i, one) in PATH.withIndex()) {
+            val t = Stage(Session(MapStore())).sized().apply { start(one.key) }
+            val board = t.session.board
+            var far = 0f
+            var seen = 0f
+            repeat(240) {
+                t.tick(1 / 60f)
+                val h = t.hint()
+                seen = maxOf(seen, h.alpha)
+                val m = board.sol[0]
+                if (h.alpha > 0) far = maxOf(far, (h.x - t.at.x(m.cell)) * dirs[m.dir].first + (h.y - t.at.y(m.cell)) * dirs[m.dir].second)
+            }
+            assertEquals(i < 2, seen > 0.5f, "${one.key} shows a thumb")
+            if (i < 2) assertTrue(far > 40, "${one.key}: and it goes the way of the move")
+        }
+        assertEquals(2, PATH[1].board.stones[PATH[1].board.sol[0].cell])
+    }
+
     @Test
     fun restartTakesBackEveryMove() {
         val store = MapStore()
-        val s = Session(store).apply { start("p6") }
+        val s = Session(store).apply { start(Kinds.moss) }
         s.board.sol.take(3).forEach(s::play)
         s.restart()
         assertEquals(s.board.stones, s.sim.stones())
-        assertEquals("p6" to emptyList(), Session(store).let { it.key to it.moves })
+        assertEquals(Kinds.moss to emptyList(), Session(store).let { it.key to it.moves })
     }
 
     @Test
     fun aDamagedSaveStillOpens() {
-        for (bad in listOf("", " ", "p99 0", "x3 0 10", "p", "p-1 0", "e")) assertEquals("p0", Session(MapStore(hashMapOf("now" to bad))).key, "'$bad'")
-        val s = Session(MapStore(hashMapOf("now" to "p5 0 42 999 zz 200")))
-        assertEquals("p5" to listOf(Move(4, 2)), s.key to s.moves)
-        for (odd in listOf("p5", "p5 0 ", "p5 0 x", "p5 0 42  200", "p5 0 -10")) assertEquals("p5", Session(MapStore(hashMapOf("now" to odd))).key, "'$odd'")
+        /* p0 to p15 were the boards of the first path */
+        for (bad in listOf("", " ", "p0 0 00", "p5 0 42", "p15 1", "p99 0", "x3 0 10", "p", "p-1 0", "e")) assertEquals(Kinds.at(0), Session(MapStore(hashMapOf("now" to bad))).key, "'$bad'")
+        val s = Session(MapStore(hashMapOf("now" to "p103 0 20 999 zz 32")))
+        assertEquals("p103" to listOf(Move(2, 0)), s.key to s.moves)
+        for (odd in listOf("p103", "p103 0 ", "p103 0 x", "p103 0 20  32", "p103 0 -10")) assertEquals("p103", Session(MapStore(hashMapOf("now" to odd))).key, "'$odd'")
     }
 
     private fun Session.finish(key: String) = start(key).also { board.sol.forEach(::play) }
@@ -384,7 +453,7 @@ class PlayTest {
         val choices = Settings(store)
         val s = Session(store, choices)
         choices.light = Light.MOON
-        for (key in listOf("p15", "d20270104", "e3", "b2")) {
+        for (key in listOf(Kinds.rich, "d20270104", "e3", "b2")) {
             s.finish(key)
             val got = Session(store).keepsake(key)!!
             assertEquals(Light.MOON, got.light)
@@ -398,8 +467,8 @@ class PlayTest {
             assertEquals((dealt[t.session.sim.land(m.cell, m.dir)] + dealt[m.cell]).map { it.id to it.kind }, got.stones.map { it.id to it.kind })
         }
         choices.light = Light.DAWN
-        s.finish("p15")
-        assertEquals(Light.DAWN, s.keepsake("p15")!!.light, "the latest finish is the one that is kept")
+        s.finish(Kinds.rich)
+        assertEquals(Light.DAWN, s.keepsake(Kinds.rich)!!.light, "the latest finish is the one that is kept")
         assertEquals(Light.MOON, s.keepsake("e3")!!.light, "and the others stay as they were")
         for (bad in listOf("", "dawn", "dawn x", "dawn 1:0:1000", "dawn 1:9:1000:0", "dawn -1:0:1000:0", "dawn 1:0:0:0")) assertNull(Keepsake.read(bad), "'$bad'")
     }
@@ -410,22 +479,24 @@ class PlayTest {
         val s = Session(store)
         s.album(20261224).let {
             assertEquals(listOf("d20261224"), it.days)
-            assertEquals((0..15).map { i -> "p$i" }, it.path)
+            assertEquals(PATH.map { one -> one.key }, it.shores.flatMap { shore -> shore.boards }, "every board of the path, in order")
+            assertEquals(PATH.map { one -> one.shore }.distinct(), it.shores.map { shore -> shore.number })
+            for (shore in it.shores) assertEquals(PATH.filter { one -> one.shore == shore.number }.map { one -> one.key }, shore.boards)
             assertEquals(listOf("e1"), it.endless)
             assertEquals("b1" to emptyList(), it.newBonus to it.bonus)
             assertEquals(emptyMap(), it.finished)
         }
-        for (key in listOf("p2", "d20261222", "d20261224", "d20261223", "e1", "e2", "e10")) s.finish(key)
+        for (key in listOf("p102", "d20261222", "d20261224", "d20261223", "e1", "e2", "e10")) s.finish(key)
         s.start("b1")
         s.finish("b2")
-        store.map["done.p5"] = "3"
+        store.map["done.p105"] = "3"
         val a = s.album(20261224)
         assertEquals(listOf("d20261224", "d20261223", "d20261222"), a.days)
         assertEquals(listOf("e11", "e10", "e2", "e1"), a.endless)
         assertEquals("b3" to listOf("b2", "b1"), a.newBonus to a.bonus)
-        assertEquals(setOf("p2", "p5", "d20261222", "d20261223", "d20261224", "e1", "e2", "e10", "b2"), a.finished.keys)
-        assertTrue(a.finished.getValue("p2") != null)
-        assertNull(a.finished.getValue("p5"), "finished before pictures were kept")
+        assertEquals(setOf("p102", "p105", "d20261222", "d20261223", "d20261224", "e1", "e2", "e10", "b2"), a.finished.keys)
+        assertTrue(a.finished.getValue("p102") != null)
+        assertNull(a.finished.getValue("p105"), "finished before pictures were kept")
     }
 
     /** Writes down everything it is asked to play. */
@@ -455,7 +526,7 @@ class PlayTest {
             "keep, before the buttons" to { until { phase == Phase.KEEP } },
             "keep" to { until { phase == Phase.KEEP && phaseTime > 2 } },
         )
-        for (key in listOf("p0", "p15", "d20270104", "e3", "b2")) for (calm in listOf(false, true)) for ((name, wait) in moments) {
+        for (key in listOf(Kinds.at(0), Kinds.last, "d20270104", "e3", "b2")) for (calm in listOf(false, true)) for ((name, wait) in moments) {
             val what = "$key, $name, calm $calm"
             val store = MapStore()
             val s = Session(store)
@@ -494,22 +565,24 @@ class PlayTest {
 
     @Test
     fun finishedIsWorkedOutFromTheMovesAndNotReadFromTheSave() {
-        val sol = PATH_BOARDS[4].sol
+        val key = Kinds.moss
+        val sol = Kinds.board(key).sol
         fun open(flag: Int, moves: List<Move>) =
-            Stage(Session(MapStore(hashMapOf("now" to (listOf("p4", "$flag") + moves.map { "${it.cell}${it.dir}" }).joinToString(" "))))).let { Triple(it.session.key, it.phase, it.session.moves) }
+            Stage(Session(MapStore(hashMapOf("now" to (listOf(key, "$flag") + moves.map { "${it.cell}${it.dir}" }).joinToString(" "))))).let { Triple(it.session.key, it.phase, it.session.moves) }
         for (flag in 0..1) {
-            assertEquals(Triple("p4", Phase.KEEP, sol), open(flag, sol))
-            assertEquals(Triple("p4", Phase.PLAY, sol.dropLast(1)), open(flag, sol.dropLast(1)))
+            assertEquals(Triple(key, Phase.KEEP, sol), open(flag, sol))
+            assertEquals(Triple(key, Phase.PLAY, sol.dropLast(1)), open(flag, sol.dropLast(1)))
         }
-        assertEquals("p0", Session(MapStore(hashMapOf("now" to "p99 1 42"))).key, "a finished board that no longer exists")
+        assertEquals(Kinds.at(0), Session(MapStore(hashMapOf("now" to "p99 1 42"))).key, "a finished board that no longer exists")
     }
 
     @Test
     fun aFinishedBoardWithNoPictureGetsOneWhenItIsOpened() {
-        val whole = MapStore().also { Session(it).finish("p4") }
-        for (lost in listOf(setOf("keep.p4"), setOf("keep.p4", "done.p4"))) {
+        val key = Kinds.at(4)
+        val whole = MapStore().also { Session(it).finish(key) }
+        for (lost in listOf(setOf("keep.$key"), setOf("keep.$key", "done.$key"))) {
             val store = MapStore((whole.map - lost).toMutableMap())
-            assertEquals("p4", Session(store).key)
+            assertEquals(key, Session(store).key)
             assertEquals<Map<String, String>>(whole.map, store.map)
         }
     }
@@ -546,7 +619,7 @@ class PlayTest {
                 }
                 in 61..63 -> {
                     if (t.phase == Phase.KEEP) if (r.int(0, 5) > 0) t.next() else t.again()
-                    if (t.session.key[0] != 'p' && r.int(0, 2) == 0) t.start("p${r.int(0, 16)}")
+                    if (t.session.key[0] != 'p' && r.int(0, 2) == 0) t.start(r.pick(PATH).key)
                 }
                 else -> repeat(r.int(1, 60)) { t.tick(1 / 60f) }
             }
@@ -570,7 +643,7 @@ class PlayTest {
         touch()
         assertEquals(Phase.KEEP to 1f, t.phase to t.evening)
         touch()
-        assertEquals("p0", t.session.key, "a tap on the picture does nothing")
+        assertEquals(Kinds.at(0), t.session.key, "a tap on the picture does nothing")
     }
 
     @Test

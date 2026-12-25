@@ -15,7 +15,7 @@ const stored = read('boards.json'),
   own = {
     x1: {"w":5,"h":5,"c":[0,0,1,0,0,1,1,1,1,1,1,1,1,0,1,0,1,1,0,0,0,0,1,0,0],"sol":[[11,0],[14,3],[16,0],[17,3],[12,1],[22,3],[8,2],[2,1],[10,3],[5,0],[9,2],[6,0]]},
   },
-  boards = { ...Object.fromEntries(game.levels.map((s, i) => ['p' + i, s])), ...made, ...own };
+  boards = { ...Object.fromEntries(game.path.map((e) => [e.key, e.board])), ...made, ...own };
 
 const charts = Object.entries(boards).map(([key, s]) => ({ key, ...outlook.chart(s, 1e6) }));
 

@@ -18,8 +18,9 @@ registerGame({
   Sim: TarnRules.Sim,
   whole: TarnRules.whole,
   question: TarnOutlook.question,
-  levels: TARN_LEVELS,
-  hero: 6,
+  path: TARN_PATH,
+  /* the board that film mode begins with */
+  hero: 'p110',
   tick: (a) => Sfx.bell(Sfx.note(6, 220), 0.05 * a, 0.3, STONE),
   create: function (o) {
     return new Tarn(this, o);
@@ -38,6 +39,6 @@ registerGame({
     'Closest relatives':
       'The jumping frogs puzzle by Gord Hamilton (MathPickle), and the stacking rule in the board games Focus and DVONN. This version adds a two-dimensional board, spires, a mossy stone and a quartz stone.',
     'What worries me':
-      'It asks for counting. A player who does not enjoy looking three skips ahead will feel stuck rather than calm by about board 8. The light now stops rising as soon as a board is lost, but whether players notice that has not been tested with people.',
+      'It asks for counting. A player who does not enjoy looking three skips ahead will feel stuck rather than calm once a board is easily lost. The light now stops rising as soon as a board is lost, but whether players notice that has not been tested with people.',
   },
 });

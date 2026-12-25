@@ -2,7 +2,8 @@
 /* node tests/ahead.js, or as part of node tests/run.js
    While a pile is held or picked, every place it can land shows how tall the two would be together, and no number lies on another.
    And the aim: a thumb near a diagonal keeps the direction it has. */
-const load = require('../tools/load.js');
+const load = require('../tools/load.js'),
+  kinds = require('../tools/kinds.js')(load());
 const D = [
     [1, 0],
     [0, 1],
@@ -93,10 +94,9 @@ function sums(same) {
   let shown = 0;
   const wrong = [],
     lying = [];
-  for (let b = 0; b < 16; b++) {
-    const key = 'p' + b;
+  for (const { key, board } of p.game.path) {
     for (const screen of SCREENS)
-      for (const play of games(p, p.game.levels[b], key))
+      for (const play of games(p, board, key))
         for (let n = 0; n < play.length; n++) {
           p.show(key, screen, play.slice(0, n));
           for (let i = 0; i < g.sim.c.length; i++) {
@@ -144,7 +144,7 @@ function places(same) {
     { g } = p,
     said = () => p.numbers().filter((m) => !m.step).map((m) => m.n);
   /* one stone each: no counts at rest, two sums while the pile is picked or held, and none in the frame it is put down */
-  p.show('p1', SCREENS[1]);
+  p.show(kinds.at(0), SCREENS[1]);
   const [m] = g.sim.moves(),
     rest = said();
   same('no count on single stones', rest, []);
@@ -163,7 +163,7 @@ function places(same) {
   g.up();
   same('sent: only what lies on the lake', [g.hist.length, said()], [1, []]);
   /* the rules are ahead of the picture: the sum counts stones that are still in the air, also where nothing stands yet */
-  p.show('p15', SCREENS[1], p.game.levels[15].sol.slice(0, 1));
+  p.show(kinds.rich(), SCREENS[1], kinds.board(kinds.rich()).sol.slice(0, 1));
   const [from] = g.hist[0];
   g.undo();
   same('a pile is gliding home', [g.fl.length, g.piles[from].st.length], [1, 0]);
@@ -176,7 +176,7 @@ function places(same) {
   }
   same('there is such a move', !!near, true);
   /* the mossy pile goes nowhere */
-  p.show('p5', SCREENS[1]);
+  p.show(kinds.moss(), SCREENS[1]);
   const before = said();
   g.pick = g.spec.root;
   same('moss: no sums', said(), before);
@@ -230,7 +230,7 @@ function sides(same) {
     },
     seen = { under: 0, right: 0, left: 0, pulled: 0, down: 0 },
     wrong = [];
-  for (const key of ['d20270105', 'd20270117', 'e32', 'e38', 'e47', 'p13'])
+  for (const key of ['d20270105', 'd20270117', 'e32', 'e38', 'e47', kinds.rich()])
     for (const play of games(p, g.specOf(key), key))
       for (let n = 0; n < play.length; n++) {
         p.show(key, SCREENS[0], play.slice(0, n));
@@ -282,7 +282,7 @@ function sides(same) {
     same(`${key}, pile ${i} pulled towards its number`, [rest, ...got], d ? [-0.47, 0.47] : [0.47, -0.47]);
   }
   /* the sum goes with the pile it belongs to */
-  p.show('p15', SCREENS[1]);
+  p.show(kinds.rich(), SCREENS[1]);
   const [i, d] = g.sim.moves()[0],
     j = g.sim.land(i, d);
   g.pick = i;
@@ -303,7 +303,7 @@ function sides(same) {
 function flat(same) {
   const p = page(),
     { g } = p;
-  p.show('p15', SCREENS[1], p.game.levels[15].sol.slice(0, 3));
+  p.show(kinds.rich(), SCREENS[1], kinds.board(kinds.rich()).sol.slice(0, 3));
   let texts = [];
   const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'fillText' ? (n) => texts.push(+n) : () => ({ addColorStop() {} })), set: (t, k, v) => ((t[k] = v), true) });
   for (const m of g.sim.moves()) {
@@ -318,7 +318,7 @@ function flat(same) {
 function aim(same) {
   const p = page(),
     { g } = p;
-  p.show('p15', SCREENS[1]);
+  p.show(kinds.rich(), SCREENS[1]);
   const i = g.sim.c.findIndex((v, j) => v && g.sim.land(j, 0) >= 0 && g.sim.land(j, 1) >= 0),
     [x, y] = g.at(i),
     turn = (deg, far = 52) => {

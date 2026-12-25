@@ -4,11 +4,13 @@
 const fs = require('fs'),
   path = require('path');
 module.exports = function (same) {
-  const { game, rules, outlook } = require('../tools/load.js')();
+  const loaded = require('../tools/load.js')(),
+    { game, rules, outlook } = loaded,
+    kinds = require('../tools/kinds.js')(loaded);
   const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '../data', f), 'utf8'));
   const { own, asked, charts } = read('outlook.json'),
     stored = read('boards.json'),
-    boards = { ...Object.fromEntries(game.levels.map((s, i) => ['p' + i, s])), ...stored.daily, ...stored.endless, ...stored.bonus, ...own };
+    boards = { ...Object.fromEntries(game.path.map((e) => [e.key, e.board])), ...stored.daily, ...stored.endless, ...stored.bonus, ...own };
   const at = (key, play) => {
     const s = new game.Sim(boards[key]);
     for (const m of play) s.apply(m);
@@ -32,9 +34,9 @@ module.exports = function (same) {
   for (const { key, ...want } of charts) if (want.positions < 10000) same('chart ' + key, outlook.chart(boards[key], 10000), want);
   same('every board has a chart', charts.map((c) => c.key).sort(), Object.keys(boards).sort());
   const chart = (key) => charts.find((c) => c.key === key);
-  game.levels.forEach((s, i) => same(`p${i} ends`, chart('p' + i).ends.length, s.ends));
+  for (const e of game.path) same(e.key + ' ends', chart(e.key).ends.length, e.board.ends);
   same('a board of its own that is too large to know', [chart('x1').positions, chart('x1').full], [163298, true]);
-  same('the spire of p7 is never in the way', chart('p7').rock, 0);
+  same('the spire of old board 8 was never in the way', outlook.chart(require('./old_path.js').old8).rock, 0);
 
   for (const { key, ends, positions } of charts) {
     if (positions >= 3000) continue;
@@ -50,7 +52,7 @@ module.exports = function (same) {
   const hard = asked.find((a) => a.can === null);
   let left = 3;
   same('stopped', outlook.ask(at(hard.key, hard.play), 20000, () => left-- > 0), { can: null, looked: 192 });
-  same('stopped before it began', outlook.canFinish(at('p0', []), 20000, () => false), null);
+  same('stopped before it began', outlook.canFinish(at(kinds.at(0), []), 20000, () => false), null);
   /* put down after every 64 positions and taken up again, it looks at the same positions and gives the same answer */
   for (const { key, play, ...want } of asked.filter((a) => a.looked > 64)) {
     const q = outlook.question(at(key, play));
@@ -62,5 +64,5 @@ module.exports = function (same) {
     }
     same(`outlook ${key} after ${JSON.stringify(play)}, bit by bit`, { ...q.answer(), turns }, { ...want, turns: Math.ceil(want.looked / 64) });
   }
-  same('a stopped chart is not full', outlook.chart(boards.p15, 20000, () => false).full, false);
+  same('a stopped chart is not full', outlook.chart(boards[kinds.rich(9)], 20000, () => false).full, false);
 };

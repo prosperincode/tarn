@@ -3,7 +3,8 @@ package com.prosperincode.tarn.game
 import com.prosperincode.tarn.rules.Board
 import com.prosperincode.tarn.rules.Kind
 import com.prosperincode.tarn.rules.Move
-import com.prosperincode.tarn.rules.PATH_BOARDS
+import com.prosperincode.tarn.rules.PATH
+import com.prosperincode.tarn.rules.PathBoard
 import com.prosperincode.tarn.rules.Sim
 import com.prosperincode.tarn.rules.makeBoard
 import kotlin.math.max
@@ -11,9 +12,10 @@ import kotlin.math.max
 /**
  * One player at one board: which board, the moves so far, undo, and saving after every move.
  *
- * Boards have a key: `p0` to `p15` are the path, `d20270104` a daily, `e1` upwards endless, `b1` upwards bonus.
+ * Boards have a key: `p101` is on the path, `d20270104` a daily, `e1` upwards endless, `b1` upwards bonus. Where a board of the path stands
+ * is told by the list and never by its key, so boards can be put in and taken out, and what was found stays with its board.
  *
- * Saved: `now` is "key, 1 if finished else 0, then the moves", for example `p5 0 42 200`. The 1 is never read back: a board is
+ * Saved: `now` is "key, 1 if finished else 0, then the moves", for example `p103 0 20 32`. The 1 is never read back: a board is
  * finished when its moves solve it. A made board stands whole before the moves, see [Board.text], so that opening the app never has to
  * make it. `done.<key>` lists the cells its cairn has rested on, and `keep.<key>` is its [Keepsake].
  * `far` is the highest endless board finished, `bonus` the highest bonus board opened.
@@ -22,13 +24,15 @@ import kotlin.math.max
  * before opening one, and hands it over with [prepared].
  *
  * @param saved the board of [unmade], made on another thread
+ * @param path the path, in the order in which it is played
  * @param make makes a board that nobody handed over
  */
 class Session(
     private val store: Store,
     private val settings: Settings = Settings(store),
     saved: Board? = null,
-    private val make: (String) -> Board? = ::boardOf,
+    private val path: List<PathBoard> = PATH,
+    private val make: (String) -> Board? = { boardOf(it, path) },
 ) {
     lateinit var key: String
         private set
@@ -48,8 +52,8 @@ class Session(
     val stuck: Boolean get() = hist.isNotEmpty() && sim.stuck()
 
     init {
-        val now = Now.read(store)
-        if (now == null) start("p0")
+        val now = Now.read(store, path)
+        if (now == null) start(path.first().key)
         else {
             (saved ?: now.board)?.let { made[now.key] = it }
             start(now.key, now.moves)
@@ -79,6 +83,9 @@ class Session(
 
     /** The board that [next] opens. */
     val following: String get() = after(key)
+
+    /** This is one of the first two boards of the path, which show the next move by themselves. */
+    val hinted: Boolean get() = key == path[0].key || key == path[1].key
 
     /** Opening the board with this key makes nothing. */
     fun ready(key: String): Boolean = key[0] == 'p' || key in made
@@ -128,7 +135,7 @@ class Session(
         return Album(
             finished = done.associateWith(::keepsake),
             days = listOf(day) + latest(Kind.DAILY).filter { it != day }.take(Album.OLDER),
-            path = PATH_BOARDS.indices.map { "p$it" },
+            shores = path.groupBy({ it.shore }, { it.key }).map { (number, boards) -> Shore(number, boards) },
             endless = listOf("${Kind.ENDLESS.code}${far() + 1}") + latest(Kind.ENDLESS).take(Album.OLDER),
             newBonus = "${Kind.BONUS.code}${count(BONUS) + 1}",
             bonus = (count(BONUS) downTo 1).take(Album.OLDER).map { "${Kind.BONUS.code}$it" },
@@ -174,8 +181,8 @@ class Session(
     private fun count(name: String): Int = store.get(name)?.toIntOrNull() ?: 0
 
     private fun after(key: String): String = when (key[0]) {
-        'p' -> if (number(key) + 1 < PATH_BOARDS.size) "p${number(key) + 1}" else "e1"
-        'd' -> PATH_BOARDS.indices.firstOrNull { ways("p$it").isEmpty() }?.let { "p$it" } ?: "e${far() + 1}"
+        'p' -> path.getOrNull(path.indexOfFirst { it.key == key } + 1)?.key ?: "e1"
+        'd' -> path.firstOrNull { ways(it.key).isEmpty() }?.key ?: "e${far() + 1}"
         else -> "${key[0]}${number(key) + 1}"
     }
 
@@ -191,30 +198,31 @@ class Session(
         private fun kind(key: String) = Kind.entries.firstOrNull { it.code == key[0] }
 
         /** A board with this key exists. */
-        private fun known(key: String): Boolean {
-            val n = key.drop(1).toIntOrNull()?.takeIf { it >= 0 } ?: return false
-            return if (key[0] == 'p') n in PATH_BOARDS.indices else kind(key) != null
+        private fun known(key: String, path: List<PathBoard>): Boolean {
+            if (path.any { it.key == key }) return true
+            val n = key.drop(1).toIntOrNull() ?: return false
+            return n >= 0 && kind(key) != null
         }
 
         /** The board with this key, or null if there is none. Making a daily, endless or bonus board takes a while: never on the main thread. */
-        fun boardOf(key: String): Board? {
-            if (!known(key)) return null
-            return kind(key)?.let { makeBoard(it, number(key)) } ?: PATH_BOARDS.getOrNull(number(key))
+        fun boardOf(key: String, path: List<PathBoard> = PATH): Board? {
+            if (!known(key, path)) return null
+            return kind(key)?.let { makeBoard(it, number(key)) } ?: path.first { it.key == key }.board
         }
 
         /**
          * The key of the board that was left open, if it has to be made before the game can open, or null. Only when its save is damaged,
          * or comes from somewhere else.
          */
-        fun unmade(store: Store): String? = Now.read(store)?.takeIf { it.key[0] != 'p' && it.board == null }?.key
+        fun unmade(store: Store, path: List<PathBoard> = PATH): String? = Now.read(store, path)?.takeIf { it.key[0] != 'p' && it.board == null }?.key
     }
 
     /** What was open when the app was closed. A damaged save may hold anything, so a [moves] entry can be null. */
     private class Now(val key: String, val board: Board?, val moves: List<Move?>) {
         companion object {
-            fun read(store: Store): Now? {
+            fun read(store: Store, path: List<PathBoard>): Now? {
                 val part = store.get(NOW)?.split(' ').orEmpty()
-                val key = part.firstOrNull()?.takeIf(::known) ?: return null
+                val key = part.firstOrNull()?.takeIf { known(it, path) } ?: return null
                 val whole = part.getOrNull(2)?.takeIf { ';' in it && key[0] != 'p' }
                 return Now(key, whole?.let(Board::read), part.drop(if (whole == null) 2 else 3).map(Move::read))
             }
@@ -222,13 +230,16 @@ class Session(
     }
 }
 
+/** A part of the path: the keys of its boards, in order. [PathBoard.OLD] are those left of the first path. */
+class Shore(val number: Int, val boards: List<String>)
+
 /** The boards sheet, as keys of boards. */
 class Album(
     /** Every finished board, with its picture if there is one. */
     val finished: Map<String, Keepsake?>,
     /** Today's board, then the latest finished ones. */
     val days: List<String>,
-    val path: List<String>,
+    val shores: List<Shore>,
     /** A new one, then the highest finished ones. */
     val endless: List<String>,
     val newBonus: String,

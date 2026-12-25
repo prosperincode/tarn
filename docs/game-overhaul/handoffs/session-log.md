@@ -2,6 +2,17 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 25 December 2026, seventh session: 008, the first shore
+
+- **Did:** all nine steps. The path is a list of entries with a key, a shore, a sentence and a board. Ten new boards, `p101` to `p110`; old boards 5 to 16 without 8 as `p901` to `p912`. Next, the hints, a daily's Next, film mode and the sheet walk the list, in both languages. `make_data.js` writes Kotlin's list too. `make_levels.js` is gone. The review's findings were settled in the same session.
+- **Added beyond the task, in `DECISIONS.md`:** `data/keys.json` with a refusal when a key gets another board; the heading "More boards"; tests and recordings ask for boards by their kind.
+- **Checks:** before: 9,148 and 78. After: `node tests/run.js` 9,513 pass, `:shared:jvmTest` 80 pass, 0 failed, `node tests/light.js all` 467, `reference_port.py` 1,089. `boards.json` is the same to the byte. Browser and an emulator of its own (Medium_Phone, Android 15, port 5600): see `reviews/phase-reviews.md`.
+- **Not checked:** a real phone, people, sound by ear, vibration, TalkBack, browsers other than Chromium, other Android versions.
+- **Changed, not committed:** `game/js/levels.js`, `game.js`, `kit.js`, `shell.js`, `view.js`; `tools/make_data.js`, `make_motion.js`, `make_outlook.js`, `workshop.js`, new `kinds.js` and `keys.js`, `make_levels.js` taken out; `data/golden.json`, `levels.json`, `motion.json`, `outlook.json`, `picture.json`, new `keys.json`; `tests/run.js`, `ahead.js`, `boards.js`, `light.js`, `outlook.js`, `phases.js`, `undo.js`, `workshop.js`, `reference_port.py`, new `path.js` and `old_path.js`; in `kmp`: `Session.kt`, `Stage.kt`, `PathBoards.kt`, new `PathBoard.kt`, `Sheet.kt`, `AheadTest.kt`, `LightTest.kt`, `PlayTest.kt`, `SavedBoardTest.kt`, `GoldenTest.kt`, `OutlookTest.kt`, new `Kinds.kt`; `CLAUDE.md`, `README.md`, `docs/GAME_SPEC.md`, `LOOK_MOTION_SOUND.md`, `PORTING.md`; in `docs/game-overhaul`: `TRACKER.md`, `DECISIONS.md`, `reviews/phase-reviews.md`, both files in `handoffs`.
+- **Good to know:** the parts of `run.js` can be run by themselves and at the same time (`node tests/boards.js` and so on). To put a board into the path: add it to `levels.js` with a new key, then `make_data.js`, `make_outlook.js`, `make_motion.js`. When an old board leaves, take its key out of `EXCUSED` in `tests/boards.js`. If the last board with moss, quartz or a ring leaves, `tools/kinds.js` says so. On the emulator, `uiautomator dump` waits half a minute on the moving lake: press at fixed places and read `shared_prefs/tarn2.xml`.
+- **Left on the machine:** nothing running, apart from Gradle's own daemon. The emulator was read-only, so nothing in it was kept.
+- **Next:** 009, its first part.
+
 ## 25 December 2026, sixth session: 007, the board workshop
 
 - **Did:** all seven steps. `node tools/workshop.js tools/ideas/two-spires.json` makes a sheet in `tools/sheets/` with the 12 best boards: picture, numbers, answer move by move, text to paste. Without an idea it prints the path with its faults. The nine findings of the review were settled in the same session.

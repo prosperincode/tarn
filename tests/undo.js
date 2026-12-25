@@ -2,6 +2,11 @@
 /* node tests/undo.js, or as part of node tests/run.js
    Undo by tap and by hold, everything that ends a hold, and whether the picture and the rules still agree after any mix of them. */
 const load = require('../tools/load.js');
+const loaded = load(),
+  /* boards are asked for by what they are, so that the path may change */
+  kinds = require('../tools/kinds.js')(loaded);
+/* on this one, four piles can be sent quickly one after the other */
+const QUICK = require('./old_path.js').old9;
 const FRAME = 1 / 60,
   D = [
     [1, 0],
@@ -10,7 +15,7 @@ const FRAME = 1 / 60,
     [0, -1],
   ];
 
-function page(key, { quiet = false, store = new Map() } = {}) {
+function page(board, { quiet = false, store = new Map() } = {}) {
   const w = load(store),
     heard = [];
   w.Quiet.matches = quiet;
@@ -24,6 +29,8 @@ function page(key, { quiet = false, store = new Map() } = {}) {
   g.gw = 12;
   g.top = 74;
   g.foot = 24;
+  const key = typeof board === 'string' ? board : 'p90';
+  if (key !== board) g.specOf = () => board;
   g.resize(390, 844);
   g.start(key);
   g.resize(390, 844);
@@ -56,7 +63,7 @@ const wanted = (g) => g.gather().map((st) => st.map((s) => s.id));
 module.exports = function undo(same) {
   /* a tap: nothing when it goes down, one move when it is let go */
   {
-    const p = page('p15'),
+    const p = page(kinds.rich(9)),
       g = p.g;
     p.play(3, 80);
     g.down(p.x, p.y);
@@ -72,10 +79,10 @@ module.exports = function undo(same) {
     same('a tap shorter than a frame', g.hist.length, 1);
   }
 
-  /* held on board 16 with eight moves, in uneven frames as well */
+  /* held with eight moves made, in uneven frames as well */
   for (const quiet of [false, true])
     for (const dt of [FRAME, 1 / 120, 0.013, 0.05]) {
-      const p = page('p15', { quiet }),
+      const p = page(kinds.rich(9), { quiet }),
         g = p.g,
         what = `held, frames of ${dt.toFixed(3)} s, less motion ${quiet}:`;
       p.play(8, 80);
@@ -104,7 +111,7 @@ module.exports = function undo(same) {
 
   /* letting go stops it at once, and a glide that has begun may land */
   {
-    const p = page('p15'),
+    const p = page(kinds.rich(9)),
       g = p.g;
     p.play(8, 80);
     g.down(p.x, p.y);
@@ -118,7 +125,7 @@ module.exports = function undo(same) {
 
   /* four piles in the air at once. They are held up there by hand, because on a real board they land before the first is back */
   {
-    const p = page('p8'),
+    const p = page(QUICK),
       g = p.g,
       M = [[3, 0], [13, 2], [0, 0], [10, 0]];
     p.run(80);
@@ -141,7 +148,7 @@ module.exports = function undo(same) {
 
   /* a pile chosen by a tap is put down, and a hold is over when nothing is left */
   {
-    const p = page('p15'),
+    const p = page(kinds.rich(9)),
       g = p.g;
     p.play(1, 80);
     const [x, y] = g.at(g.spec.sol[1][0]);
@@ -163,7 +170,7 @@ module.exports = function undo(same) {
   };
   for (const [name, end] of Object.entries(ENDS))
     for (const [before, left] of [[10, 5], [30, 4]]) {
-      const p = page('p15'),
+      const p = page(kinds.rich(9)),
         g = p.g;
       p.play(5, 80);
       g.down(p.x, p.y);
@@ -178,8 +185,8 @@ module.exports = function undo(same) {
       p.run(60);
       same(`${name} after ${before} frames`, [g.hist.length, g.undoing], [left, null]);
     }
-  for (const [name, go, key] of [['start again', (g) => g.restart(), 'p15'], ['another board', (g) => g.start('p4'), 'p4']]) {
-    const p = page('p15'),
+  for (const [name, go, key] of [['start again', (g) => g.restart(), kinds.rich(9)], ['another board', (g) => g.start(kinds.moss()), kinds.moss()]]) {
+    const p = page(kinds.rich(9)),
       g = p.g;
     p.play(5, 80);
     g.down(p.x, p.y);
@@ -194,7 +201,7 @@ module.exports = function undo(same) {
 
   /* only one thing at a time */
   {
-    const p = page('p15'),
+    const p = page(kinds.rich(9)),
       g = p.g;
     p.play(4, 80);
     p.press(g.spec.sol[4]);
@@ -214,7 +221,7 @@ module.exports = function undo(same) {
 
   /* the winning move, by tap and by hold, until everything holds still */
   for (const hold of [false, true]) {
-    const p = page('p0'),
+    const p = page(kinds.at(0)),
       g = p.g;
     p.play(g.spec.sol.length, 1);
     const n = g.hist.length;
@@ -231,8 +238,8 @@ module.exports = function undo(same) {
     ['a hold', 25, (p) => p.g.up(), 1, 'play'],
     ['slid off', 6, (p) => p.g.move(p.x + 60, p.y), 0, 'hush'],
   ]) {
-    const calm = page('p0'),
-      p = page('p0'),
+    const calm = page(kinds.at(0)),
+      p = page(kinds.at(0)),
       g = p.g;
     let rest = 0;
     calm.play(g.spec.sol.length, 1);
@@ -252,7 +259,7 @@ module.exports = function undo(same) {
 
   /* a touch that is taken away is not a move, as in the app */
   for (const [name, go] of [['hidden', (g) => g.leave()], ['taken away', (g) => g.cancel()]]) {
-    const p = page('p5'),
+    const p = page(kinds.moss()),
       g = p.g;
     p.press(g.spec.sol[0]);
     go(g);
@@ -265,7 +272,7 @@ module.exports = function undo(same) {
   /* any mix of holding, tapping, dragging and hiding */
   let held = 0,
     flew = 0;
-  for (const key of ['p4', 'p14', 'p15', 'e9'])
+  for (const key of [kinds.moss(), kinds.quartz(), kinds.rich(9), 'e9'])
     for (const quiet of [false, true]) {
       const p = page(key, { quiet }),
         g = p.g,

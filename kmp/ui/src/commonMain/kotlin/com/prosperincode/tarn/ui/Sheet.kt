@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.sp
 import com.prosperincode.tarn.game.Album
 import com.prosperincode.tarn.game.Keepsake
 import com.prosperincode.tarn.picture.Light
+import com.prosperincode.tarn.rules.PathBoard
 import kotlinx.coroutines.launch
 
 private val FAINT = Color.White.copy(alpha = 0.1f)
@@ -158,8 +159,12 @@ internal fun BoardsSheet(
                 TextStyle(INK.copy(alpha = 0.78f), 14.sp, fontFamily = faces.sans, lineHeight = 21.sp),
             )
         }
-        title("The path", faces)
-        tiles(album.path, across) { key, m -> (key.drop(1).toInt() + 1).let { tile(key, "$it", "Board $it", m) } }
+        /* a tile says how far along its shore a board stands. Boards of the first path that are still there come last */
+        for (shore in album.shores) {
+            val old = shore.number == PathBoard.OLD
+            title(if (old) "More boards" else "The path", faces)
+            tiles(shore.boards, across) { key, m -> (shore.boards.indexOf(key) + 1).let { tile(key, "$it", if (old) "More boards, $it" else "Board $it", m) } }
+        }
         title("Endless", faces)
         tiles(album.endless, across) { key, m -> if (key == album.endless[0]) tile(key, "New", "New endless board", m) else tile(key, key.drop(1), "Endless board ${key.drop(1)}", m) }
         title("Light", faces)

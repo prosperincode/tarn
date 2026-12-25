@@ -1,7 +1,8 @@
 'use strict';
 /* node tests/run.js
    Replays data/golden.json and data/boards.json against the rules in game/js. A port should pass the same data: see docs/PORTING.md.
-   Then runs boards.js: whether the made boards are worth playing, and whether what they say at the end is true.
+   Then runs boards.js: whether the boards of the path and the made boards are worth playing, and whether what they say at the end is true.
+   And path.js: that nothing a player has found moves when a board is put into the path.
    And outlook.js: what can still become of a position. And phases.js: closing and reopening the game in every phase.
    And undo.js: taking back by tap and by hold. And light.js: the light that waits when the board is lost, and the ring round undo.
    And ahead.js: the sums at each landing, that no number lies on another, and the aim near a diagonal.
@@ -42,9 +43,10 @@ for (const t of gold.rng) {
   );
   same('rng shuffle ' + t.seed, seeded(t.seed).shuffle([0, 1, 2, 3, 4, 5, 6, 7]), t.shuffle0to7);
 }
-levels.forEach((L, i) => same('levels.json p' + i, L, game.levels[i]));
+same('levels.json', levels, game.path);
+const board = (key) => levels.find((e) => e.key === key).board;
 for (const p of gold.paths) {
-  const s = new game.Sim(levels[+p.key.slice(1)]);
+  const s = new game.Sim(board(p.key));
   look(p.key + ' start', s, p.steps[0]);
   p.sol.forEach((m, i) => {
     same(p.key + ' legal', s.legal(m), true);
@@ -54,7 +56,7 @@ for (const p of gold.paths) {
   same(p.key + ' way', s.way(), p.way);
 }
 for (const d of gold.deadEnds) {
-  const s = new game.Sim(levels[+d.key.slice(1)]);
+  const s = new game.Sim(board(d.key));
   d.play.forEach((m) => s.apply(m));
   look(d.key + ' dead end', s, d.end);
 }
@@ -67,6 +69,7 @@ for (const kind of ['daily', 'endless', 'bonus'])
     same(key + ' solved by its stored answer', s.solved(), true);
   }
 require('./boards.js')(same);
+require('./path.js')(same);
 require('./outlook.js')(same);
 require('./phases.js')(same);
 require('./undo.js')(same);

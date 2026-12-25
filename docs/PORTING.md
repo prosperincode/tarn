@@ -91,7 +91,7 @@ Translating the code is quick now. Matching the feel is not, because someone has
 
 Ticked for the Android app, 24 December 2026. See `EVIDENCE.md`.
 
-- [x] The random numbers, all 16 path boards and all dead ends in `golden.json` match. `tests/reference_port.py` shows how to read the file.
+- [x] The random numbers, every board of the path and all dead ends in `golden.json` match. The path is an ordered list with keys that never change meaning (`GAME_SPEC.md`): `GoldenTest` holds `PathBoards.kt` to it, key by key and in order, and `PlayTest` puts a board in the middle and looks at what was found. `tests/reference_port.py` shows how to read the file.
 - [x] Every daily, endless and bonus board in `boards.json` is solved by its `sol`. If you ported the generator, it makes the same boards. `tests/boards.js` holds them to the rules of quality, `OutlookTest` and `GoldenTest` in the port.
 - [x] Side by side with `reference/film_one_board_30fps.mp4`, the moves, the pause and the release take the same time.
 - [x] The stills match in both lights, on a small phone (320 wide) and a tall one.

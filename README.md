@@ -32,12 +32,13 @@ I ran every step but the last here, and the project was created with the game in
 | `game/` | The whole game. Also the folder Capacitor puts in the app |
 | `game/js/` | `app.js` (settings), `native.js` (phone bridge), `core.js` (sound, storage, helpers), `kit.js` (undo, saving, boards, the end of a board), `rules.js` (rules only, no drawing), `outlook.js` (can a position still be finished, and where can the cairn rest), `art.js` (colours, piles and the flat pictures), `lake.js` (the lake, drawn with WebGL2), `view.js` (touch, motion, drawing), `levels.js`, `game.js` (this game's settings and text), `shell.js` (page, bar, boards sheet) |
 | `kmp/` | The native port, in Kotlin Multiplatform. `shared/` has the rules, boards, undo, saving, touch, motion, water, and what is heard and when, with tests and no drawing. `ui/` draws, `androidApp/` starts it and has the speaker, the vibration motor and the way to the phone's gallery. On Android the whole game is there: every board on the living lake, the sunrise release, the finished pictures, and the boards sheet with the daily, endless and bonus boards and both lights. It has no ads yet. An iPhone still shows a plain board, a plain release and plain pictures, and is silent, because the lake needs rewriting in Metal and the sound needs a player of its own |
-| `data/levels.json` | The 16 path boards |
+| `data/levels.json` | The path: its boards in order, each with its key and what it is for |
+| `data/keys.json` | Every key a board of the path has ever had, so that none is given to another board |
 | `data/boards.json` | 31 daily, 60 endless and 12 bonus boards, already made |
 | `data/golden.json` | Every step of every board, for checking a port |
 | `data/motion.json` | How everything moves in the web game, recorded frame by frame from the first touch to the end of the release, with the light, the water, and every sound and vibration, for checking a port |
-| `data/picture.json` | What the web game asks the lake to draw at 345 moments, and for three finished pictures, for checking a port |
-| `data/outlook.json` | Whether 300 positions can still be finished, and where the cairn can rest on every stored board, for checking a port |
+| `data/picture.json` | What the web game asks the lake to draw at 390 moments, and for three finished pictures, for checking a port |
+| `data/outlook.json` | Whether 298 positions can still be finished, and where the cairn can rest on every stored board, for checking a port |
 | `docs/GAME_SPEC.md` | Rules, boards, touch, saving, every line of text |
 | `docs/LOOK_MOTION_SOUND.md` | Colours, layout, timings, drawing order, sound and vibration |
 | `docs/PORTING.md` | Which platform, how, what goes wrong, and how to know it is done |
@@ -47,8 +48,8 @@ I ran every step but the last here, and the project was created with the game in
 | `reference/` | Eleven stills and a film of one board, to compare a port against. The film has no sound. `before_after.mp4` compares it with the first version, and `choices/` shows the three matters of taste |
 | `fonts/` | Marcellus and Instrument Sans as TTF, with their licences |
 | `assets/` | Placeholder icon and splash, drawn by the game |
-| `tests/` | `node tests/run.js` checks the rules, that the made boards are worth playing and tell the truth at the end, what can still be finished, that closing the game never loses a board or its ending, undo by tap and by hold, that the light never rises on a lost board, the sums and the aim while a pile is held, and the numbers by which path boards are chosen. `reference_port.py` is the rules in a second language |
-| `tools/` | `workshop.js` turns an idea in `tools/ideas/` into a sheet of 12 path boards to choose from, and `measure.js` holds what a board is judged by. `make_levels.js` made the 16 boards of today and goes when they do. `make_data.js` writes `data/levels.json`, `data/boards.json` and `data/golden.json` again; run it first, then the next two. `make_motion.js` records `data/motion.json` and `data/picture.json` again. `make_outlook.js` records `data/outlook.json` again. `make_shaders.js` copies the shaders from `lake.js` into the Android app. `make_sounds.js` copies the list in `sounds.json` into it |
+| `tests/` | `node tests/run.js` checks the rules, that the path and the made boards are worth playing and tell the truth at the end, what can still be finished, that closing the game never loses a board or its ending, undo by tap and by hold, that the light never rises on a lost board, the sums and the aim while a pile is held, and the numbers by which path boards are chosen. `reference_port.py` is the rules in a second language |
+| `tools/` | `workshop.js` turns an idea in `tools/ideas/` into a sheet of 12 path boards to choose from, and `measure.js` holds what a board is judged by. `keys.js` keeps a key with its board for ever. `kinds.js` finds a board of the path by what it is, for tests and recordings. `make_data.js` writes `data/levels.json` and the same list for Kotlin, `data/boards.json` and `data/golden.json` again; run it first, then the next two. `make_motion.js` records `data/motion.json` and `data/picture.json` again. `make_outlook.js` records `data/outlook.json` again. `make_shaders.js` copies the shaders from `lake.js` into the Android app. `make_sounds.js` copies the list in `sounds.json` into it |
 
 ## Licences
 

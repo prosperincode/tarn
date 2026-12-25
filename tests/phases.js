@@ -3,6 +3,11 @@
    Hides, closes and reopens the web game in every phase of a board, with a store that remembers, and looks at what comes back:
    the same move of an unfinished board, or the finished picture of a finished one. */
 const load = require('../tools/load.js');
+const loaded = load(),
+  /* boards are asked for by what they are, so that the path may change */
+  kinds = require('../tools/kinds.js')(loaded);
+const KEYS = loaded.game.path.map((e) => e.key),
+  FIRST = KEYS[0];
 const PHONE = { w: 390, h: 844, top: 74, foot: 24 },
   D = [
     [1, 0],
@@ -63,7 +68,7 @@ const WAYS = [
 ];
 
 module.exports = function phases(same) {
-  for (const key of ['p0', 'p15', 'd20270104', 'e3', 'b2'])
+  for (const key of [FIRST, kinds.at(-1), 'd20270104', 'e3', 'b2'])
     for (const [when, get] of MOMENTS)
       for (const [how, go] of WAYS) {
         const what = `${key} ${how}, ${when}:`,
@@ -112,7 +117,7 @@ module.exports = function phases(same) {
       }
 
   /* an unfinished board comes back at the same move, whatever the flag says */
-  for (const key of ['p5', 'p14', 'd20270104', 'e7'])
+  for (const key of [kinds.moss(), kinds.rich(), 'd20270104', 'e7'])
     for (const [how, go] of WAYS) {
       const store = new Map(),
         g = page(store).open();
@@ -133,19 +138,19 @@ module.exports = function phases(same) {
     const store = new Map(),
       p = page(store),
       g = p.open();
-    g.start('p3');
+    g.start(KEYS[2]);
     for (const m of g.spec.sol) drag(g, m);
     const c = p.game.create({ clean: true });
     c.resize(PHONE.w, PHONE.h);
     c.start();
-    same('clean screen after a finished board', [c.key, c.state, c.hist], ['p4', 'play', []]);
+    same('clean screen after a finished board', [c.key, c.state, c.hist], [KEYS[3], 'play', []]);
   }
 
   /* a finished board whose record was lost gets it back. One that has it is left alone */
   {
     const store = new Map(),
       g = page(store).open();
-    g.start('p4');
+    g.start(KEYS[3]);
     for (const m of g.spec.sol) drag(g, m);
     const done = saved(store, 'done');
     store.delete('calm.tarn2.done');
@@ -156,8 +161,8 @@ module.exports = function phases(same) {
   /* damaged moves: as many as can be read */
   for (const [hist, n] of [[undefined, 0], [null, 0], [{}, 0], ['x', 0], [[null], 0], [[[0, 9]], 0], [[[999, 0]], 0], [[[0, 0], 'x', [2, 2]], 1]])
     for (const over of [false, true]) {
-      const g = page(new Map([['calm.tarn2.now', JSON.stringify({ key: 'p0', hist, over })]])).open();
-      same('damaged moves ' + JSON.stringify(hist), [g.key, g.state, g.hist.length], ['p0', 'play', n]);
+      const g = page(new Map([['calm.tarn2.now', JSON.stringify({ key: FIRST, hist, over })]])).open();
+      same('damaged moves ' + JSON.stringify(hist), [g.key, g.state, g.hist.length], [FIRST, 'play', n]);
     }
 
   /* making a board can take a while, so the open one is saved whole and nothing makes it again */
@@ -257,7 +262,7 @@ module.exports = function phases(same) {
       store = new Map(old),
       g = page(store).open();
     for (const m of g.spec.sol) drag(g, m);
-    same('the old store', [g.key, Object.keys(g.done), old.map(([k]) => store.get(k))], ['p0', ['p0'], old.map(([, v]) => v)]);
+    same('the old store', [g.key, Object.keys(g.done), old.map(([k]) => store.get(k))], [FIRST, [FIRST], old.map(([, v]) => v)]);
   }
 
   /* what a finished board says */
@@ -276,9 +281,9 @@ module.exports = function phases(same) {
     same(`${found} of ${ends}`, g.line(), want);
   }
 
-  /* a save that cannot be read opens the first board */
-  for (const now of [{ key: 'p99', hist: [], over: true }, { key: 'x3', hist: [], over: false }, { key: 'p', hist: [] }, { key: 'p-1', hist: [] }, {}])
-    same('unknown board ' + now.key, page(new Map([['calm.tarn2.now', JSON.stringify(now)]])).open().key, 'p0');
+  /* a save that cannot be read opens the first board. So does one from before December 2026, when the boards were p0 to p15 */
+  for (const now of [{ key: 'p0', hist: [[0, 0]] }, { key: 'p5', hist: [], over: false }, { key: 'p15', hist: [], over: true }, { key: 'p99', hist: [], over: true }, { key: 'x3', hist: [], over: false }, { key: 'p', hist: [] }, { key: 'p-1', hist: [] }, {}])
+    same('unknown board ' + now.key, page(new Map([['calm.tarn2.now', JSON.stringify(now)]])).open().key, FIRST);
 
   /* everything a player can do, at random */
   const store = new Map(),
@@ -324,7 +329,7 @@ module.exports = function phases(same) {
       did = 'next';
       if (g.state === 'keep') g.button(r() < 0.8 ? 'next' : 'again');
       /* the made boards take longest to open, so not too many of them */
-      if (g.key[0] !== 'p' && r() < 0.5) g.start('p' + r.int(0, 16));
+      if (g.key[0] !== 'p' && r() < 0.5) g.start(r.pick(KEYS));
     } else run(g, r.int(1, 60));
     if (adrift(g)) {
       lost++;

@@ -1,11 +1,16 @@
 'use strict';
 /* node tests/boards.js, or as part of node tests/run.js
-   Is every stored daily, endless and bonus board worth playing, and is what it says at the end true? The path boards are only reported:
-   they are chosen by hand, with tools/workshop.js. What a board is judged by is in tools/measure.js, for both. */
+   Is every stored daily, endless and bonus board worth playing, and is what it says at the end true? And does the path keep the rules of
+   quality (D-004 in docs/game-overhaul/DECISIONS.md)? Whether a board of the path is also lovely is judged by hand, with
+   tools/workshop.js. What a board is judged by is in tools/measure.js, for both. */
 const fs = require('fs'),
   path = require('path');
 const load = require('../tools/load.js'),
+  keys = require('../tools/keys.js'),
   measure = require('../tools/measure.js');
+
+/* boards of the first path that wait for better ones. They need not keep the rules. A key leaves this list when its board leaves the path */
+const EXCUSED = ['p901', 'p902', 'p903', 'p905', 'p906', 'p907', 'p908', 'p909', 'p910', 'p911', 'p912'];
 
 module.exports = function boards(same) {
   const loaded = load(),
@@ -82,13 +87,95 @@ module.exports = function boards(same) {
   }
 
   console.log(`${one} of ${count} made boards have one resting place, ${alone} of the ${free} without moss`);
-  const path_ = game.levels.map((b, i) => ({ key: 'p' + i, b, c: M.chart(b) })),
-    list = (f) => path_.filter(f).map((p) => p.key).join(' ') || 'none';
-  console.log(
-    `path, only reported. One resting place: ${list((p) => p.c.ends.length === 1 && p.b.ring === undefined && p.b.root === undefined)}. ` +
-      `Can be finished by always building the tallest pile: ${list((p) => M.tallest(p.b) > 0)}. A piece that hardly matters: ${list((p) => M.idle(p.b, p.c).length)}. ` +
-      `The same as an earlier one, but for turning or spires: ${list((p) => path_.slice(0, path_.indexOf(p)).some((o) => M.looks(o.b) === M.looks(p.b)))}`,
+
+  /* ---------- the path ---------- */
+  /* piles the player must read stand behind lower ones. The lake is seen from low down, so a pile of six hides what is behind it */
+  const HIGH = 6;
+  const hidden = (b) => {
+    const s = new rules.Sim(b);
+    return b.sol.filter((m) => {
+      const bad = [...s.c].some((v, i) => v >= HIGH && [...s.c].some((q, j) => q && j < i && (i - j) % b.w === 0));
+      s.apply(m);
+      return bad;
+    });
+  };
+  /* everything that is wrong with a path, in words */
+  function wrongs(list) {
+    const out = [],
+      say = (key, what) => out.push(key + ': ' + what),
+      held = list.filter((e) => !EXCUSED.includes(e.key));
+    for (const e of list) {
+      const { key, board: b } = e;
+      if (!/^p\d+$/.test(key) || list.filter((o) => o.key === key).length > 1) say(key, 'is not a key of its own');
+      if (!rules.whole(b)) say(key, 'cannot be played');
+      if (M.chart(b).ends.length !== b.ends) say(key, 'does not know how many places it has');
+      if (typeof e.for !== 'string' || !/^[A-Z].{10,}\.$/.test(e.for)) say(key, 'does not say what it is for');
+    }
+    const numbers = held.map(({ key, board: b }) => {
+      const others = list.filter((o) => o.key !== key).map((o) => [o.key, o.board]);
+      for (const f of M.faults(b, M.chart(b), others, FELT)) say(key, f);
+      if (hidden(b).length) say(key, 'its answer has a pile behind one of six or more');
+      return M.numbers(b, M.tree(b, Infinity), null);
+    });
+    const all = M.together(numbers);
+    if (all.tall * 3 < all.boards) say('path', 'too few boards begin with a taller pile');
+    if (all.long < 0.5) say('path', 'too many moves of its answers go one place only');
+    return out;
+  }
+  same('nothing is wrong with the path', wrongs(game.path), []);
+  same('every board that is excused is still there', EXCUSED.filter((k) => !game.path.some((e) => e.key === k)), []);
+
+  /* a key belongs to its board for ever. data/keys.json remembers every key there has been, also those that have left the path */
+  const known = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/keys.json'), 'utf8')).keys,
+    moved = (change) => {
+      const list = JSON.parse(JSON.stringify(game.path));
+      change(list);
+      return keys.wrong(known, list);
+    };
+  same('every key still has the board it was given', moved(() => {}), []);
+  same('and is written down', game.path.filter((o) => !known[o.key]).map((o) => o.key), []);
+  same('two boards that exchange keys', moved((p) => ([p[3].key, p[4].key] = [p[4].key, p[3].key])), ['p105', 'p104']);
+  same('a stone moved', moved((p) => (p[9].board.c = [...p[9].board.c].reverse())), ['p110']);
+  same('a spire taken away', moved((p) => delete p.find((o) => o.board.rock?.length).board.rock).length, 1);
+  same('another answer, or a new place in the list, is fine', moved((p) => (p.reverse(), (p[0].board.sol = []))), []);
+
+  /* and the rules bite */
+  const old = require('./old_path.js'),
+    spoil = (change) => {
+      const list = JSON.parse(JSON.stringify(game.path));
+      change(list);
+      return wrongs(list);
+    },
+    e = (key, board) => ({ key, shore: 1, for: 'A board that must not come back.', board });
+  same('old board 8 may not come back', spoil((p) => p.splice(7, 0, e('p199', old.old8))).includes('p199: spire at 6 changes the moves in 0% of positions'), true);
+  same('nor a board in a mirror', spoil((p) => p.splice(7, 0, e('p199', old.old7), e('p198', { ...old.old8, rock: undefined }))).includes('p198: the same as p199'), true);
+  same('nor a ring that decides nothing', spoil((p) => p.splice(7, 0, e('p199', old.old14))).includes('p199: ' + M.NO_RING), true);
+  same('a board without its sentence', spoil((p) => delete p[2].for), ['p103: does not say what it is for']);
+  same('a key twice', spoil((p) => (p[3].key = 'p105')).slice(0, 2), ['p105: is not a key of its own', 'p105: is not a key of its own']);
+  same('a board that counts its places wrong', spoil((p) => p[6].board.ends--), ['p107: does not know how many places it has']);
+  /* six stones, then one behind them that has to come forward */
+  same('a pile behind a tall one', spoil((p) => p.splice(7, 0, e('p199', { w: 2, h: 3, c: [1, 1, 0, 0, 5, 1], sol: [[5, 2], [0, 0], [1, 1]], ends: 1 }))).includes('p199: its answer has a pile behind one of six or more'), true);
+  same(
+    'only low boards, and only short moves',
+    spoil((p) => p.forEach((o, i) => i < 10 && Object.assign(o, { key: 'p' + (201 + i), board: old.old1 }))).filter((w) => w.startsWith('path')),
+    ['path: too few boards begin with a taller pile', 'path: too many moves of its answers go one place only'],
   );
+
+  /* the first shore: 1 cannot be lost, 2 and 3 seldom, 4 half the time, then it gets harder, with a rest on 7. In hundredths */
+  const shore = game.path.filter((o) => o.shore === 1),
+    judged = shore.map(({ board: b }) => M.numbers(b, M.tree(b, Infinity), null)),
+    luck = judged.map((n) => n.chance);
+  const RANGE = [[1, 1], [0.7, 1], [0.7, 1], [0.4, 0.5], [0.3, 0.4], [0.2, 0.3], [0.3, 0.45], [0.18, 0.25], [0.12, 0.18], [0.06, 0.1]];
+  same('the first shore has ten boards', shore.length, 10);
+  same('each is as hard as it should be', luck.map((v, i) => v >= RANGE[i][0] && v <= RANGE[i][1]), RANGE.map(() => true));
+  same('the rest is easier than its neighbours', luck[6] > luck[5] && luck[6] > luck[7], true);
+  same('the hardest is the last, and easier than old board 9', [Math.min(...luck) === luck[9], luck[9] > M.tree(old.old9, Infinity).of(new rules.Sim(old.old9)).chance], [true, true]);
+  same('no pieces yet', shore.filter(({ board: b }) => b.rock || [b.root, b.white, b.ring].some((v) => v !== undefined)), []);
+  same('four or more begin with a taller pile, and half of the moves are long', [M.together(judged).tall >= 4, M.together(judged).long >= 0.5], [true, true]);
+  same('the first move of board 2 goes two places', judged[1].step, 2);
+  same('the rest can end in two places or more', shore[6].board.ends >= 2, true);
+
+  console.log(`path: ${game.path.length} boards, ${EXCUSED.length} of them excused. Random games won on the first shore: ${luck.map((v) => Math.round(v * 100) + '%').join(' ')}`);
 };
 
 if (require.main === module) {

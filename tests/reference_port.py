@@ -93,7 +93,7 @@ def main():
             bad += 1
             print('DIFFERENT', what, 'want', b, 'got', a)
 
-    gold, levels = load('golden.json'), load('levels.json')['levels']
+    gold, boards = load('golden.json'), {e['key']: e['board'] for e in load('levels.json')['levels']}
     for t in gold['rng']:
         r, q = Rng(t['seed']), Rng(t['seed'])
         same('rng', [r.next() for _ in t['raw']], t['raw'])
@@ -107,7 +107,7 @@ def main():
             same(what + ' ' + k, got[k], v)
 
     for p in gold['paths']:
-        s = Sim(levels[int(p['key'][1:])])
+        s = Sim(boards[p['key']])
         look(p['key'] + ' start', s, p['steps'][0])
         same(p['key'] + ' first moves', s.moves(), p['firstMoves'])
         for i, m in enumerate(p['sol']):
@@ -115,7 +115,7 @@ def main():
             s.apply(m)
             look('%s after move %d' % (p['key'], i + 1), s, p['steps'][i + 1])
     for d in gold['deadEnds']:
-        s = Sim(levels[int(d['key'][1:])])
+        s = Sim(boards[d['key']])
         for m in d['play']:
             s.apply(m)
         look(d['key'] + ' dead end', s, d['end'])

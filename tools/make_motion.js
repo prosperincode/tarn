@@ -7,7 +7,10 @@
    view.js or kit.js, or any size or colour in art.js. */
 const fs = require('fs'),
   path = require('path');
-const { game, outlook, seeded, Sfx, Quiet, phone, world } = require('./load.js')();
+const loaded = require('./load.js')(),
+  { game, outlook, seeded, Sfx, Quiet, phone, world } = loaded,
+  /* each run says which kind of board it needs, and takes the first of the path that is one */
+  kinds = require('./kinds.js')(loaded);
 const PHONE = { w: 390, h: 844, top: 74, foot: 24 },
   D = [
     [1, 0],
@@ -21,9 +24,10 @@ const r4 = (v) => +v.toFixed(4),
    answer comes this many frames after its question */
 const ANSWER = 6;
 /* boards of the recording's own, so it stays the same when the path changes. On this one, always building the tallest pile ends with 1
-   and 8 stones */
+   and 8 stones. On p91 two piles leave quickly one after the other, and the first has a long way to go */
 const OWN = {
   p90: { w: 5, h: 3, c: [1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1], sol: [[1, 2], [13, 2], [9, 1], [12, 0], [11, 2], [5, 1], [14, 2], [0, 1]], ends: 1, ring: 10 },
+  p91: { w: 5, h: 6, c: [1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1], sol: [[29, 2], [25, 0], [0, 0], [8, 3], [1, 0], [26, 0], [2, 0], [27, 0], [3, 1]], ends: 4, white: 2, rock: [7, 20, 14] },
 };
 /* screens refresh at different rates, and sometimes stall. No rate is exact, as on a real screen: 27 frames of exactly 1/60 are
    0.45 s, which is when the release starts, and then rounding would decide in which frame it does */
@@ -163,7 +167,8 @@ const until = (o, state, wait) => {
   while (o.g.state !== state || o.g.stateT < wait) o.run(1);
 };
 const runs = [
-  record('p6', 0, (o) => {
+  /* a board without pieces, from the first drag to the last, and the first move of the one after it */
+  record(kinds.plain(6), 0, (o) => {
     o.run(80);
     o.sol.forEach((m) => o.drag(m));
     finish(o);
@@ -172,11 +177,14 @@ const runs = [
     o.run(140);
     o.drag(o.sol2()[0]);
   }),
-  /* mossy pile, taps, refused moves, water touched */
-  record('p5', 1, (o) => {
+  /* a board with moss: the mossy pile and another refuse, water is touched, and the rest is played by taps */
+  record(kinds.moss(), 1, (o) => {
+    const { root, c, w, h } = o.g.spec;
+    /* another pile, towards a place on the board where nothing stands */
+    const no = c.flatMap((v, i) => (v && i !== root ? D.map((d, k) => [i, k, (i % w) + d[0] * v, ((i / w) | 0) + d[1] * v]) : [])).find(([, , x, y]) => x >= 0 && x < w && y >= 0 && y < h && !c[y * w + x]);
     o.run(20);
-    o.drag([21, 0], 30);
-    o.drag([1, 3], 30);
+    o.drag([root, 0], 30);
+    o.drag(no.slice(0, 2), 30);
     o.act('down', 30, 700);
     o.act('up');
     o.sol.slice(0, 4).forEach((m) => {
@@ -185,8 +193,8 @@ const runs = [
       o.tap(to, 60);
     });
   }),
-  /* spires, quartz and ring, moves made while piles are still in the air, undo in flight, start again */
-  record('p15', 2, (o) => {
+  /* the last board of the path: moves made while piles are still in the air, undo in flight, start again */
+  record(kinds.at(-1), 2, (o) => {
     o.run(30);
     o.act('down', ...o.g.at(o.sol[0][0]));
     o.act('up');
@@ -212,16 +220,17 @@ const runs = [
     o.act('up');
     o.run(30);
   }, { light: 'moon' }),
-  /* no move left */
-  record('p1', 0, (o) => {
+  /* no move left after two */
+  record(kinds.trap(2), 0, (o) => {
+    const [first, second] = kinds.stuck(o.g.spec, 2);
     o.run(10);
-    o.drag([2, 2]);
-    o.drag([0, 0], 120);
+    o.drag(first);
+    o.drag(second, 120);
     o.act('undo');
     o.run(40);
   }),
-  /* a tap in the release: too early, then late enough to skip to the end. The same board again, on a small phone */
-  record('p0', 1, (o) => {
+  /* the first board. A tap in the release: too early, then late enough to skip to the end. The same board again, on a small phone */
+  record(kinds.at(0), 1, (o) => {
     o.run(150);
     o.sol.forEach((m) => o.drag(m, 80));
     until(o, 'release', 0.6);
@@ -234,8 +243,8 @@ const runs = [
     o.act('again');
     o.run(200);
   }, { screen: { w: 320, h: 568, top: 50, foot: 0 } }),
-  /* less motion */
-  record('p2', 0, (o) => {
+  /* less motion, on the third board */
+  record(kinds.at(2), 0, (o) => {
     o.run(10);
     o.sol.forEach((m) => o.drag(m));
     finish(o);
@@ -250,10 +259,10 @@ const runs = [
       finish(o, 20);
     }, { screen: { w: 412, h: 915, top: 86, foot: 48 } }),
   ),
-  /* undo held: eight moves, until five are back. Let go in the middle of a glide, one tap, and
+  /* undo held, on a board with spires, quartz and a ring: eight moves, until five are back. Let go in the middle of a glide, one tap, and
      play goes on. Then held until nothing is left, and a little longer. The second time with less motion */
   ...[false, true].map((quiet) =>
-    record('p15', quiet ? 2 : 1, (o) => {
+    record(kinds.rich(9), quiet ? 2 : 1, (o) => {
       const hold = (left) => {
         o.act('undoDown');
         while (o.g.hist.length > left) o.run(1);
@@ -277,7 +286,7 @@ const runs = [
     }, { quiet }),
   ),
   /* undo held while a pile is still on a long way: it flies on while the move after it goes home, and then it is its own turn */
-  record('p14', 0, (o) => {
+  record('p91', 0, (o) => {
     o.run(60);
     [[0, 0], [28, 2], [27, 0], [29, 2], [25, 0]].forEach((m) => o.drag(m, 70));
     o.drag([26, 3], 0);

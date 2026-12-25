@@ -617,7 +617,7 @@ class Stage(val session: Session, senses: Senses = Silence, oracle: Oracle = Ora
     private val ghost = Hint()
 
     /** This board may show a [hint]. */
-    val hints: Boolean get() = phase == Phase.PLAY && (session.key == "p0" || session.key == "p1")
+    val hints: Boolean get() = phase == Phase.PLAY && session.hinted
 
     /** Shows the next stored move after a short wait, and stops for good once the player leaves the stored answer. */
     fun hint(): Hint {

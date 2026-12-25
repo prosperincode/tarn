@@ -24,7 +24,7 @@ class OutlookTest {
     private fun JsonElement.ints() = jsonArray.map { it.jsonPrimitive.int }
 
     /* boards that are only in this file, and the stored ones, which GoldenTest holds to the generator */
-    private val boards = file.getValue("own").jsonObject.mapValues { board(it.value.jsonObject) } + PATH_BOARDS.withIndex().associate { "p${it.index}" to it.value } +
+    private val boards = file.getValue("own").jsonObject.mapValues { board(it.value.jsonObject) } + PATH.associate { it.key to it.board } +
         listOf("daily", "endless", "bonus").flatMap { kind -> stored.getValue(kind).jsonObject.map { it.key to board(it.value.jsonObject) } }
 
     private fun board(key: String) = boards.getValue(key)
@@ -34,7 +34,7 @@ class OutlookTest {
 
     @Test
     fun theSameAnswersAfterTheSameNumberOfPositions() {
-        assertEquals(303, asked.size)
+        assertEquals(298, asked.size)
         assertTrue(asked.count { it.can == null } >= 5)
         for (t in asked) {
             val s = t.position()
@@ -59,7 +59,8 @@ class OutlookTest {
 
     @Test
     fun theSameCharts() {
-        assertEquals(120, charts.size)
+        assertEquals(boards.keys, charts.map { it.key }.toSet())
+        assertEquals(125, charts.size)
         fun JsonObject.share(k: String) = getValue(k).jsonPrimitive.doubleOrNull
         for (t in charts) {
             val want = Outlook.Chart(
@@ -73,8 +74,10 @@ class OutlookTest {
 
     @Test
     fun whatIsKnownOfTheBoards() {
-        for ((i, b) in PATH_BOARDS.withIndex()) assertEquals(b.ends, Outlook.chart(b).ends.size, "p$i")
-        assertEquals(0.0, Outlook.chart(PATH_BOARDS[7]).rock, "the spire of p7 is never in the way")
+        for (p in PATH) assertEquals(p.board.ends, Outlook.chart(p.board).ends.size, p.key)
+        /* this one has left the path, for that reason */
+        val eight = Board(5, 3, listOf(1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0), emptyList(), rock = listOf(6))
+        assertEquals(0.0, Outlook.chart(eight).rock, "the spire of old board 8 was never in the way")
         val made = boards.filterKeys { it[0] in "deb" }
         assertEquals(103, made.size)
         var one = 0
@@ -95,8 +98,8 @@ class OutlookTest {
         val got = Outlook.ask(hard) { left-- > 0 }
         assertNull(got.can)
         assertEquals(3 * 64, got.looked)
-        assertNull(Outlook.canFinish(Sim(PATH_BOARDS[0])) { false })
-        assertFalse(Outlook.chart(PATH_BOARDS[15]) { false }.full)
+        assertNull(Outlook.canFinish(Sim(PATH[0].board)) { false })
+        assertFalse(Outlook.chart(board(Kinds.rich)) { false }.full)
     }
 
     @Test

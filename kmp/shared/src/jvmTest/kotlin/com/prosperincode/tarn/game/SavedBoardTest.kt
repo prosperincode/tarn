@@ -2,7 +2,8 @@ package com.prosperincode.tarn.game
 
 import com.prosperincode.tarn.rules.Board
 import com.prosperincode.tarn.rules.Move
-import com.prosperincode.tarn.rules.PATH_BOARDS
+import com.prosperincode.tarn.rules.Kinds
+import com.prosperincode.tarn.rules.PATH
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -74,17 +75,17 @@ class SavedBoardTest {
         asked.clear()
         assertFalse(s.ready("e7"))
         s.prepared("e7", made.getValue("e7"))
-        assertTrue(s.ready("e7") && s.ready("p3"))
+        assertTrue(s.ready("e7") && s.ready(Kinds.at(3)))
         s.start("e7")
-        s.start("p3")
+        s.start(Kinds.at(3))
         s.start("e7")
-        assertEquals(listOf("p3"), asked, "path boards are not made, only looked up")
+        assertEquals(listOf(Kinds.at(3)), asked, "path boards are not made, only looked up")
         assertFalse(s.ready("e8"))
     }
 
     @Test
     fun everyBoardComesBackFromItsText() {
-        for (b in PATH_BOARDS + made.values) {
+        for (b in PATH.map { it.board } + made.values) {
             assertFalse(' ' in b.text)
             assertEquals(b, Board.read(b.text))
         }
@@ -118,7 +119,7 @@ class SavedBoardTest {
                 assertNull(Session.unmade(store), "from now on it is saved whole")
             }
         }
-        for (now in listOf("", "p5 0", "p5 0 42", "e 0", "x7 0", "p99 0", "e-3 0")) assertNull(Session.unmade(Notes(hashMapOf("now" to now))), now)
+        for (now in listOf("", "p5 0", "p5 0 42", "p101 0", "p101 0 12", "e 0", "x7 0", "p99 0", "e-3 0")) assertNull(Session.unmade(Notes(hashMapOf("now" to now))), now)
         assertNull(Session.unmade(Notes()))
     }
 
@@ -135,10 +136,10 @@ class SavedBoardTest {
 
     @Test
     fun whatAFinishedBoardSaysIsTrue() {
-        val p3 = PATH_BOARDS[3]
+        val some = PATH[3].board
         fun line(ends: Int, found: Int): String {
             val store = Notes(hashMapOf("done.e1" to (0 until found).joinToString(" ") { "${100 + it}" }))
-            return Session(store, make = { if (it == "e1") p3.copy(ends = ends) else PATH_BOARDS[0] }).apply { start("e1") }.endLine()
+            return Session(store, make = { if (it == "e1") some.copy(ends = ends) else PATH[0].board }).apply { start("e1") }.endLine()
         }
         assertEquals("Resting places found: 1", line(0, 1))
         assertEquals("Resting places found: 4", line(0, 4))

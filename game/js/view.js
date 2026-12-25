@@ -550,7 +550,7 @@ class Tarn extends Show {
     if (!this.lake) return super.draw(ctx);
     this.paintLake();
     /* the canvas on top holds only the buttons and the ghost thumb, and is redrawn only when they change */
-    const hint = !this.clean && this.key[0] === 'p' && +this.key.slice(1) < 2 && this.state === 'play' && this.idle > 1,
+    const hint = !this.clean && this.hints && this.state === 'play' && this.idle > 1,
       moving = hint || (this.auto && this.gest) || this.glowU > 0.02 || (this.ringU > 0 && this.ringU < 1) || (this.state === 'keep' && this.stateT < 1.3),
       sig = this.key + this.state + !!this.hist.length + (this.ringU > 0) + this.light + !!this.gest + this.W + 'x' + this.H + FONT;
     if (!moving && sig === this.sig) return;
