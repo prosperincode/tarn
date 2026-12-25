@@ -41,8 +41,10 @@ A **move** is `[cell, direction]`. Directions: 0 right, 1 down, 2 left, 3 up.
 ## Touch
 
 - **Drag:** press a pile (nearest within 0.66 of a cell), drag more than 14 px, and the longer axis picks the direction. Let go past 16 px to send it.
+- **The aim holds:** once there is a direction, the other axis takes over only when it is at least 1.2 times as long, so a thumb near a diagonal does not flicker. Turning round on the same axis is at once. Back within 14 px there is no direction, and none is remembered.
 - **Tap:** a press that moves less than 12 px selects the pile. Tap a ring to send it there.
 - While a pile is held or selected, every reachable landing shows a ring and every skip a mark. Skips are numbered along the direction being aimed.
+- Each of those landings also shows **how tall the two piles would be together**, in place of its own count. The held pile keeps its own count. The rules decide the sum, so it is right even while stones are still in the air. When the pile is put down, the normal counts are back in the same frame.
 - A move that cannot land leans that way and comes back, with a soft low tone. Nothing is lost.
 - **A touch that is taken away** (the game is hidden, a sheet opens, the phone cancels it) is not a move and not an undo. The pile goes back to its place.
 

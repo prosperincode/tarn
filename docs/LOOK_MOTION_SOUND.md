@@ -22,6 +22,10 @@ Each light has three moments: before the board is touched (0), nearly solved (0.
 
 Counts are near-white on a dark disc. Empty places are a ring in the colour of the light with a dark edge, so they show on bright and dark water. The number of each skip is dark on a light disc, and the last one sits on top of the pile it reaches.
 
+**Sums.** While a pile is held or picked, each place it can land shows the height of the joined pile where its count would be, in the same size, ink and disc. The sum is as strong as its ring: full for the one being aimed at, 0.68 for the others. It comes and goes with the ring and does not move or pulse. At 0.68 it is still at least 4.6 to 1 against its disc, in both lights.
+
+**No number lies on another.** A count or a sum stands in the water under its pile, 0.45 of a cell down. If a tall pile in front would cover it, or the number of a skip is there, it moves to the side (0.47 across, 0.12 down), and to the other side if that is taken too. The number of a skip never gives way, with one exception: aimed down the screen at a very tall pile, the last one sits lower on that pile, 0.4 of a cell under the number before it. Discs may meet at the rim, but no disc covers a figure. The count of a pile that is being pulled does not jump about: its side is chosen once for each aim, from where the pile rests and how far it can be pulled, and pulled down it stays under its pile and stops short of the first skip number. `label()`, `taken()`, `stepAt()` and `PULL` in `view.js`, `Numbers.kt` in the port.
+
 Interface: panel `#22323f`, text `#fbf3e8`, accent `#f7dcb9` with `#22323f` on it.
 
 ### Three dials that are a matter of taste
@@ -63,7 +67,7 @@ The simulation caps one frame at 0.05 s, so a stall never makes things jump.
 3. Reflections of every stone and spire, bent by the ripples and fading with depth
 4. Rings, empty places and touch marks
 5. Spires and stones, back to front, each with a wet, darker band at the waterline
-6. Counts and skip numbers
+6. Counts, sums and skip numbers
 
 The ring round undo is a line 1.5 wide at a radius of 30, five outside the button, in the button's own ink at 0.55. Against the water behind it that is at least 3.4 to 1 at first light and 4.9 to 1 by the moon, all through play.
 

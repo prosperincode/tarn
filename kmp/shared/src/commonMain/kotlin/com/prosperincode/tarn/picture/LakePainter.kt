@@ -2,7 +2,6 @@ package com.prosperincode.tarn.picture
 
 import com.prosperincode.tarn.game.Flight
 import com.prosperincode.tarn.game.Layout
-import com.prosperincode.tarn.game.Phase
 import com.prosperincode.tarn.game.Pile
 import com.prosperincode.tarn.game.Stage
 import com.prosperincode.tarn.game.height
@@ -18,6 +17,7 @@ class LakePainter(private val stage: Stage, var light: Light) : LakePen() {
     /** A spire is three pieces of the same rock. */
     private class Rock(val cell: Int, val x: Float, val y: Float, val a: Float, val b: Float, val seed: Float, val turn: Float)
 
+    private val numbers = Numbers(stage)
     private var at: Layout? = null
     private var rocks: List<Rock> = emptyList()
     private var piles = 0
@@ -108,8 +108,8 @@ class LakePainter(private val stage: Stage, var light: Light) : LakePen() {
             val q = 1 - m.age / Stage.MARK
             dot(m.x, m.y, u * 0.1f * (0.7f + 0.3f * q), q * fade * 0.9f)
         }
-        val pile = stage.thumb.active
-        if (pile != NONE && pile != board.root && stage.phase == Phase.PLAY) for (d in 0..3) reach(pile, d)
+        val pile = numbers.active
+        if (pile != NONE) for (d in 0..3) reach(pile, d)
     }
 
     /** A mark for every skip in one direction, and a ring round the place it could come down. Skips are numbered while aiming. */
@@ -119,7 +119,7 @@ class LakePainter(private val stage: Stage, var light: Light) : LakePen() {
         val sim = stage.session.sim
         val n = sim[pile]
         val to = sim.land(pile, dir)
-        val on = stage.thumb.held != NONE && stage.thumb.aim == dir
+        val on = stage.thumb.aim == dir
         val dx = if (dir % 2 == 0) 1 - dir else 0
         val dy = if (dir % 2 == 0) 0 else 2 - dir
         for (k in 1..n) {
@@ -132,17 +132,19 @@ class LakePainter(private val stage: Stage, var light: Light) : LakePen() {
             val y = at.y(cell)
             if (k < n) {
                 dot(x, y + u * 0.1f, u * 0.1f, if (to == NONE) 0.18f else if (on) 0.95f else 0.55f)
-                if (on && to != NONE) step(k, x, y + u * 0.1f)
+                if (on && to != NONE) step(k, x, numbers.stepY(pile, dir, k, n))
             } else if (to != NONE) {
                 ring(x, y + u * 0.1f, u * if (on) 0.55f else 0.5f, if (on) 1f else 0.68f + 0.1f * sin(stage.time * 2.6f), if (on) 3.4f else 2.2f, if (on) 0.5f else 0f)
-                /* the last number sits on top of the pile it reaches, so it cannot be read as one place further */
-                if (on && n > 1) step(n, x, y - (stage.piles[to].stones.height() + 0.12f) * u)
+                if (on && n > 1) step(n, x, numbers.stepY(pile, dir, n, n))
+                /* how tall the two would be together, in place of the pile's own count */
+                val p = stage.piles[to]
+                count(n + sim[to], to, x + p.dx, y + p.dy, numbers.strength(dir))
             }
         }
     }
 
     private fun step(k: Int, x: Float, y: Float) {
-        val r = u * 0.19f
+        val r = u * Numbers.STEP
         mark(f.over, x, y, r, 1f, 0f, DISC, 0f, 1f, Light.SUN, 0f)
         number(k, x, y, r * 1.55f, STEP_INK)
     }
@@ -209,25 +211,14 @@ class LakePainter(private val stage: Stage, var light: Light) : LakePen() {
             val q = ((if (stage.quiet) 0f else stage.time * 0.11f) + k / 3f) % 1
             mark(f.under, x, y0, u * (0.5f + q * 1.05f), lerp(0.42f, 0.2f, e), 1.4f, RING, 0f, 0.36f * sin(q * PI.toFloat()) * e, Light.SUN, 1f)
         }
-        if (fade > 0 && p.stones.size > 1 && risen > 0.9f) count(p, x, y)
+        if (fade > 0 && p.stones.size > 1 && risen > 0.9f && !numbers.landing(p.cell)) count(p.stones.size, p.cell, x, y, fade)
     }
 
-    /** The number stands in the water under its pile. If a tall pile in front would cover it, it moves to the side. */
-    private fun count(p: Pile, x: Float, y: Float) {
-        val w = stage.session.board.w
-        var side = false
-        var cell = p.cell + w
-        var far = stage.at.squash
-        while (cell < stage.piles.size && far < 4) {
-            val front = stage.piles[cell].stones
-            if (front.size > 1 && front.height() * 0.92f > far - 0.52f) side = true
-            cell += w
-            far += stage.at.squash
-        }
-        val cx = if (side) x + u * if (p.cell % w == w - 1) -0.47f else 0.47f else x
-        val cy = y + u * if (side) 0.12f else 0.45f
-        mark(f.over, cx, cy, max(11f, u * 0.17f) * 1.3f, 0.86f, 0f, DISC, 0f, 0.88f * fade, INKS, COUNT_DISC, 0f)
-        number(p.stones.size, cx, cy, max(18f, u * 0.31f), COUNT_INK, fade)
+    /** The number [n] beside the pile on [cell], which is drawn at [px], [py]. */
+    private fun count(n: Int, cell: Int, px: Float, py: Float, alpha: Float) {
+        numbers.place(cell, px, py)
+        mark(f.over, numbers.x, numbers.y, max(11f, u * 0.17f) * 1.3f, 0.86f, 0f, DISC, 0f, 0.88f * alpha, INKS, COUNT_DISC, 0f)
+        number(n, numbers.x, numbers.y, Numbers.countSize(u), COUNT_INK, alpha)
     }
 
     companion object {

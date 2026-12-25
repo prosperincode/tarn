@@ -25,10 +25,10 @@ import com.prosperincode.tarn.game.Kind
 import com.prosperincode.tarn.game.Pile
 import com.prosperincode.tarn.game.Stage
 import com.prosperincode.tarn.game.Stone
-import com.prosperincode.tarn.game.height
 import com.prosperincode.tarn.picture.LakeFrame
 import com.prosperincode.tarn.picture.LakePen
 import com.prosperincode.tarn.picture.Light
+import com.prosperincode.tarn.picture.Numbers
 import com.prosperincode.tarn.rules.Board.Companion.NONE
 import kotlin.math.PI
 import kotlin.math.cos
@@ -55,6 +55,7 @@ internal class BoardPicture(private val stage: Stage, light: Light, private val 
     private val at = stage.at
     private val d = density.density
     private val u = at.u * d
+    private val numbers = Numbers(stage, TALL, 0.2f)
     private val y0 = u * 0.1f
     private val pebbles = PlainStones(u, d)
     private val evening = PlainEvening(light, at.w * d, at.h * d)
@@ -68,7 +69,7 @@ internal class BoardPicture(private val stage: Stage, light: Light, private val 
     private val wideEdge = Stroke(5.4f * d)
 
     private val countRadius = max(11f * d, u * 0.17f) * 1.2f
-    private val stepRadius = u * 0.19f
+    private val stepRadius = u * Numbers.STEP
     private val most = board.stones.sum() + 1
     private val counts = arrayOfNulls<TextLayoutResult>(most)
     private val steps = arrayOfNulls<TextLayoutResult>(most)
@@ -96,7 +97,7 @@ internal class BoardPicture(private val stage: Stage, light: Light, private val 
             val q = 1 - m.age / Stage.MARK
             if (q > 0) oval(ACCENT, m.x * d, m.y * d, u * 0.1f * (0.7f + 0.3f * q), 0.6f, q * 0.9f * fade)
         }
-        val active = stage.thumb.active
+        val active = numbers.active
         if (active != NONE) reach(active)
 
         /* back to front: each row, then whatever flies between it and the next */
@@ -117,7 +118,8 @@ internal class BoardPicture(private val stage: Stage, light: Light, private val 
             }
         }
         for (i in stage.piles.indices) count(stage.piles[i])
-        if (active != NONE && stage.thumb.aim != NONE) numbers(active, stage.thumb.aim)
+        if (active != NONE && fade > 0) for (dir in 0..3) sum(active, dir)
+        if (active != NONE && stage.thumb.aim != NONE) skips(active, stage.thumb.aim)
         for (k in stage.beads.indices) {
             val b = stage.beads[k]
             oval(RIM, b.x * d, (b.y - b.z) * d, b.r * d, 1f, 0.8f * fade)
@@ -162,29 +164,25 @@ internal class BoardPicture(private val stage: Stage, light: Light, private val 
         with(pebbles) { pile(f.stones, x, y, f.z * d, lean, arc * 1.1f * d, if (f.home) 0f else -side * 0.1f * arc) }
     }
 
-    /** The number stands in the water under its pile. If a tall pile in front would cover it, it moves to the side. */
     private fun DrawScope.count(p: Pile) {
         val n = p.stones.size
-        if (n < 2 || fade <= 0 || stage.sunk(p, 0, first) > 0) return
-        var x = x(p.cell) + p.dx * d
-        var y = y(p.cell) + p.dy * d
-        var covered = false
-        var row = 1
-        while (row * at.squash < 4 && p.cell + row * board.w < stage.piles.size) {
-            val front = stage.piles[p.cell + row * board.w].stones
-            if (front.size > 1 && front.height() * 0.92f > row * at.squash - 0.52f) covered = true
-            row++
-        }
-        if (covered) {
-            x += u * if (p.cell % board.w == board.w - 1) -0.47f else 0.47f
-            y += u * 0.12f
-        } else y += u * 0.45f
-        number(counts, n, x, y, countRadius, DISC, INK)
+        if (n < 2 || fade <= 0 || stage.sunk(p, 0, first) > 0 || numbers.landing(p.cell)) return
+        numbers.place(p.cell, at.x(p.cell) + p.dx, at.y(p.cell) + p.dy)
+        number(counts, n, numbers.x * d, numbers.y * d, countRadius, DISC, INK, fade)
+    }
+
+    /** How tall the chosen pile and the one it can land on would be together, in place of that pile's own count. */
+    private fun DrawScope.sum(from: Int, dir: Int) {
+        val sim = stage.session.sim
+        val to = sim.land(from, dir)
+        if (to == NONE) return
+        val p = stage.piles[to]
+        numbers.place(to, at.x(to) + p.dx, at.y(to) + p.dy)
+        number(counts, sim[from] + sim[to], numbers.x * d, numbers.y * d, countRadius, DISC, INK, numbers.strength(dir) * fade)
     }
 
     /** What this pile could do: a mark for every skip, and a ring round each place it could come down. */
     private fun DrawScope.reach(i: Int) {
-        if (i == board.root) return
         val sim = stage.session.sim
         val n = sim[i]
         for (dir in 0..3) {
@@ -200,21 +198,19 @@ internal class BoardPicture(private val stage: Stage, light: Light, private val 
     }
 
     /** The skips are numbered while aiming, which ties the height of a pile to how far it goes. */
-    private fun DrawScope.numbers(i: Int, dir: Int) {
+    private fun DrawScope.skips(i: Int, dir: Int) {
         val sim = stage.session.sim
         val to = sim.land(i, dir)
         val n = sim[i]
         if (to == NONE || n < 2) return
-        for (k in 1 until n) (i + (to - i) / n * k).let { number(steps, k, x(it), y(it) + y0, stepRadius, ACCENT, PLATE) }
-        /* the last number sits on top of the pile it reaches, so it cannot be read as one place further */
-        number(steps, n, x(to), y(to) - (stage.piles[to].stones.height() * TALL + 0.2f) * u, stepRadius, ACCENT, PLATE)
+        for (k in 1..n) number(steps, k, x(numbers.cell(i, dir, k)), numbers.stepY(i, dir, k, n) * d, stepRadius, ACCENT, PLATE, fade)
     }
 
-    private fun DrawScope.number(made: Array<TextLayoutResult?>, n: Int, x: Float, y: Float, r: Float, disc: Color, ink: Color) {
-        oval(disc, x, y, r, 1f, fade)
+    private fun DrawScope.number(made: Array<TextLayoutResult?>, n: Int, x: Float, y: Float, r: Float, disc: Color, ink: Color, alpha: Float) {
+        oval(disc, x, y, r, 1f, alpha)
         /* sized in pixels, not by the phone's text size: the number has to stay inside its disc */
         val t = made[n] ?: measurer.measure(n.toString(), TextStyle(ink, with(sizing) { (r * 1.45f).toSp() }, fontFamily = serif)).also { made[n] = it }
-        drawText(t, topLeft = Offset(x - t.size.width / 2f, y - t.size.height / 2f), alpha = fade)
+        drawText(t, topLeft = Offset(x - t.size.width / 2f, y - t.size.height / 2f), alpha = alpha)
     }
 }
 

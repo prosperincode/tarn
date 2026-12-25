@@ -74,10 +74,17 @@ class Thumb internal constructor(private val session: Session, private val on: T
         val was = aim
         aim = when {
             hypot(dx, dy) <= 14 -> NONE
-            abs(dx) > abs(dy) -> if (dx > 0) 0 else 2
+            across() -> if (dx > 0) 0 else 2
             else -> if (dy > 0) 1 else 3
         }
         if (aim != was && aim != NONE && session.sim.land(held, aim) != NONE) on.aim()
+    }
+
+    /** The longer axis wins, but the one being aimed along only gives way to one clearly longer. */
+    private fun across(): Boolean = when (aim) {
+        NONE -> abs(dx) > abs(dy)
+        0, 2 -> abs(dy) < abs(dx) * HOLDS
+        else -> abs(dx) >= abs(dy) * HOLDS
     }
 
     internal fun release() {
@@ -101,5 +108,10 @@ class Thumb internal constructor(private val session: Session, private val on: T
         aim = NONE
         dx = 0f
         dy = 0f
+    }
+
+    private companion object {
+        /** How many times as long the other axis must be to take over the aim, so a thumb near a diagonal does not flicker. */
+        const val HOLDS = 1.2f
     }
 }

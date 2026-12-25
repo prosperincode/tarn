@@ -2,6 +2,17 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 25 December 2026, fourth session: 006, count ahead, and an aim that holds
+
+- **Did:** all seven steps. While a pile is held or picked, each place it can land shows how tall the joined pile would be. Once there is a direction, the other axis must be 1.2 times as long to take over. The review's findings were settled in the same session.
+- **Differs from the task, each in `DECISIONS.md`:** every count gives way to a skip number, not only a sum, and the last skip number may sit lower on a very tall pile, because the old game already laid these numbers on each other; one class, `Numbers.kt`, places the numbers for both boards in the app; a held pile's own count keeps its side for as long as the aim is the same.
+- **Checks:** before: 6,509 and 62. After: `node tests/run.js` 7,567 pass, `:shared:jvmTest` 68 pass, 0 failed. `motion.json` is the same. Overlapping numbers on all stored boards: 5,103 before, 0 now (R14). Browser and an emulator of its own (Medium_Phone, Android 15, port 5600): see `reviews/phase-reviews.md`.
+- **Not checked:** a real phone, how the aim feels in the hand, whether players use the sums, late frames for this change, sound by ear, vibration, TalkBack, browsers other than Chromium, other Android versions.
+- **Changed, not committed:** `game/js/view.js`; `data/picture.json`; `tests/run.js`, new `tests/ahead.js`; in `kmp`: `Stage.kt`, `Thumb.kt`, `LakePainter.kt`, new `Numbers.kt`, `BoardPicture.kt`, new `AheadTest.kt`; `CLAUDE.md`, `README.md`, `docs/GAME_SPEC.md`, `docs/LOOK_MOTION_SOUND.md`, `docs/PORTING.md`; in `docs/game-overhaul`: `TRACKER.md`, `DECISIONS.md`, `RESEARCH_LOG.md`, `reviews/phase-reviews.md`, both files in `handoffs`.
+- **Good to know:** `ahead.js` and `AheadTest` name made boards, and 003 makes those boards again: see "Noticed, not done" in the tracker. To see the plain board in the app, two lines of `TarnApp.kt` must be changed for a moment: the test for `Glass.Is.MISSING`, and the one for `STARTING` in `Clock.run`, or the stones never rise. A held touch is made with `adb shell input motionevent DOWN`, `MOVE`, `CANCEL`, all in one `adb shell` call. If `adb` loses the emulator while it still runs, `adb connect 127.0.0.1:5601` finds it again (the port is its own plus one).
+- **Left on the machine:** nothing running, apart from Gradle's own daemon. The emulator was started read-only, so nothing in it was kept.
+- **Next:** 003.
+
 ## 25 December 2026, third session: 005, honest light
 
 - **Did:** all ten steps. The light rises only while the board can still be finished. Going on after it is lost brings a thin still ring round undo, until the board can be finished again or no move is left. Off the main thread in the app, in slices of a few milliseconds on the web. The review's findings were settled in the same session.

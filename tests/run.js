@@ -2,7 +2,8 @@
 /* node tests/run.js
    Replays data/golden.json and data/boards.json against the rules in game/js. A port should pass the same data: see docs/PORTING.md.
    Then runs outlook.js: what can still become of a position. And phases.js: closing and reopening the game in every phase.
-   And undo.js: taking back by tap and by hold. And light.js: the light that waits when the board is lost, and the ring round undo. */
+   And undo.js: taking back by tap and by hold. And light.js: the light that waits when the board is lost, and the ring round undo.
+   And ahead.js: the sums at each landing, that no number lies on another, and the aim near a diagonal. */
 const fs = require('fs'),
   path = require('path');
 const { game, seeded } = require('../tools/load.js')();
@@ -67,5 +68,6 @@ require('./outlook.js')(same);
 require('./phases.js')(same);
 require('./undo.js')(same);
 require('./light.js')(same);
+require('./ahead.js')(same);
 console.log(bad ? `${bad} of ${checks} checks FAILED` : `all ${checks} checks pass`);
 process.exitCode = bad ? 1 : 0;

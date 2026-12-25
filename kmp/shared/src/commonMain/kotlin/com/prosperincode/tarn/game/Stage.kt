@@ -580,7 +580,7 @@ class Stage(val session: Session, senses: Senses = Silence, oracle: Oracle = Ora
         val p = piles[thumb.held]
         val moss = thumb.held == session.board.root
         val l = hypot(thumb.dx, thumb.dy).let { if (it == 0f) 1f else it }
-        val k = min(l, 70f) / l * if (moss) 0.06f else 0.32f
+        val k = min(l, PULL_FAR) / l * if (moss) 0.06f else PULL
         p.dx = lerp(p.dx, thumb.dx * k, min(1f, dt * 26))
         p.dy = lerp(p.dy, thumb.dy * k, min(1f, dt * 26))
         if (!moss) p.lean = lerp(p.lean, (thumb.dx * 0.004f).coerceIn(-0.25f, 0.25f), min(1f, dt * 14))
@@ -654,6 +654,10 @@ class Stage(val session: Session, senses: Senses = Silence, oracle: Oracle = Ora
     companion object {
         /** Seconds for one skip. */
         const val SKIP = 0.185f
+
+        /** A held pile follows the thumb by this part of the way, and no further than the thumb has gone after [PULL_FAR]. */
+        const val PULL = 0.32f
+        const val PULL_FAR = 70f
 
         /** Seconds for a pile to glide home after a single undo. */
         private const val GLIDE = 0.3f

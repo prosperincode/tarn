@@ -3,6 +3,10 @@
 /* How a skip loses energy. Filmed skipping stones keep their forward speed and only fly lower each time (Clanet and Bocquet,
    2005), so every skip here takes the same time and the arcs get flatter. The beat stays even, which keeps it easy to count. */
 const HOP = { time: 0.185, long: 0.3, rise: 0.5, keep: 0.8 };
+/* how many times as long the other axis must be to take over the aim, so a thumb near a diagonal does not flicker */
+const AIM = 1.2;
+/* a held pile follows the thumb by this part of the way, and no further than the thumb has gone after so many px */
+const PULL = { part: 0.32, far: 70 };
 class Tarn extends Show {
   constructor(def, o) {
     super(def, o);
@@ -261,7 +265,13 @@ class Tarn extends Show {
     h.dy = y - h.y;
     const L = Math.hypot(h.dx, h.dy);
     let d = -1;
-    if (L > 14) d = Math.abs(h.dx) > Math.abs(h.dy) ? (h.dx > 0 ? 0 : 2) : h.dy > 0 ? 1 : 3;
+    if (L > 14) {
+      /* the longer axis wins, but the one being aimed along only gives way to one clearly longer */
+      const X = Math.abs(h.dx),
+        Y = Math.abs(h.dy),
+        across = h.d < 0 ? X > Y : h.d % 2 ? X >= Y * AIM : Y < X * AIM;
+      d = across ? (h.dx > 0 ? 0 : 2) : h.dy > 0 ? 1 : 3;
+    }
     if (d !== h.d) {
       h.d = d;
       if (d >= 0 && this.sim.land(h.i, d) >= 0) {
@@ -402,9 +412,9 @@ class Tarn extends Show {
       this.hold.t += dt;
       const p = this.piles[this.hold.i],
         h = this.hold,
-        r = this.spec.root === h.i ? 0.06 : 0.32,
+        r = this.spec.root === h.i ? 0.06 : PULL.part,
         l = Math.hypot(h.dx, h.dy) || 1,
-        k = (Math.min(l, 70) / l) * r;
+        k = (Math.min(l, PULL.far) / l) * r;
       p.dx = lerp(p.dx, h.dx * k, Math.min(1, dt * 26));
       p.dy = lerp(p.dy, h.dy * k, Math.min(1, dt * 26));
       if (this.spec.root !== h.i) p.q = lerp(p.q, clamp(h.dx * 0.004, -0.25, 0.25), Math.min(1, dt * 14));
@@ -621,7 +631,7 @@ class Tarn extends Show {
           under.push([x, y + y0, uu * (0.5 + f * 1.05), lerp(0.42, 0.2, e), 1.4, 0, 0, 0.36 * Math.sin(f * Math.PI) * e, L.cSun, 1]);
         }
       }
-      if (fade > 0 && q.st.length > 1 && r > 0.9) this.count(pen, ...this.label(q.i, x, y), q.st.length, fade);
+      if (fade > 0 && q.st.length > 1 && r > 0.9 && !this.within(q.i)) this.count(pen, ...this.label(q.i, x, y), q.st.length, fade);
     }
     for (const b of this.beads) over.push([b.x, b.y - b.z, b.r, 1, 0, 1, 0, 0.8 * fade, L.cSun, 0]);
     this.lake.render({
@@ -677,23 +687,62 @@ class Tarn extends Show {
       const q = 1 - m[2] / 1.3;
       pen.disc(m[0], m[1], u * 0.1 * (0.7 + 0.3 * q), q * fade * 0.9, 0.6);
     }
-    const act = this.hold ? this.hold.i : this.pick;
-    if (act >= 0 && this.state === 'play') this.reach(pen, act);
+    const act = this.active;
+    if (act >= 0) this.reach(pen, act);
   }
-  /* the number stands in the water under its pile. If a tall pile in front would cover it, it moves to the side */
+  /* the pile whose landings are shown, or -1 */
+  get active() {
+    return this.state !== 'play' ? -1 : this.hold ? this.hold.i : this.pick;
+  }
+  /* the held or picked pile can land here, so the place shows the sum and not its own count */
+  within(j) {
+    const i = this.active;
+    if (i >= 0) for (let d = 0; d < 4; d++) if (this.sim.land(i, d) === j) return true;
+    return false;
+  }
+  /* the number stands in the water under its pile. If a tall pile in front would cover it, or a skip is numbered there, it moves to
+     the side, and to the other side if that one is taken. x, y: where the pile is drawn. The place is chosen for where it rests, or for
+     as far as it can be pulled the way it is aimed, so the number does not jump about while the thumb moves. Pulled down, towards the
+     first skip number, it stays under its pile and stops short of that number */
   label(i, x, y) {
     const u = this.u,
-      w = this.spec.w;
-    for (let j = i + w, d = this.sq; j < this.piles.length && d < 4; j += w, d += this.sq) {
+      w = this.spec.w,
+      s = u * (i % w === w - 1 ? -0.47 : 0.47),
+      h = this.hold,
+      d = h && h.i === i ? h.d : -1,
+      D = d < 0 ? [0, 0] : TarnRules.D[d],
+      a = this.at(i),
+      X = a[0] + D[0] * PULL.part * PULL.far,
+      Y = a[1] + D[1] * PULL.part * PULL.far;
+    let hid = false;
+    for (let j = i + w, far = this.sq; j < this.piles.length && far < 4; j += w, far += this.sq) {
       const t = this.piles[j].st;
-      if (t.length > 1 && TarnArt.top(t, u) * 0.92 > (d - 0.52) * u) return [x + u * (i % w === w - 1 ? -0.47 : 0.47), y + u * 0.12];
+      if (t.length > 1 && TarnArt.top(t, u) * 0.92 > (far - 0.52) * u) hid = true;
     }
-    return [x, y + u * 0.45];
+    if (!hid && d === 1 && this.sim.land(i, 1) >= 0) return [x, Math.min(y + u * 0.45, a[1] + u * (this.sq + 0.1 - 0.19) - this.countSize() * 0.43 - 1)];
+    if (!hid && !this.taken(X, Y + u * 0.45)) return [x, y + u * 0.45];
+    return [this.taken(X + s, Y + u * 0.12) ? x - s : x + s, y + u * 0.12];
+  }
+  /* a count here would lie on the number of a skip, or under it. Their discs may meet at the rim */
+  taken(x, y) {
+    const h = this.hold,
+      n = h ? this.sim.c[h.i] : 0;
+    if (n < 2 || h.d < 0 || this.sim.land(h.i, h.d) < 0) return false;
+    const r = this.u * 0.19,
+      R = this.countSize() / 2;
+    for (let k = 1; k <= n; k++) {
+      const a = this.stepAt(h.i, h.d, k, n);
+      if (((a[0] - x) / (R + r)) ** 2 + ((a[1] - y) / (R * 0.86 + r)) ** 2 < 1) return true;
+    }
+    return false;
+  }
+  countSize() {
+    return Math.max(18, this.u * 0.31);
   }
   count(pen, x, y, n, a) {
     const r = Math.max(11, this.u * 0.17);
     pen.disc(x, y, r * 1.3, 0.88 * a, 0.86, [0.07, 0.115, 0.17], true);
-    pen.num(x, y + 0.5, n, Math.max(18, this.u * 0.31), a, [1, 0.97, 0.91]);
+    pen.num(x, y + 0.5, n, this.countSize(), a, [1, 0.97, 0.91]);
   }
   /* what this pile could do: a mark for every skip, and a ring round each place it could come down */
   reach(pen, i) {
@@ -716,14 +765,26 @@ class Tarn extends Show {
         const a = this.at(Y * S.w + X);
         if (k < n) {
           pen.disc(a[0], a[1] + u * 0.1, u * 0.1, j >= 0 ? (on ? 0.95 : 0.55) : 0.18, 0.6);
-          if (on && j >= 0) this.step(pen, a[0], a[1] + u * 0.1, k);
+          if (on && j >= 0) this.step(pen, ...this.stepAt(i, d, k, n), k);
         } else if (j >= 0) {
           pen.ring(a[0], a[1] + u * 0.1, u * (on ? 0.55 : 0.5), on ? 1 : 0.68 + 0.1 * Math.sin(this.time * 2.6), 0.5, on ? 3.4 : 2.2, on ? 0.5 : 0);
-          /* the last number sits on top of the pile it reaches, so it cannot be read as one place further */
-          if (on && n > 1) this.step(pen, a[0], a[1] - TarnArt.top(this.piles[j].st, u) - u * 0.12, n);
+          if (on && n > 1) this.step(pen, ...this.stepAt(i, d, n, n), n);
+          /* how tall the two would be together, in place of the pile's own count */
+          const p = this.piles[j];
+          this.count(pen, ...this.label(j, a[0] + p.dx, a[1] + p.dy), n + this.sim.c[j], on ? 1 : 0.68);
         }
       }
     }
+  }
+  /* where the number of skip k of n stands. The last one sits on top of the pile it reaches, so it cannot be read as one place
+     further. On a pile so tall that it would cover the number before it, it sits a little lower */
+  stepAt(i, d, k, n) {
+    const u = this.u,
+      c = i + (TarnRules.D[d][0] + TarnRules.D[d][1] * this.spec.w) * k,
+      a = this.at(c);
+    if (k < n) return [a[0], a[1] + u * 0.1];
+    const y = a[1] - TarnArt.top(this.piles[c].st, u) - u * 0.12;
+    return [a[0], d === 1 ? Math.max(y, a[1] - u * (this.sq - 0.5)) : y];
   }
   /* the skips are numbered while you aim, which ties the height of the pile to how far it goes */
   step(pen, x, y, k) {
@@ -859,7 +920,7 @@ class Tarn extends Show {
           A.stack(ctx, x, y - p.h * 0.6 - p.z * 0.5, p.st, uu, L, { lean: p.q * u * 0.05, gap: clamp(p.z * 0.1, 0, 2), dpr, sz: big ? this.big : 0 });
         },
       ]);
-      if (fade > 0 && p.st.length > 1) this.count(pen, ...this.label(p.i, x, y), p.st.length, fade);
+      if (fade > 0 && p.st.length > 1 && !this.within(p.i)) this.count(pen, ...this.label(p.i, x, y), p.st.length, fade);
     }
     for (const f of this.fl) {
       const z = this.arc(f);

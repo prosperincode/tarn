@@ -127,3 +127,16 @@ A trial script outside the project made 150 boards by the rules in the blueprint
 - **Ring against the water** (at 0.55, worst point round the circle). Worked out from the water's colours, whole of play: at least 3.4 to 1 at first light and 5.0 by the moon, at 320 x 568 and 390 x 844. Read from the emulator's own pixels at half light: 3.63 and 5.01 at 411 x 914, 3.49 and 4.92 at 320 x 568.
 - **Truth:** `node tests/light.js all`, 714 random games on all 119 boards, 26,273 lost positions, checked against a full search of its own. The light and the ring never said "lost" on a board that could be finished. 5 lost positions were not noticed, because the limit was reached.
 - **Late frames in the app:** `speed` build, emulator (Android 15), board `e28`, whose first move takes the longest "no" of all stored boards to find (18,922 positions). Made and taken back 12 times a round, six rounds in turns with a build that never asks. `gfxinfo` sees only the buttons, since the lake has a surface of its own: 144 of 158 frames "janky" with asking, 145 of 162 without. So the lake's frames were read from SurfaceFlinger. Later than 25 ms: 24 of 3,613 (0.66%) with asking, 36 of 3,536 (1.0%) without. Leaving out the first round of each, when the emulator was still settling: 16 of 3,006 (0.53%) and 14 of 2,995 (0.47%). The late ones are spread evenly over the move, not gathered where the search runs. An earlier try while other work kept the computer busy gave 3.6% and 1.9%, in bursts, and is not used.
+
+## R14. Do the numbers on a board lie on each other? (task 006)
+
+25 December 2026. A script of our own on the web game: all 119 stored boards, the stored answer and eight random games each, every pile picked, held still, and pulled 15, 52 and 90 px in four directions. 716,072 pictures a screen, 743,554 sums. "Lies on" means that the disc of one covers part of a figure of the other.
+
+| Overlapping pairs | 320 x 568 | 390 x 844 | 411 x 914 |
+|---|---|---|---|
+| Before 006 | 5,103 | 2,328 | 2,213 |
+| Now | 0 | 0 | 0 |
+
+- **No sum was ever in the way,** at any size. What overlapped before was the number of a skip with a count, or with the skip before it on a very tall pile.
+- **Not ruled out on boards made later:** two piles next to each other in the last two columns, both with a very tall pile in front. Their counts would step into the same gap. It happens nowhere on the stored boards. Whoever makes new boards (003, 008, 010, 011) should count again.
+- **Contrast of the sums that are not aimed at** (0.68), read from the browser's pixels, 796 sums on the path boards: at least 4.68 to 1 at first light and 6.65 by the moon at 320 x 568, 4.98 and 6.84 at 390 x 844.

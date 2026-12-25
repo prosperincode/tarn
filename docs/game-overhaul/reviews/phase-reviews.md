@@ -200,3 +200,39 @@ Checks in section 12:
 
 Not looked at: a real phone, whether a player notices the light holding (009 asks people), TalkBack's voice, browsers other than Chromium, Android versions other than 15, late answers counted in the app itself, the flat version without WebGL2 by eye.
 Result: VERIFIED
+
+## 006, 25 December 2026
+
+Reviewer: fresh. A helper that had not seen the author's reasons, with a copy of the project to try things in.
+Looked at: the whole change and the code round it. It ran `run.js` and `make_motion.js` in its copy, wrote its own copy of the rules to check the sums, played 110,000 frames of random touches, and put in 23 faults. Kotlin by reading only. No Gradle, emulator, browser or stills.
+Findings, none a "must":
+
+| Grade | What | What became of it |
+|---|---|---|
+| Should | On the plain board the sums did not fade after "Next", so they would have stood over the evening picture | Fixed in `BoardPicture.kt`. Seen on the emulator: they come in with their rings |
+| Should | The held pile's own count could jump 0.47 of a cell to and fro while the pile was pulled down (320 x 568, 10 of 104 pulls) | Fixed in both languages, see D-008 in the change log. Has tests |
+| Could | Eight of its faults were not caught by `ahead.js`. Six of those change `picture.json`, one was caught by nothing, one makes no difference | Seven have tests now |
+| Could | The plain board measures the text of a number the first time it is shown, now up to four in one frame | Left, in the tracker |
+| Could | A pile picked while a board rises shows sums at piles still under water, as the rings always did | Left, in the tracker |
+| Could | No test covers `BoardPicture.kt` | Left, in the tracker |
+
+The first fix for the jumping count was wrong: it moved the count onto its neighbour's on `e52`, by up to 12 px. Counting the overlaps again on all stored boards showed it, and the rule was changed. After that ten faults were put into `view.js`, the seven above and three against the new rule, and all were caught. Two were put into `Numbers.kt`, the last column and the pull down, and both were caught.
+The fixes made after the review were checked by both test commands, the count in R14, the browser and the emulator, not by the reviewer again.
+
+How each "accepted when" line was seen:
+
+1. `ahead.js`: all 16 path boards, at every position of the stored answer and of four random games, every pile picked and aimed four ways, at both sizes. The sum is compared with the height after the move. `AheadTest` does the same with fewer games. The reviewer's own rules agree: 245,565 pictures, 0 wrong. Not every position a board can reach.
+2. Counted, not only looked at: 0 overlaps in 716,072 pictures at each of 320 x 568, 390 x 844 and 411 x 914, on all 119 stored boards. Stills of the five fullest path boards (`p10`, `p12` to `p15`) at the first two sizes, in both lights.
+3. Tests in both languages at all four diagonals, from both sides. Also with real pointer events in the browser and a real touch on the emulator, let go at 49.8 degrees: the first direction, no extra tick.
+4. `make_motion.js`: `motion.json` is the same to the byte.
+
+Checks in section 12:
+
+- **`picture.json`:** 54 of 390 pictures changed, only in numbers over landings.
+- **Stills** held and picked, both lights: browser at 320 x 568 and 390 x 844, the latter in grey too, and emulator at 411 x 914 and 320 x 568. After the review's fixes only two boards were looked at again, `p13` and `d20270113`.
+- **Contrast** of the sums at 0.68, read from the browser's pixels: at least 4.68 to 1.
+- **In play, with real pointer events and touches sent by a script:** `p12`, `p13` and `p15` played through in the browser with every sum compared, `p13` on the emulator by touch. Undo while picked and leaving the app while held both bring the counts back and make no move.
+- **The plain board** was forced with a temporary build, held, picked and after "Next". `TarnApp.kt` was put back.
+
+Not looked at: a real phone, how the aim feels in the hand, whether players use the sums (009 asks people), late frames for this change, sound by ear, vibration, TalkBack, browsers other than Chromium, Android versions other than 15.
+Result: VERIFIED
