@@ -20,8 +20,8 @@ Blueprint sections 3, 8 and 16. D-006, D-017. `gameplay.md` proposal 1, `art-dir
 
 ## 5. Code (check before relying on it)
 
-- Web: `view.js` `goal`, `start`, `tick`, `undo`; `kit.js` `commit`, `later`, `stuck`, `glowU`, `bottom`; `shell.js` `EXP` (the switches `sign` and `early`).
-- Kotlin: `Stage.goal`, `progress`, `glow`, `tick`; `Session.stuck`; `TarnApp.kt` `Undo`, `MakeAhead` (how background work is started).
+- Web: `view.js` `goal`, `start`, `tick`, `takeBack`; `kit.js` `undo`, `rewind`, `takeBack`, `commit`, `later`, `stuck`, `glowU`, `bottom`; `shell.js` `EXP` (the switches `sign` and `early`).
+- Kotlin: `Stage.goal`, `progress`, `glow`, `tick`, `takeBack`, `rewind` (since 004 a move is taken back in these two places); `Session.stuck`; `TarnApp.kt` `Undo`, `MakeAhead` (how background work is started).
 - `Outlook` from 002.
 
 ## 6. Steps

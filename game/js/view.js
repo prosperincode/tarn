@@ -113,8 +113,8 @@ class Tarn extends Show {
     if (this.state === 'play') Sfx.drone([73.42, 110, 146.83], 0.028);
     this.homes = s.c.map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
   }
-  /* rebuild the piles from the move list, so undo and resume always agree with the rules */
-  sync(now) {
+  /* the stones of every pile, worked out from the move list, so undo and resume always agree with the rules */
+  gather() {
     const P = this.home.map((a) => a.slice()),
       s = new TarnRules.Sim(this.spec);
     for (const m of this.hist) {
@@ -122,8 +122,12 @@ class Tarn extends Show {
       P[j] = P[j].concat(P[m[0]]);
       P[m[0]] = [];
     }
+    return P;
+  }
+  sync(now) {
+    if (this.rewinding) return;
     const old = this.piles;
-    this.piles = P.map((st, i) => ({ st, i, z: 0, vz: 0, q: 0, vq: 0, dx: 0, dy: 0, h: 0 }));
+    this.piles = this.gather().map((st, i) => ({ st, i, z: 0, vz: 0, q: 0, vq: 0, dx: 0, dy: 0, h: 0 }));
     this.fl = [];
     this.hold = null;
     this.pick = -1;
@@ -139,18 +143,34 @@ class Tarn extends Show {
       });
   }
   /* undo shows the pile gliding home. The rules have already gone back, so nothing waits for it */
-  undo() {
+  /* late: seconds since the pile was due to leave */
+  takeBack(nth = 0, late = 0) {
     const m = this.hist[this.hist.length - 1];
     if (this.state !== 'play' || !m) return;
     this.gentle = true;
-    super.undo();
-    this.gentle = false;
+    this.rewinding = nth > 0;
+    super.takeBack(nth);
+    this.gentle = this.rewinding = false;
     const [i, d] = m,
       p = this.piles[i],
       to = this.sim.land(i, d);
+    if (nth) this.keepUp(to);
     if (to < 0 || Quiet.matches) return;
-    this.fl.push({ st: p.st, i: to, to: i, d: (d + 2) % 4, n: this.sim.c[i], k: 0, t: 0, back: true, sx: 0, sy: 0, z0: this.seat(this.piles[to].st, p.st) });
+    const back = nth ? UNDO.step : 0.3;
+    this.fl.push({ st: p.st, i: to, to: i, d: (d + 2) % 4, n: this.sim.c[i], k: 0, t: late / back, back, sx: 0, sy: 0, z0: this.seat(this.piles[to].st, p.st) });
     p.st = [];
+  }
+  /* in a rewind the other piles stay in the air and go on bobbing. Only the stones are dealt again */
+  keepUp(to) {
+    this.hold = null;
+    this.pick = -1;
+    this.finish(to);
+    while (this.fl.length > 2) this.finish(this.fl[0].to);
+    this.gather().forEach((st, i) => (this.piles[i].st = st));
+    for (const f of this.fl) {
+      const p = this.piles[f.to];
+      p.st = p.st.slice(0, -f.st.length);
+    }
   }
   drop(x, y, a) {
     const cx = x / this.gx,
@@ -269,6 +289,9 @@ class Tarn extends Show {
     Log.mark('refused');
     Sfx.tone(104, 0.16, 'sine', 0.09, 0.8);
   }
+  putDown() {
+    this.hold = null;
+  }
   /* how high a pile must be held to rest on what is already there, in px */
   seat(below, st) {
     return TarnArt.top(below, this.u) + (st.length ? TarnArt.top([st[0]], this.u) * 0.3 : 0);
@@ -326,7 +349,7 @@ class Tarn extends Show {
     if (f.back) {
       const t = Ease.inOut(f.t),
         b = this.at(f.to);
-      return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(f.z0, 0, t) + 4 * t * (1 - t) * u * 0.42];
+      return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(f.z0, 0, t) + 4 * t * (1 - t) * u * (1.4 * f.back)]; /* a quicker glide is a lower one */
     }
     const q = f.k + f.t,
       o = f.k ? 0 : 1 - f.t,
@@ -338,7 +361,7 @@ class Tarn extends Show {
   tick(dt) {
     const T = Prefs.long ? HOP.long : HOP.time;
     for (const f of this.fl.slice()) {
-      f.t += dt / (f.back ? 0.3 : T);
+      f.t += dt / (f.back || T);
       while (f.t >= 1) {
         f.t -= 1;
         f.k++;

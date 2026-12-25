@@ -1,5 +1,6 @@
 package com.prosperincode.tarn.sound
 
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 
@@ -12,7 +13,7 @@ class Score(private val to: Senses) {
     private val open = Note(Timbre.PURE, pitch(9, 220.0), 0.03f, 0.3f)
     private val ready = Note(Timbre.PURE, pitch(8, 220.0), 0.022f, 0.12f)
     private val refused = Note(Timbre.REFUSE, 104.0, 0.09f, 0.16f)
-    private val back = Note(Timbre.STONE, pitch(6, 220.0), 0.025f, 0.3f)
+    private val back = List(8) { Note(Timbre.STONE, pitch(6, 220.0), 0.025f * max(0.5f, 0.9f.pow(it)), 0.3f) }
     private val offWater = List(TALLEST) { Note(Timbre.DROP, pitch(12 - it, 220.0), 0.1f, 0.55f) }
     private val offPile = List(TALLEST) { Note(Timbre.STONE, pitch(12 - it, 220.0), 0.1f, 0.55f) }
     private val landing = List(13) { Note(Timbre.STONE, pitch(it, 147.0), 0.26f, 1.25f) }
@@ -57,8 +58,9 @@ class Score(private val to: Senses) {
 
     fun refuse() = to.play(refused)
 
-    fun undo() {
-        to.play(back)
+    /** A move is taken back. A rewind gets softer with every one [before] it, down to half. */
+    fun undo(before: Int = 0) {
+        to.play(back[min(before, back.lastIndex)])
         to.buzz(6)
     }
 

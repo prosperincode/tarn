@@ -77,6 +77,8 @@ class MotionTest {
                         "move" -> stage.move(a[2].jsonPrimitive.float, a[3].jsonPrimitive.float)
                         "up" -> stage.up()
                         "undo" -> stage.undo()
+                        "undoDown" -> stage.undoDown()
+                        "undoUp" -> stage.undoUp()
                         "restart" -> stage.restart()
                         "next" -> stage.next()
                         "again" -> stage.again()

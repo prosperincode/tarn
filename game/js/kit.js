@@ -62,6 +62,7 @@ const Log = {
       solve: null,
       moves: 0,
       undos: 0,
+      holds: 0,
       refused: 0,
       drag: 0,
       tap: 0,
@@ -110,6 +111,8 @@ const Log = {
   },
 };
 
+/* undo, in seconds and px: held this long it goes on by itself, taking back a move this often, until the thumb is this far off the button */
+const UNDO = { hold: 0.35, step: 0.22, off: 24 };
 /* ---------- the base class every game view extends ----------
    A game supplies: sim (rules, no drawing), canFinish(sim), setup(), sync(), press/drag/release, paint(ctx), gesture(move), keepData(), releaseT, noteLine() */
 class Show {
@@ -130,10 +133,13 @@ class Show {
     this.hist = [];
     this.phrase = [];
     this.glowU = 0;
+    this.undoing = null; /* while undo is pressed: t, how long, and n, how many moves it has taken back */
     this.kept = null;
     this.taps = 0;
   }
   resize(W, H) {
+    /* the lake's own change of sharpness comes this way too, with the same size */
+    if (W !== this.W || H !== this.H) this.undoing = null;
     this.W = W;
     this.H = H;
     this.kept = null;
@@ -168,6 +174,7 @@ class Show {
       }
     }
     this.q2 = [];
+    this.undoing = null;
     this.key = key;
     this.spec = this.specOf(key);
     this.sim = new this.def.Sim(this.spec);
@@ -218,6 +225,7 @@ class Show {
     if (!this.auto) Store.set(this.id + '.now', { key: this.key, hist: this.hist, over: this.over });
   }
   restart() {
+    this.undoing = null;
     if (this.state === 'play' && this.hist.length) {
       while (this.hist.length) {
         this.hist.pop();
@@ -233,14 +241,41 @@ class Show {
     this.sync(false);
     this.save();
   }
+  /* one move at once, for a key. Not while the button is pressed */
   undo() {
+    if (!this.undoing) this.takeBack();
+  }
+  /* the button. A tap takes back one move when it is let go. Held, it takes back one after the other until it is let go */
+  undoDown() {
+    if (this.undoing || this.holding || this.state !== 'play' || !this.hist.length) return;
+    this.undoing = { t: 0, n: 0 };
+  }
+  undoUp() {
+    const h = this.undoing;
+    this.undoing = null;
+    if (h && !h.n) this.takeBack();
+  }
+  /* on the game's own clock, so it waits when the game does */
+  rewind(dt) {
+    const h = this.undoing;
+    if (!h) return;
+    h.t += dt;
+    const late = h.t - UNDO.hold - h.n * UNDO.step;
+    if (late < 0) return;
+    if (!h.n++) Log.mark('holds');
+    this.takeBack(h.n, late);
+    if (!this.hist.length) this.undoing = null;
+  }
+  /* nth: which move of a rewind this is, or 0 for a single one */
+  takeBack(nth = 0) {
     if (this.state !== 'play' || !this.hist.length) return;
     this.hist.pop();
     this.phrase.pop();
     Log.mark('undos');
     this.idle = 0;
     this.rebuild();
-    this.def.tick(0.5);
+    /* a rewind gets softer, down to half */
+    this.def.tick(0.5 * Math.max(0.5, Math.pow(0.9, Math.max(0, nth - 1))));
     buzz(6);
   }
   /* every game calls this once per move, the moment the thumb lets go */
@@ -311,7 +346,9 @@ class Show {
     this.glowU += ((this.stuck && Prefs.sign ? 1 : 0) - this.glowU) * Math.min(1, dt * 2.5);
     if (this.auto) this.bot(dt);
     this.tick(dt);
-    if (this.state === 'play' && this.over && this.settled()) this.hush();
+    this.rewind(dt);
+    /* a finished board waits while undo is pressed, so whoever pressed it in time gets the move back */
+    if (this.state === 'play' && this.over && !this.undoing && this.settled()) this.hush();
   }
   /* film mode: play the stored answer through the same press, drag and release a thumb would use */
   bot(dt) {
@@ -385,7 +422,12 @@ class Show {
     this.hand(ctx, lerp(a[0], b[0], q), lerp(a[1], b[1], q), t < end, 0.85 * k);
   }
   down(x, y) {
+    if (this.undoing) return;
     const id = UI.hit(this.btns, x, y);
+    if (id === 'undo') {
+      this.undoDown();
+      return;
+    }
     if (id) {
       this.button(id);
       return;
@@ -403,33 +445,49 @@ class Show {
     }
   }
   move(x, y) {
+    if (this.undoing) {
+      const b = this.btns.find((q) => q.id === 'undo');
+      if (b && Math.max(b.x - x, x - b.x - b.w, b.y - y, y - b.y - b.h) >= UNDO.off) this.undoing = null;
+      return;
+    }
     if (this.auto || !this.holding) return;
     this.idle = 0;
     this.drag(x, y);
   }
   up() {
+    if (this.undoing) {
+      this.undoUp();
+      return;
+    }
     if (this.auto || !this.holding) return;
     this.holding = false;
     this.idle = 0;
     this.release();
   }
+  /* the touch was taken away, so it is neither a move nor an undo */
+  cancel() {
+    this.undoing = null;
+    if (!this.holding) return;
+    this.holding = false;
+    this.putDown();
+  }
   button(id) {
     Sfx.unlock();
-    if (id === 'undo') this.undo();
-    else if (id === 'next') this.start(this.after(this.key), 'next');
+    if (id === 'next') this.start(this.after(this.key), 'next');
     else if (id === 'again') this.start(this.key, 'again');
     else if (id === 'pic' && this.onPicture) this.onPicture(this.done[this.key] ? this.done[this.key].keep : this.keepData());
   }
   press() {}
   drag() {}
   release() {}
+  putDown() {}
   settled() {
     return true;
   }
   letGo() {}
-  /* the page is hidden or closed, or another game takes its place. A thumb still down is let go first */
+  /* the page is hidden or closed, or another game takes its place */
   leave() {
-    this.up();
+    this.cancel();
     this.save();
   }
   dispose() {

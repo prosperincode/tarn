@@ -81,7 +81,7 @@
     sheet.innerHTML = html + '<button class="close" data-x="1">Back to the game</button>';
     sheetWrap.hidden = false;
     if (!keep) sheet.scrollTop = 0;
-    if (inst && inst.up) inst.up();
+    if (inst) inst.cancel();
   }
   const day = (n) =>
     new Date(Math.floor(n / 10000), (Math.floor(n / 100) % 100) - 1, n % 100).toLocaleDateString(undefined, {
@@ -259,7 +259,9 @@
     if (inst && e.isPrimary !== false) inst.up(...pos(e));
   };
   cv.addEventListener('pointerup', end);
-  cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointercancel', (e) => {
+    if (inst && e.isPrimary !== false) inst.cancel();
+  });
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {

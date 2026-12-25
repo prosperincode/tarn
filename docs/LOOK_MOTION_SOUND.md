@@ -40,7 +40,8 @@ Interface: panel `#22323f`, text `#fbf3e8`, accent `#f7dcb9` with `#22323f` on i
 | Landing bounce | Spring: stiffness 330, damping 21. The pile gets a downward kick of 130 px/s |
 | Lean after landing | Spring: stiffness `210 / (1 + 0.06n)`, damping 10. Kick `2.6 + 0.1n` in the direction of travel |
 | Held pile | Follows the thumb by 32% of the drag, up to 70 px. The mossy pile only 6% |
-| Undo | The pile glides back to where it came from |
+| Undo | The pile glides back to where it came from in 0.3 s, `0.42u` high in the middle |
+| Undo, held | From 0.35 s on, one pile every 0.22 s. Each glides home in 0.22 s and lower, `0.31u`, so the next leaves as it lands. Piles still in the air from quick moves stay there, three at most: a fourth brings the oldest down at once. The piles at rest go on bobbing. With reduced motion the piles change places without gliding |
 | New board | The stones rise out of the lake, one after another |
 | Water | Height field 112 columns wide, stepped at a fixed 60 Hz: `v = (v + laplacian · 0.32) · 0.988; h = (h + v) · 0.993`. Waves break around spires and fade before the edge. Its slope bends every reflection |
 | Marks where it touched | Fade over 1.3 s |
@@ -82,7 +83,7 @@ Measured on a Galaxy Note 10 Lite (see `EVIDENCE.md`). The script part of a fram
 | Each skip | drop on water or stone on a pile, rising one step per skip | – |
 | Land | stone with `note` as pitch, plus a click; piles over 3 add a pure note an octave down | 8 + 2n, at most 24 |
 | Refused | refuse | – |
-| Undo | stone, soft | 6 |
+| Undo | stone, soft. Held, each is 0.9 times as loud as the one before, never under half | 6 for each move |
 | Release | deep 73.5 Hz, then the player's own landings replayed 0.17 s apart, then a four-note chord | 12, 60 off, 18 |
 
 Under everything is a very quiet drone during play, and a slightly fuller one in the release.

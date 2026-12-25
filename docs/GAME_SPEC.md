@@ -44,18 +44,25 @@ A **move** is `[cell, direction]`. Directions: 0 right, 1 down, 2 left, 3 up.
 - **Tap:** a press that moves less than 12 px selects the pile. Tap a ring to send it there.
 - While a pile is held or selected, every reachable landing shows a ring and every skip a mark. Skips are numbered along the direction being aimed.
 - A move that cannot land leans that way and comes back, with a soft low tone. Nothing is lost.
+- **A touch that is taken away** (the game is hidden, a sheet opens, the phone cancels it) is not a move and not an undo. The pile goes back to its place.
 
 ## One board from start to finish
 
 | State | What happens | Leaves when |
 |---|---|---|
-| `play` | The player moves. Undo is under the thumb | The last move solves the board and everything has come to rest |
+| `play` | The player moves. Undo is under the thumb | The last move solves the board, everything has come to rest and undo is not pressed |
 | `hush` | Everything holds still, 0.45 s (0.3 s with reduced motion) | Time is up |
 | `release` | The big moment. A tap after 1.2 s jumps straight to the end of it, with no easing (the owner's choice, 24 December 2026) | Its own length, see `LOOK_MOTION_SOUND.md` |
 | `keep` | The finished picture, one line of text, and Again, Next, Picture | The player chooses |
 
 - **Next** goes to the following path board, then to endless. After a daily it returns to the first unfinished path board.
 - **Undo** removes the last move and replays the rest from the start of the board, so what is on screen always matches the rules.
+  - **A tap** takes back one move, when it is let go.
+  - **Held,** it takes back the first move after 0.35 s and another every 0.22 s, until it is let go or no move is left. Eight moves take 1.9 s.
+  - A hold ends by itself when the thumb is 24 px or more off the button's touch area, when the touch is taken away, and when the phase or the board changes. The thumb must come down again to go on.
+  - While undo is pressed, piles cannot be. While a pile is held, undo cannot be pressed.
+  - The winning move can be taken back by tap or by hold until everything holds still. If undo is pressed just before that, the board waits until it is let go.
+  - A key (Z, U or Backspace on the web, Enter or Space on Android) and a screen reader take back one move at a time.
 - **Restart** (the round arrow in the bar) takes back every move.
 - **Closing the game** loses nothing, at any moment. An unfinished board opens again at the same move. A finished one, even if its last pile was still in the air, opens on its finished picture, silent and with its buttons at once, and waits there until the player chooses. Nothing is counted twice.
 - **No move left:** the undo button warms and slowly pulses. Nothing else happens.

@@ -104,3 +104,13 @@ A trial script outside the project made 150 boards by the rules in the blueprint
 - **A run that was thrown away:** with graphics drawn in software and the emulator's memory full, single answers took up to 10 s, and the 95th in 100 was still 27 ms. That was the emulator, not the code. Start it with `-gpu host -memory 4096`.
 - **For 003:** a whole chart with a limit of 20,000 took 25 ms in the middle case, 898 ms for the 95th in 100 and 1,418 ms at most over all 119 boards, on the healthy emulator. Several tries for one board will not fit in 2 s on the largest ones.
 - **Not measured:** any real phone.
+
+## R12. A button that is pressed, held and still a button (task 004)
+
+25 December 2026. Android's guide to gestures and focus in Compose, and the source of `Clickable.kt` in Compose Foundation 1.10.5.
+
+- **What was asked:** the task expected that `clickable` had to go, and focus, keys and `onClick` be built by hand, because an outer `clickable` would also act when a hold ends.
+- **What the source says:** `clickable` waits for a press that nobody has consumed. An inner `pointerInput` is asked first, so if it consumes the press, `clickable` never sees a touch. Keys and `onClick` for screen readers do not come through touch, so they still reach `clickable`. It acts when the key is let go.
+- **Seen here:** a touch takes back one move, never two. Enter, Space and TalkBack's double tap take back one each.
+- **The press ripple** has to be given by hand: one `MutableInteractionSource` shared by both.
+- **Use:** 004. The same way serves any other button that must know when it is held.

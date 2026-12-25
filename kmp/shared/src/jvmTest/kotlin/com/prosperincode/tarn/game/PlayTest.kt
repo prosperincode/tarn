@@ -7,6 +7,7 @@ import com.prosperincode.tarn.rules.Rng
 import com.prosperincode.tarn.rules.Sim
 import com.prosperincode.tarn.sound.Note
 import com.prosperincode.tarn.sound.Senses
+import com.prosperincode.tarn.sound.Silence
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -160,7 +161,7 @@ class PlayTest {
             val t = Stage(s).apply { quiet = calm; resize(360f, 740f, 74f, 24f) }
             val r = Rng(key.length * 7L + s.board.sol.size)
             repeat(4000) {
-                when (r.int(0, 12)) {
+                when (r.int(0, 15)) {
                     0, 1, 2 -> t.down(r.int(0, 360).toFloat(), r.int(0, 740).toFloat())
                     3, 4 -> s.sim.moves().let { m -> if (m.isNotEmpty()) drag(t, r.pick(m)) }
                     5, 6 -> t.move(r.int(0, 360).toFloat(), r.int(0, 740).toFloat())
@@ -168,14 +169,174 @@ class PlayTest {
                     8 -> t.undo()
                     9 -> if (r.int(0, 8) == 0) t.restart()
                     10 -> if (r.int(0, 20) == 0) t.cancel() else if (r.int(0, 40) == 0) t.resize(411f, 890f, 74f, 24f)
+                    11, 12 -> t.undoDown()
+                    13 -> if (r.int(0, 2) == 0) t.undoUp() else if (r.int(0, 8) == 0) t.undoCancel()
                     else -> repeat(r.int(1, 30)) { t.tick(r.int(1, 90) / 1000f) }
                 }
                 if (t.phase == Phase.KEEP) t.again()
                 val seen = IntArray(s.sim.size) { t.piles[it].stones.size }
                 for (f in t.flights) seen[f.to] += f.stones.size
                 assertEquals(s.sim.stones(), seen.toList(), "$key, step $it")
+                assertEquals(dealt(t), stones(t), "$key, step $it")
             }
         }
+    }
+
+    /** The stones the moves ask for, and those on the lake, with the ones in the air counted where they will land. */
+    private fun dealt(t: Stage) = gather(t.session.board, deal(t.session.board, t.session.key.drop(1).toInt()), t.session.moves).map { st -> st.map { it.id } }
+    private fun stones(t: Stage) = t.piles.map { p -> (p.stones + t.flights.filter { it.to == p.cell }.flatMap { it.stones }).map { it.id } }
+
+    /** Board 16 after [moves] moves, everything at rest. */
+    private fun sixteen(moves: Int, senses: Senses = Silence) = Stage(Session(MapStore()), senses).sized().apply {
+        start("p15")
+        for (m in session.board.sol.take(moves)) {
+            drag(this, m)
+            repeat(80) { tick(1 / 60f) }
+        }
+    }
+
+    @Test
+    fun aTapOnUndoTakesBackOneMoveWhenItIsLetGo() {
+        val t = sixteen(3)
+        t.undoDown()
+        repeat(20) { t.tick(1 / 60f) }
+        assertEquals(3, t.session.moves.size)
+        t.undoUp()
+        assertEquals(2 to 1, t.session.moves.size to t.flights.size)
+        repeat(120) { t.tick(1 / 60f) }
+        assertEquals(2 to 0, t.session.moves.size to t.flights.size)
+    }
+
+    @Test
+    fun holdingUndoGoesOnUntilItIsLetGoOrNothingIsLeft() {
+        for (calm in listOf(false, true)) for (dt in listOf(1 / 60f, 1 / 120f, 0.013f, 0.05f)) {
+            val ear = Ear()
+            val t = sixteen(8, ear).apply { quiet = calm }
+            ear.heard.clear()
+            t.undoDown()
+            var time = 0f
+            val at = ArrayList<Float>()
+            while (time < 2.5f) {
+                val n = t.session.moves.size
+                t.tick(dt)
+                time += dt
+                if (t.session.moves.size < n) at += time
+                assertTrue(t.flights.size <= if (calm) 0 else 1)
+                assertEquals(dealt(t), stones(t))
+            }
+            assertEquals(0 to 8, t.session.moves.size to at.size)
+            at.forEachIndexed { i, s -> assertTrue(s - (0.35f + 0.22f * i) in -1e-4f..dt + 1e-4f, "move $i came at $s, frames of $dt") }
+            assertEquals(8 to 8, ear.heard.count { it == "STONE" } to ear.heard.count { it == "buzz" })
+        }
+        val t = sixteen(8)
+        t.undoDown()
+        t.until { session.moves.size == 3 }
+        repeat(5) { t.tick(1 / 60f) }
+        t.undoUp()
+        assertEquals(3 to 1, t.session.moves.size to t.flights.size, "a glide that has begun may land")
+        repeat(120) { t.tick(1 / 60f) }
+        assertEquals(3 to 0, t.session.moves.size to t.flights.size)
+    }
+
+    @Test
+    fun whateverTakesTheThumbAwayEndsTheHold() {
+        val ends = mapOf<String, Stage.() -> Unit>("slid off" to { undoCancel() }, "covered" to { cancel() }, "another size" to { resize(411f, 890f, 74f, 24f) })
+        for ((name, end) in ends) for ((before, left) in listOf(10 to 5, 30 to 4)) {
+            val t = sixteen(5)
+            t.undoDown()
+            repeat(before) { t.tick(1 / 60f) }
+            t.end()
+            repeat(60) { t.tick(1 / 60f) }
+            t.undoUp()
+            assertEquals(left, t.session.moves.size, "$name after $before frames")
+        }
+        for ((name, go) in mapOf<String, Stage.() -> Unit>("start again" to { restart() }, "another board" to { start("p4") })) {
+            val t = sixteen(5)
+            t.undoDown()
+            repeat(30) { t.tick(1 / 60f) }
+            t.go()
+            drag(t, t.session.board.sol[0])
+            repeat(60) { t.tick(1 / 60f) }
+            t.undoUp()
+            assertEquals(1, t.session.moves.size, name)
+        }
+    }
+
+    @Test
+    fun undoAndAPileAreNeverHeldTogether() {
+        val t = sixteen(4)
+        val m = t.session.board.sol[4]
+        t.down(t.at.x(m.cell), t.at.y(m.cell))
+        t.undoDown()
+        t.undoUp()
+        assertEquals(4 to m.cell, t.session.moves.size to t.thumb.held)
+        t.cancel()
+        t.undoDown()
+        repeat(30) { t.tick(1 / 60f) }
+        t.down(t.at.x(m.cell), t.at.y(m.cell))
+        t.undo()
+        assertEquals(3 to -1, t.session.moves.size to t.thumb.held)
+    }
+
+    @Test
+    fun theWinningMoveCanBeTakenBackByHolding() {
+        val t = Stage(Session(MapStore())).sized()
+        t.session.board.sol.forEach { drag(t, it) }
+        assertTrue(t.session.solved)
+        t.undoDown()
+        repeat(22) { t.tick(1 / 60f) }
+        t.undoUp()
+        repeat(200) { t.tick(1 / 60f) }
+        assertEquals(Phase.PLAY to t.session.board.sol.size - 1, t.phase to t.session.moves.size)
+    }
+
+    /** Pressed two frames before the board would be at rest. It waits: the move comes back, or if the thumb slides off, the board is finished. */
+    @Test
+    fun undoPressedAtTheLastMomentStillCounts() {
+        fun finished() = Stage(Session(MapStore())).sized().also { t -> t.session.board.sol.forEach { drag(t, it) } }
+        var rest = 0
+        finished().until { rest++; tick(1 / 60f); phase == Phase.HUSH }
+        for ((frames, slide) in listOf(6 to false, 25 to false, 6 to true)) {
+            val t = finished()
+            repeat(rest - 2) { t.tick(1 / 60f) }
+            t.undoDown()
+            repeat(frames) { t.tick(1 / 60f) }
+            if (slide) t.undoCancel() else t.undoUp()
+            repeat(20) { t.tick(1 / 60f) }
+            assertEquals(if (slide) Phase.HUSH to true else Phase.PLAY to false, t.phase to t.session.solved, "$frames frames, slid off $slide")
+        }
+    }
+
+    /** They are held up there by hand, because on a real board they land before the first is back. */
+    @Test
+    fun aRewindNeverHasMoreThanThreePilesInTheAir() {
+        val t = Stage(Session(MapStore())).sized().apply { start("p8") }
+        for (m in listOf(Move(3, 0), Move(13, 2), Move(0, 0), Move(10, 0))) drag(t, m)
+        for (f in t.flights) f.t = -99f
+        assertEquals(listOf(3, 13, 0, 10), t.flights.map { it.from })
+        t.undoDown()
+        repeat(22) { t.tick(1 / 60f) }
+        assertEquals(listOf(13 to false, 0 to false, 11 to true), t.flights.map { it.from to it.home })
+        assertEquals(dealt(t), stones(t))
+        repeat(13) { t.tick(1 / 60f) }
+        assertEquals(listOf(13 to false, 1 to true), t.flights.map { it.from to it.home })
+        assertEquals(dealt(t), stones(t))
+        repeat(60) { t.tick(1 / 60f) }
+        assertEquals(0 to 0, t.session.moves.size to t.flights.size)
+        assertEquals(dealt(t), stones(t))
+    }
+
+    @Test
+    fun aRewindGetsSofterButNeverUnderHalf() {
+        val levels = ArrayList<Float>()
+        val t = sixteen(9, object : Senses by Silence {
+            override fun play(note: Note, wait: Float) { levels += note.level }
+        })
+        levels.clear()
+        t.undoDown()
+        t.until { session.moves.isEmpty() }
+        assertEquals(9, levels.size)
+        levels.forEachIndexed { i, v -> assertEquals(0.025f * maxOf(0.5f, List(i) { 0.9f }.fold(1f, Float::times)), v, 1e-6f) }
     }
 
     @Test

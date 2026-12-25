@@ -3,10 +3,13 @@ package com.prosperincode.tarn.ui
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -49,6 +52,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -300,7 +304,7 @@ private fun DrawScope.note(on: Boolean) {
     if (!on) drawLine(INK, at(2.5f, 2.5f), at(17.5f, 17.5f), line, StrokeCap.Round)
 }
 
-/** One quiet control while playing, under the thumb. It warms and slowly pulses when no move is left. */
+/** One quiet control while playing, under the thumb. Held, it goes on taking back moves. It warms and slowly pulses when no move is left. */
 @Composable
 private fun Undo(clock: Clock, light: Light, foot: Dp, modifier: Modifier) {
     val stage = clock.stage
@@ -309,6 +313,7 @@ private fun Undo(clock: Clock, light: Light, foot: Dp, modifier: Modifier) {
     val stuck = stage.session.stuck
     val ink = inkOf(light)
     val reach = with(LocalDensity.current) { 65.dp.toPx() }
+    val presses = remember { MutableInteractionSource() }
     val halo = remember(ink, reach) { Brush.radialGradient(0.23f to ink, 1f to ink.copy(alpha = 0f), radius = reach) }
     Canvas(
         modifier.padding(bottom = foot + 16.dp).size(60.dp)
@@ -318,15 +323,42 @@ private fun Undo(clock: Clock, light: Light, foot: Dp, modifier: Modifier) {
                 drawCircle(halo, reach, alpha = 0.5f * stage.glow * (0.7f + 0.3f * sin(stage.time * 2.2f)))
             }
             .clip(CircleShape)
-            .clickable(enabled = any, role = Role.Button, onClick = stage::undo)
+            /* keys and screen readers come this way and take back one move. A touch is taken first by what is inside it */
+            .clickable(presses, LocalIndication.current, enabled = any, role = Role.Button, onClick = stage::undo)
             .semantics {
                 contentDescription = "Undo"
                 if (stuck) stateDescription = "No move is left"
+            }
+            .pointerInput(stage) {
+                awaitEachGesture {
+                    val down = awaitFirstDown().also { it.consume() }
+                    val press = PressInteraction.Press(down.position)
+                    if (stage.session.moves.isNotEmpty()) presses.tryEmit(press)
+                    stage.undoDown()
+                    while (true) {
+                        val c = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+                        if (c == null || c.isConsumed || off(c.position)) {
+                            stage.undoCancel()
+                            break
+                        }
+                        if (!c.pressed) {
+                            stage.undoUp()
+                            break
+                        }
+                    }
+                    presses.tryEmit(PressInteraction.Release(press))
+                }
             },
     ) {
         drawCircle(PLATE, 25.dp.toPx(), alpha = 0.34f)
         roundArrow(8.5.dp.toPx(), alpha = if (any) 0.82f else 0.24f, ink = ink)
     }
+}
+
+/** The thumb has slid 24 dp or more off the button. */
+private fun PointerInputScope.off(at: Offset): Boolean {
+    val far = 24.dp.toPx()
+    return at.x <= -far || at.y <= -far || at.x >= size.width + far || at.y >= size.height + far
 }
 
 /** Undo points back to the left. Start again is nearly a whole turn and points the other way, so the two never look alike. */

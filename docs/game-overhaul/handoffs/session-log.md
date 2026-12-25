@@ -2,6 +2,17 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 25 December 2026, second session: 004, hold undo to go back
+
+- **Did:** all steps. A tap on undo takes back one move when it is let go. Held, it takes the last move at 0.35 s and one more every 0.22 s, each gliding home low and leaving as the one before lands. Letting go, sliding 24 off the button, a sheet, or hiding the game ends it. The review's findings were settled in the same session.
+- **Differs from the task, each in `DECISIONS.md`:** the app's button keeps `clickable` (R12); a finished board waits while undo is pressed; on the web a touch that is taken away is no longer sent as a move.
+- **Checks:** before: 4,478 and 46. After: `node tests/run.js` 5,994 pass, `:shared:jvmTest` 54 pass, 0 failed. `make_motion.js`: the old eight runs are the same, three are new. Browser and an emulator of its own (Medium_Phone, Android 15, port 5600), TalkBack included: see `reviews/phase-reviews.md`.
+- **Not checked:** a real phone, how it feels in the hand, sound by ear, vibration, browsers other than Chromium, other Android versions. No test loads `shell.js`; its part was seen in the browser.
+- **Changed, not committed:** `game/js/kit.js`, `view.js`, `shell.js`; `tools/make_motion.js`; `data/motion.json`, `picture.json`; `tests/run.js`, new `tests/undo.js`; in `kmp`: `Stage.kt`, `Score.kt`, `MotionTest.kt`, `PlayTest.kt`, `TarnApp.kt`; `CLAUDE.md`, `README.md`, `docs/GAME_SPEC.md`, `docs/LOOK_MOTION_SOUND.md`, `docs/PORTING.md`; in `docs/game-overhaul`: `TRACKER.md`, `DECISIONS.md`, `RESEARCH_LOG.md`, task 005, `reviews/phase-reviews.md`, both files in `handoffs`.
+- **Good to know:** on a busy computer the emulator drops to 5 frames a second and shows "isn't responding" windows. Look at a screenshot before you believe a result, and wait until Tarn is in front before sending keys. Turning off Google Play services in the throwaway emulator helped most (`pm disable-user com.google.android.gms`). With `window.__hold = 1` the page can be stepped frame by frame in a slow browser. `uiautomator dump` does not work well on a screen that never rests.
+- **Left on the machine:** nothing running. The emulator was started read-only, so nothing in it was kept.
+- **Next:** 005.
+
 ## 25 December 2026: 002, Outlook
 
 - **Did:** all ten steps. `outlook.js` and `Outlook.kt` say whether a position can still be finished, and where the cairn can rest and which pieces matter on a board. The web's `early` switch uses it. `make_outlook.js` records 300 positions and 119 boards.

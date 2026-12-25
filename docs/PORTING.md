@@ -94,7 +94,7 @@ Ticked for the Android app, 24 December 2026. See `EVIDENCE.md`.
 - [x] Every daily, endless and bonus board in `boards.json` is solved by its `sol`. If you ported the generator, it makes the same boards.
 - [x] Side by side with `reference/film_one_board_30fps.mp4`, the moves, the pause and the release take the same time.
 - [x] The stills match in both lights, on a small phone (320 wide) and a tall one.
-- [x] Undo after every kind of move, 50 times in a row, leaves the board as it was.
+- [x] Undo after every kind of move, 50 times in a row, leaves the board as it was. Holding undo does the same, and stops the moment it is let go.
 - [x] Killing the app in the middle of a board brings back the same position. Killing it at any moment after the last move brings back the finished picture. `tests/phases.js` does this to the web game, `PlayTest` to the port.
 - [x] Drag and tap both work. Reduced motion shortens the release.
 - [ ] No frame over 16.7 ms in a minute of play on the cheapest phone you own. Android, on a Note 10 Lite: about one frame in 700 is late.

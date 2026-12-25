@@ -76,6 +76,8 @@ function record(key, rate, script, { light = 'dawn', quiet = false, screen = PHO
     move: (x, y) => g.move(x, y),
     up: () => g.up(),
     undo: () => g.undo(),
+    undoDown: () => g.undoDown(),
+    undoUp: () => g.undoUp(),
     restart: () => g.restart(),
     next: () => g.button('next'),
     again: () => g.button('again'),
@@ -232,6 +234,43 @@ const runs = [
       finish(o, 20);
     }, { screen: { w: 412, h: 915, top: 86, foot: 48 } }),
   ),
+  /* undo held: eight moves, until five are back. Let go in the middle of a glide, one tap, and
+     play goes on. Then held until nothing is left, and a little longer. The second time with less motion */
+  ...[false, true].map((quiet) =>
+    record('p15', quiet ? 2 : 1, (o) => {
+      const hold = (left) => {
+        o.act('undoDown');
+        while (o.g.hist.length > left) o.run(1);
+      };
+      o.run(60);
+      o.sol.slice(0, 8).forEach((m, i) => o.drag(m, i < 5 ? 40 : 4));
+      hold(3);
+      o.run(10);
+      o.act('undoUp');
+      o.run(60);
+      o.act('undoDown');
+      o.run(8);
+      o.act('undoUp');
+      o.run(50);
+      o.sol.slice(2, 6).forEach((m) => o.drag(m, 60));
+      hold(0);
+      o.run(60);
+      o.act('undoUp');
+      o.run(20);
+      o.drag(o.sol[0]);
+    }, { quiet }),
+  ),
+  /* undo held while a pile is still on a long way: it flies on while the move after it goes home, and then it is its own turn */
+  record('p14', 0, (o) => {
+    o.run(60);
+    [[0, 0], [28, 2], [27, 0], [29, 2], [25, 0]].forEach((m) => o.drag(m, 70));
+    o.drag([26, 3], 0);
+    o.drag([8, 3], 0);
+    o.act('undoDown');
+    o.run(75);
+    o.act('undoUp');
+    o.run(60);
+  }),
 ];
 /* the finished picture and the small one in the album, as handed to the hidden lake that draws them */
 const picture = (light, stones, w, h) => {

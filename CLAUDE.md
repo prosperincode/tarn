@@ -18,7 +18,7 @@ Read `docs/GAME_SPEC.md` before touching rules, `docs/LOOK_MOTION_SOUND.md` befo
 
 ## How to work
 
-- `node tests/run.js` must pass after any change to `rules.js`, `outlook.js`, `kit.js`, `view.js`, `levels.js` or `game.js`. It also runs `tests/outlook.js`, and `tests/phases.js`, which closes and reopens the game in every phase of a board.
+- `node tests/run.js` must pass after any change to `rules.js`, `outlook.js`, `kit.js`, `view.js`, `levels.js` or `game.js`. It also runs `tests/outlook.js`, `tests/phases.js`, which closes and reopens the game in every phase of a board, and `tests/undo.js`, which taps and holds undo.
 - In the browser, `window.__lab` drives the open game: `__lab.game.start('p5')`, `__lab.step(60)` to move time on by 60 frames, `__lab.paint()` to draw. Set `window.__hold = 1` before loading to stop the normal clock.
 - `__lab.game.gesture(move)` returns the thumb path for a move, so a script can play with real touches.
 - The files in `game/js` are plain scripts loaded in order by `index.html`. There is no build step.

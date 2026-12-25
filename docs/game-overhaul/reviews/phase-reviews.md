@@ -117,3 +117,42 @@ How each "accepted when" line was seen:
 Checks in section 12: timing in the `speed` build on an emulator of its own (Android 15), by a temporary log that is out of the code again (`git diff` on `androidApp` is empty). Numbers in the tracker and R11. The final app, a debug build, was played through board 1 by drag. The one line changed after that in `kmp` is a comment.
 Not looked at: a real phone, the final code as a `speed` build without the log, iPhone, browsers other than Chromium.
 Result: VERIFIED
+
+## 004, 25 December 2026
+
+Reviewer: fresh. A helper that had not seen the author's reasons, with a copy of the web game to try things in.
+Looked at: the whole change, the code round it and all tests. It ran `run.js`, `undo.js` and `make_motion.js` in its copy and put in 27 faults. Kotlin by reading only. No Gradle, emulator or browser.
+Findings, none a "must":
+
+| Grade | What | What became of it |
+|---|---|---|
+| Should | Undo pressed just before everything held still was lost, because the board went on to its release | Fixed in both: a finished board waits while undo is pressed. Tests in both. In `DECISIONS.md`, because the task said otherwise |
+| Should | No test ever reached the limit of three piles in the air | Fixed: a test in both languages with piles put in the air by hand |
+| Should | In no recorded run was another pile in the air when a rewind step came | Fixed: a third new run, on board 15 |
+| Could | On the web a `resize` that changed no size ended a hold | Fixed |
+| Could | One test could not fail | Replaced |
+| Could | Not tested: a picked pile, the end after the last move, how soft the notes get in Kotlin | Tests added |
+| Could | Constants open to all in `Stage`, an unused argument | Tidied |
+| Could | A mouse and a finger at once can end each other's hold | Left. In the tracker, for 018 |
+| Suspected | In the app, "hidden" relies on Android taking the touch away | Seen on the emulator: Home and the screen going off both end the hold, and nothing runs on afterwards |
+
+It agreed with keeping `clickable`. Of its 27 faults the tests caught 16, and 3 only change the recording. Of the 8 missed, 6 are caught by the tests added since. The other 2 are in `shell.js`, which no test loads; those paths were seen in the browser.
+The fixes made after the review were checked by both test commands, by putting faults in again, and in the browser and on the emulator, not by the reviewer again.
+
+How each "accepted when" line was seen:
+
+1. App: all eight old runs in `motion.json` are the same to the last digit and `MotionTest` replays them; a real tap took back one move. Browser: nothing on press, one move on release.
+2. Browser, with the page's clock stepped by hand at 60 frames a second: moves went back at 0.35, 0.58, 0.8, 1.02, 1.23, 1.47, 1.68 and 1.9 s, and after letting go not one more. Emulator, optimised build, real touches: 1.75 s took back seven, and 2.0 s all eight in both runs that kept their frame rate, one of them with no time lost. That letting go stops it within one frame is from the tests and the browser; on the emulator only that no later move went.
+3. The random test holds, taps, drags and hides in both languages, and compares stones with the rules after every step.
+4. Emulator: TalkBack on, real touches through the emulator's own touch screen. One touch put its focus on undo and took back nothing; a double tap took back one, three times out of three. Enter, Space, the pad's centre and the number pad's Enter each took back one with undo in focus. Also: double tap and hold rewinds.
+5. `MotionTest` compares 2,644 frames and 345 pictures in 11 runs.
+
+Checks in section 12:
+
+- **Brightness** over a full rewind, every second frame, before the review's fixes (which do not touch the light): the largest step was 0.18% at dawn and 0.14% by the moon, and at most 0.05% of the screen flickered. `EVIDENCE.md` allows 25%.
+- **Undo in flight, the winning move, restart:** on both. The winning move was taken back by tap and by hold while its pile was in the air, and play went on. In the browser also on the very last frame before the board rests.
+- **Slow frames:** a frame counts as 0.05 s at most, as always, so a rewind on a struggling device takes longer. On this busy computer some 2.0 s holds took back six or seven moves of eight.
+
+Worth knowing: `adb shell input` goes round TalkBack, so it says nothing about its gestures. Send `event mouse x y 0 1` to the emulator's console, in the pixels of the real display.
+Not looked at: a real phone, how the hold feels in the hand, sound by ear, vibration, browsers other than Chromium, Android versions other than 15, opening the boards sheet with a second finger in the app (tested in code and seen in the browser).
+Result: VERIFIED

@@ -42,19 +42,21 @@ class Pile(val cell: Int) {
         internal set
 }
 
-/** A pile in the air, skipping [places] cells in direction [dir], or gliding home after an undo. */
+/** A pile in the air, skipping [places] cells in direction [dir], or gliding home after an undo, in [glide] seconds. */
 class Flight internal constructor(
     val stones: List<Stone>,
     val from: Int,
     val to: Int,
     val dir: Int,
     val places: Int,
-    val home: Boolean,
+    internal val glide: Float = 0f,
     internal val sx: Float = 0f,
     internal val sy: Float = 0f,
     internal val z0: Float = 0f,
     val lean: Float = 0f,
 ) {
+    val home: Boolean get() = glide > 0
+
     /** Skips finished. */
     var skip = 0
         internal set
@@ -154,6 +156,11 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
     var turn = 0
         private set
     private var touching = false
+
+    /** Undo is pressed: for how long, and how many moves that has taken back. */
+    private var undoing = false
+    private var held = 0f
+    private var back = 0
     private var idle = 0f
     private var home: List<List<Stone>> = emptyList()
 
@@ -165,6 +172,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
 
     /** The screen's size, in dp. */
     fun resize(w: Float, h: Float, top: Float, foot: Float) {
+        undoing = false
         thumb.clear()
         flights.clear()
         marks.clear()
@@ -177,6 +185,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
     /** Lays out the board the session has open. One that was finished before the app was closed is back on its picture at once, without a sound. */
     private fun open() {
         val back = session.solved
+        undoing = false
         come = if (phase == Phase.KEEP && !quiet && !back) 1f else 0f
         home = deal(session.board, session.key.drop(1).toInt())
         phase = if (back) Phase.KEEP else Phase.PLAY
@@ -207,6 +216,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
 
     /** Takes back every move, or plays a finished board again. */
     fun restart() {
+        undoing = false
         if (phase != Phase.PLAY) return again()
         if (session.moves.isEmpty()) return
         session.restart()
@@ -215,8 +225,53 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         turn++
     }
 
-    /** The pile glides back to where it came from. The rules have already gone back, so nothing waits for it. */
+    /* ---------- undo ---------- */
+
+    /** Takes back one move at once, for a key or a screen reader. Not while the button is pressed. */
     fun undo() {
+        if (!undoing) takeBack()
+    }
+
+    /** The button goes down. A tap takes back one move when it is let go. Held, it takes back one after the other until it is let go. */
+    fun undoDown() {
+        if (undoing || touching || phase != Phase.PLAY || session.moves.isEmpty()) return
+        undoing = true
+        held = 0f
+        back = 0
+    }
+
+    fun undoUp() {
+        if (!undoing) return
+        undoing = false
+        if (back == 0) takeBack()
+    }
+
+    /** The thumb slid off the button, or the phone took the touch away. */
+    fun undoCancel() {
+        undoing = false
+    }
+
+    /** On the game's own clock, so it waits when the game does. */
+    private fun rewind(dt: Float) {
+        if (!undoing) return
+        held += dt
+        val late = held - HOLD - back * REWIND
+        if (late < 0) return
+        val m = session.undo() ?: return undoCancel()
+        thumb.clear()
+        idle = 0f
+        turn++
+        score.undo(back++)
+        if (session.moves.isEmpty()) undoing = false
+        finish(session.sim.land(m.cell, m.dir))
+        while (flights.size > 2) land(flights.removeAt(0), true)
+        /* the other piles stay in the air and go on bobbing. Only the stones are dealt again */
+        gather(session.board, home, session.moves).forEachIndexed { i, st -> piles[i].stones = st }
+        for (f in flights) piles[f.to].let { it.stones = it.stones.dropLast(f.stones.size) }
+        if (!quiet) glideHome(m, REWIND, late)
+    }
+
+    private fun takeBack() {
         if (phase != Phase.PLAY) return
         val m = session.undo() ?: return
         thumb.clear()
@@ -224,10 +279,17 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         settlePiles(false)
         turn++
         score.undo()
-        if (quiet) return
+        if (!quiet) glideHome(m, GLIDE, 0f)
+    }
+
+    /** The pile glides back to where it came from. The rules have already gone back, so nothing waits for it. [late]: seconds since it was due to leave. */
+    private fun glideHome(m: Move, seconds: Float, late: Float) {
         val pile = piles[m.cell]
         val to = session.sim.land(m.cell, m.dir)
-        flights += Flight(pile.stones, to, m.cell, m.dir, 1, home = true, z0 = seat(piles[to].stones, pile.stones)).also(::place)
+        flights += Flight(pile.stones, to, m.cell, m.dir, 1, seconds, z0 = seat(piles[to].stones, pile.stones)).also {
+            it.t = late / seconds
+            place(it)
+        }
         pile.stones = emptyList()
     }
 
@@ -246,6 +308,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
     /* ---------- touch ---------- */
 
     fun down(x: Float, y: Float) {
+        if (undoing) return
         idle = 0f
         if (phase == Phase.RELEASE && phaseTime > SKIP_AFTER) phaseTime = max(phaseTime, length)
         if (phase != Phase.PLAY || session.solved) return
@@ -268,6 +331,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
 
     /** The phone took the touch away, so it was not a move. */
     fun cancel() {
+        undoing = false
         touching = false
         thumb.clear()
     }
@@ -303,7 +367,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         val p = piles[m.cell]
         val x = at.x(m.cell)
         val y = at.y(m.cell)
-        flights += Flight(p.stones, m.cell, to, m.dir, sim[m.cell], home = false, p.dx, p.dy, p.lift, p.lean).also(::place)
+        flights += Flight(p.stones, m.cell, to, m.dir, sim[m.cell], sx = p.dx, sy = p.dy, z0 = p.lift, lean = p.lean).also(::place)
         piles = piles.toMutableList().also { it[m.cell] = Pile(m.cell) }
         water.drop(x, y, 0.8f)
         spray(x, y, 0.6f, false)
@@ -358,7 +422,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
             val t = if (f.t < 0.5f) 2 * f.t * f.t else 1 - (2 - 2 * f.t) * (2 - 2 * f.t) / 2
             f.x = lerp(x0, at.x(f.to), t)
             f.y = lerp(y0, at.y(f.to), t)
-            f.z = lerp(f.z0, 0f, t) + 4 * t * (1 - t) * u * 0.42f
+            f.z = lerp(f.z0, 0f, t) + 4 * t * (1 - t) * u * 1.4f * f.glide /* a quicker glide is a lower one */
             return
         }
         val q = f.skip + f.t
@@ -411,7 +475,9 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         if (come > 0) come = max(0f, come - dt / if (touching) 0.35f else 1.1f)
         else if (rise < 1) rise = min(1f, rise + dt / if (touching) 0.15f else 0.8f)
         if (phase == Phase.RELEASE) release()
-        if (phase == Phase.PLAY && session.solved && settled()) {
+        rewind(dt)
+        /* a finished board waits while undo is pressed, so whoever pressed it in time gets the move back */
+        if (phase == Phase.PLAY && session.solved && !undoing && settled()) {
             enter(Phase.HUSH)
             score.hush()
         }
@@ -443,7 +509,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         var i = 0
         while (i < flights.size) {
             val f = flights[i]
-            f.t += dt / if (f.home) 0.3f else SKIP
+            f.t += dt / if (f.home) f.glide else SKIP
             var landed = false
             while (f.t >= 1 && !landed) {
                 f.t -= 1
@@ -566,6 +632,13 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
     companion object {
         /** Seconds for one skip. */
         const val SKIP = 0.185f
+
+        /** Seconds for a pile to glide home after a single undo. */
+        private const val GLIDE = 0.3f
+
+        /** Seconds undo is held before it goes on by itself, and then from one move to the next. */
+        private const val HOLD = 0.35f
+        private const val REWIND = 0.22f
 
         /** Seconds into the release before a tap skips it, so the tap that finished the board never does. */
         private const val SKIP_AFTER = 1.2f
