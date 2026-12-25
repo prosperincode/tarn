@@ -2,6 +2,17 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 25 December 2026, fifth session: 003, pieces that matter, and end lines that are true
+
+- **Did:** all twelve steps. Daily, endless and bonus boards are made by new rules, by `maker.js` and `Generator.kt` alike. Every piece matters, and boards without moss mostly have two resting places or more. The end line says what is true. In the app boards are made on another thread, and the open one is saved whole. `make_data.js` writes the stored data, `tests/boards.js` judges it. The review's findings were settled in the same session.
+- **Differs from the task, each in `DECISIONS.md`:** each spire by itself must matter; quartz with spires has at most 10 stones; the Kotlin search keeps positions as numbers, because the slowest board first took 6.8 s, so the limit of 60,000 could stay; "Next" can wait too; a damaged save is mended off the main thread.
+- **Checks:** before: 7,567 and 68. After: `node tests/run.js` 8,281 pass, `:shared:jvmTest` 78 pass, 0 failed. Before the review also `node tests/light.js all`, 462 pass. 102 of 103 made boards are new; no path board changed. In `motion.json` and `picture.json` only the runs on made boards changed. Browser and an emulator of its own (Medium_Phone, Android 15, port 5600): see `reviews/phase-reviews.md` and R15.
+- **Not checked:** a real phone and how long a board takes there, "Next" while its board is still being made, sound by ear, vibration, TalkBack, late frames for this change, browsers other than Chromium, other Android versions.
+- **Changed, not committed:** `game/index.html`; `game/js/rules.js`, `outlook.js`, `kit.js`, `view.js`, `game.js`, `shell.js`, new `maker.js`; `tools/load.js`, `make_outlook.js`, new `make_data.js`; `data/boards.json`, `outlook.json`, `motion.json`, `picture.json`; `tests/run.js`, `ahead.js`, `light.js`, `outlook.js`, `phases.js`, new `boards.js`; in `kmp`: `Board.kt`, `Sim.kt`, `Outlook.kt`, `Generator.kt`, `Session.kt`, `TarnApp.kt`, `Sheet.kt`, `MainActivity.kt`, `GoldenTest.kt`, `OutlookTest.kt`, `AheadTest.kt`, new `SavedBoardTest.kt`; `CLAUDE.md`, `README.md`, `docs/GAME_SPEC.md`, `docs/PORTING.md`; in `docs/game-overhaul`: `TRACKER.md`, `DECISIONS.md`, `RESEARCH_LOG.md`, `reviews/phase-reviews.md`, both files in `handoffs`.
+- **Good to know:** settings and saves in the app are now in `shared_prefs/tarn2.xml`. To see a tile wait, build once with a `delay` in `Maker` in `TarnApp.kt`. A screen film started before the last move shows more than taps at a guess. The computer was very busy, and commands took several times as long as usual: run one heavy thing at a time.
+- **Left on the machine:** nothing running, apart from Gradle's own daemon. The emulator was started read-only, so nothing in it was kept.
+- **Next:** 007.
+
 ## 25 December 2026, fourth session: 006, count ahead, and an aim that holds
 
 - **Did:** all seven steps. While a pile is held or picked, each place it can land shows how tall the joined pile would be. Once there is a direction, the other axis must be 1.2 times as long to take over. The review's findings were settled in the same session.

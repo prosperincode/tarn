@@ -86,6 +86,31 @@ const TarnRules = (() => {
       return String.fromCharCode.apply(null, this.c) + this.wh;
     }
   }
+  /* the stored answer is legal and finishes the board */
+  function answered(s) {
+    const v = new Sim(s);
+    return s.sol.every((m) => v.legal(m) && v.apply(m) >= 0) && v.solved();
+  }
+  /* a board that was saved is still one that can be played. A damaged save may hold anything */
+  function whole(s) {
+    const cell = (i) => Number.isInteger(i) && i >= 0 && i < s.c.length;
+    try {
+      return (
+        s.w * s.h === s.c.length &&
+        s.c.length <= 30 &&
+        s.c.every((v) => Number.isInteger(v) && v >= 0) &&
+        s.c.reduce((a, b) => a + b) <= 15 &&
+        [s.w, s.h].every((v) => Number.isInteger(v) && v > 0) &&
+        (s.rock || []).every((i) => cell(i) && !s.c[i]) &&
+        [s.root, s.white].every((i) => i === undefined || (cell(i) && s.c[i] > 0)) &&
+        (s.ring === undefined || cell(s.ring)) &&
+        (s.ends === undefined || (Number.isInteger(s.ends) && s.ends >= 0)) &&
+        answered(s)
+      );
+    } catch (e) {
+      return false;
+    }
+  }
   /* depth-first search. want: only accept a finish on this place. Gives up after cap positions */
   function solve(sim, cap = 60000, want = -1) {
     const seen = new Set();
@@ -205,5 +230,5 @@ const TarnRules = (() => {
         .map(to);
     return o;
   }
-  return { Sim, solve, make, trim, D };
+  return { Sim, solve, make, trim, answered, whole, D };
 })();

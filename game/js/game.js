@@ -1,6 +1,9 @@
 'use strict';
 registerGame({
   id: 'tarn',
+  /* the name its saves are kept under. The 2: since December 2026 boards are made in another way, so what was saved under tarn belongs to
+     boards that are no longer made */
+  saves: 'tarn2',
   name: 'Tarn',
   hook: 'A pile of stones skips as far as it is tall. Bring them all to rest in one cairn.',
   bg: '#5b7288',
@@ -13,6 +16,7 @@ registerGame({
   lightNames: { dawn: 'First light', moon: 'Moonrise' },
   art: TarnArt,
   Sim: TarnRules.Sim,
+  whole: TarnRules.whole,
   question: TarnOutlook.question,
   levels: TARN_LEVELS,
   hero: 6,
@@ -20,39 +24,8 @@ registerGame({
   create: function (o) {
     return new Tarn(this, o);
   },
-  make(k, n) {
-    const e = k === 'd' ? { n: 9 + (n % 3) } : { n: Math.min(13, 7 + ((n * 3) % 5) + Math.min(2, Math.floor(n / 8))) },
-      r = seeded(n * 17 + (k === 'd' ? 5 : k === 'b' ? 900001 : 70001)),
-      t = r.int(0, 5);
-    if (t === 1) e.root = 1;
-    if (t === 2) e.white = 1;
-    if (t === 3) e.rock = 3;
-    if (t === 4) {
-      e.white = 1;
-      e.rock = 2;
-    }
-    /* take the first board on which always building the biggest pile does not work */
-    let last = null;
-    for (let q = 0; q < 40; q++) {
-      const s = TarnRules.make(n * 101 + q * 7919 + (k === 'd' ? 0 : k === 'b' ? 5000011 : 900007), e);
-      if (!s) continue;
-      last = s;
-      let wins = 0;
-      for (let g = 0; g < 6; g++) {
-        const v = new TarnRules.Sim(s),
-          p = seeded(g + 3);
-        for (;;) {
-          const m = v.moves();
-          if (!m.length || v.solved()) break;
-          const b = Math.max(...m.map((z) => v.gain(z)));
-          v.apply(p.pick(m.filter((z) => v.gain(z) === b)));
-        }
-        wins += v.solved();
-      }
-      if (!wins) return TarnRules.trim(s);
-    }
-    return last && TarnRules.trim(last);
-  },
+  make: TarnMaker.make,
+  making: TarnMaker.making,
   thumb(ctx, W, H) {
     TarnArt.keep(ctx, W, H, {
       stones: [4, 9, 14, 23, 31].map((id, i) => ({ id, kind: i === 4 ? 1 : 0, s: 1.05 - i * 0.06, dx: i % 2 ? 0.03 : -0.03 })),

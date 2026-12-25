@@ -236,3 +236,42 @@ Checks in section 12:
 
 Not looked at: a real phone, how the aim feels in the hand, whether players use the sums (009 asks people), late frames for this change, sound by ear, vibration, TalkBack, browsers other than Chromium, Android versions other than 15.
 Result: VERIFIED
+
+## 003, 25 December 2026
+
+Reviewer: fresh. A helper that had not seen the author's reasons, with a copy of the project to try things in.
+Looked at: the whole change and the code round it. It made 1,041 boards in both languages and compared them, answers and all; compared 700 random charts, with limits from 0 to 20,000, and 40,000 damaged saves; remade all stored data in its copy (the same to the byte); and put in 25 faults. Kotlin was run from the classes already compiled. No Gradle, emulator, browser or stills.
+Findings, none a "must":
+
+| Grade | What | What became of it |
+|---|---|---|
+| Should | `make_data.js` kept the old lost games in `golden.json` when a rule changed, though it says to run it then | Fixed: they are made again when one no longer ends as it is written. Tried with the quartz rule taken out |
+| Should | `makeBoard` could return another board after `goOn` had said no, 19 times in 2,142. Nothing in the app says no today, so no player could meet it | Fixed in `Generator.kt`: once stopped, always null. `GoldenTest` stops `e16` at every moment |
+| Should | `tests/boards.js` took its limits from the maker it judges, and did not see it if moss or spires were never given | Fixed: its own limits, and a least number of boards with each piece |
+| Should or could | The class `Maker` in `TarnApp.kt` (waiting, forgetting, a late board) has no test. Read through, no fault found | Left, in the tracker. Seen by hand on the emulator, below |
+| Could | The 4 ms a frame on the web was not guarded by a test | Fixed in `phases.js`, with a clock that goes on each time it is read |
+| Could | The way out when nothing can be counted was never used by any board or test | Tested on the web on four boards. In Kotlin only read |
+| Could | In the app the sound switch starts afresh with the new store | Left. Nothing is released; in `DECISIONS.md` |
+| Could | Bonus board 2,147,483,647 differs between the languages | Left. Nobody gets there |
+
+Of its 25 faults the tests caught 16. Two of the other nine change no stored board. The remaining seven come down to what the table says; the fixes were tried against three of them (4,000 ms a frame, a chart never put down, a saved `ends` not judged) and all three were caught. "No spires", "no moss" and "0 instead of 0.1" were not put in again.
+The fixes made after the review were checked by both test commands and the three faults, not by the reviewer again, and not on the emulator: they change no board and nothing the app does.
+
+How each "accepted when" line was seen:
+
+1. `tests/boards.js`: all 103. 18 of the 86 boards without moss have one place, where 28 are allowed.
+2. `run.js` and `GoldenTest` against the same file, and the reviewer's 1,041 boards.
+3. Every stored board's answer is played. Its end line is asked for each number of places found and compared with a full search. In Kotlin the count is compared on all 103, the sentence on examples.
+4. `GoldenTest`, 1 to 200, with sizes and every fifth.
+5. Emulator, `speed` build: the slowest of 103 boards took 931 ms cold, off the main thread (R15). Opening the app on a saved made board makes nothing: `SavedBoardTest` and `phases.js`, where making fails the test. On the emulator, another board put into the save was the one that opened.
+6. "Again" and opening: the same tests. Next: on the emulator it opened a board already made. Other tiles: with a build in which every board took 3 s longer, the tile stayed dimmed, the sheet went on scrolling, and a second tile did nothing. A tile tapped just before the sheet was closed did not open afterwards; that was tried once, and nobody saw the tap arrive.
+
+Checks in section 12:
+
+- **Played by touch, sent by a script:** `e1`, `e4`, `e11`, `e31` and the daily of 25 December 2026 in the browser at 390 x 844; `e31`, `e32` and `e33` to the end on the emulator, going on with Next. End lines were right each time.
+- **Were the spires in the way?** On the stored answers of these boards, no. In the daily a pile of two could not go up past a spire after the first move. In random games a spire closes a move in 48% of games. See R15: whether a player feels it is a question for 009.
+- **Undo, restart, a kill and a new start** on made boards: the same move came back, in the browser and on the emulator. A damaged and a missing board were made again with the moves kept.
+- **Numbers on each other,** as in R14: none in 207,424 pictures at each of three sizes.
+
+Not seen: "Next" while its board is still being made. The next board was always ready first, even in the slow build; that part is only read. Not looked at: a real phone, how long a board takes there, sound by ear, TalkBack, late frames for this change, browsers other than Chromium, Android versions other than 15, iPhone.
+Result: VERIFIED

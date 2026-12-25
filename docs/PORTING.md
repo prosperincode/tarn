@@ -84,24 +84,25 @@ Translating the code is quick now. Matching the feel is not, because someone has
 3. **Rounding.** `| 0` cuts towards zero. `Math.floor` does not.
 4. **Time.** Springs use the real time step. Anything that says "per call" must run 60 times a second whatever the screen does.
 5. **Sorting.** The code relies on equal items keeping their order.
-6. **The daily.** The code builds it from the date with whole-number rules, so every platform should get the same board. Check with `data/boards.json`.
+6. **The daily.** The code builds it from the date with whole-number rules, so every platform should get the same board. Check with `data/boards.json`. How much work a board may be is counted in positions, so both the order of the search and the counting must be the same.
+7. **Making a board takes time.** Up to a second on a slow phone the first time. The port makes boards on another thread and saves the open one whole. In the Kotlin search a position is two numbers in flat arrays: with an object for each position the slowest board took several times as long, because the phone was busy collecting them (R15 in `game-overhaul/RESEARCH_LOG.md`).
 
 ## How to know the port is done
 
 Ticked for the Android app, 24 December 2026. See `EVIDENCE.md`.
 
 - [x] The random numbers, all 16 path boards and all dead ends in `golden.json` match. `tests/reference_port.py` shows how to read the file.
-- [x] Every daily, endless and bonus board in `boards.json` is solved by its `sol`. If you ported the generator, it makes the same boards.
+- [x] Every daily, endless and bonus board in `boards.json` is solved by its `sol`. If you ported the generator, it makes the same boards. `tests/boards.js` holds them to the rules of quality, `OutlookTest` and `GoldenTest` in the port.
 - [x] Side by side with `reference/film_one_board_30fps.mp4`, the moves, the pause and the release take the same time.
 - [x] The stills match in both lights, on a small phone (320 wide) and a tall one.
 - [x] Undo after every kind of move, 50 times in a row, leaves the board as it was. Holding undo does the same, and stops the moment it is let go.
 - [x] The light holds once a board is lost, and going on brings the ring round undo. `tests/light.js` checks it on the web, `LightTest` in the port. Working it out never makes a frame wait.
 - [x] While a pile is held or picked, every landing shows the height after the move, no number lies on another, and a thumb near a diagonal keeps its direction. `tests/ahead.js` checks it on the web, `AheadTest` in the port.
-- [x] Killing the app in the middle of a board brings back the same position. Killing it at any moment after the last move brings back the finished picture. `tests/phases.js` does this to the web game, `PlayTest` to the port.
+- [x] Killing the app in the middle of a board brings back the same position. Killing it at any moment after the last move brings back the finished picture. `tests/phases.js` does this to the web game, `PlayTest` to the port. Opening it on a made board makes no board: `SavedBoardTest`.
 - [x] Drag and tap both work. Reduced motion shortens the release.
 - [ ] No frame over 16.7 ms in a minute of play on the cheapest phone you own. Android, on a Note 10 Lite: about one frame in 700 is late.
 
-`golden.json`: `rng` has the first numbers for six seeds. `paths` has, for each board, the state before the first move and after each one, with the number of legal moves. `deadEnds` has random games that ended with no move left. `outlook.json`: `asked` has positions as a board's key and the moves played, whether they can still be finished (`null`: not known after 20,000 positions) and how many positions that took; `charts` has every resting place of every stored board.
+`golden.json`: `rng` has the first numbers for six seeds. `paths` has, for each board, the state before the first move and after each one, with the number of legal moves. `deadEnds` has random games that ended with no move left. `boards.json` has the first 31 days of 2027, 60 endless and 12 bonus boards. `node tools/make_data.js` writes these files. `outlook.json`: `asked` has positions as a board's key and the moves played, whether they can still be finished (`null`: not known after 20,000 positions) and how many positions that took; `charts` has every resting place of every stored board; `own` is a board that is only in this file, because it is too large to search to the end.
 
 ## Before you ship
 

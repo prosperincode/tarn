@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
@@ -77,6 +78,7 @@ import com.prosperincode.tarn.game.Settings
 import com.prosperincode.tarn.game.Stage
 import com.prosperincode.tarn.picture.LakePainter
 import com.prosperincode.tarn.picture.Light
+import com.prosperincode.tarn.rules.Board
 import com.prosperincode.tarn.rules.Outlook
 import com.prosperincode.tarn.rules.Sim
 import com.prosperincode.tarn.sound.Senses
@@ -86,8 +88,10 @@ import com.prosperincode.tarn.ui.res.instrument_sans_regular
 import com.prosperincode.tarn.ui.res.instrument_sans_semibold
 import com.prosperincode.tarn.ui.res.marcellus_regular
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -145,11 +149,21 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
     val faces = Faces(FontFamily(Font(Res.font.marcellus_regular)), FontFamily(Font(Res.font.instrument_sans_regular), Font(Res.font.instrument_sans_semibold, FontWeight.SemiBold)))
     val studio = rememberStudio(faces.serif)
     val prints = remember(studio) { Prints(studio) }
+    val maker = remember(session) { Maker(session, scope) }
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     val top = insets.calculateTopPadding()
     val foot = insets.calculateBottomPadding()
     var over by remember { mutableStateOf(Over.NOTHING) }
-    val close = { over = Over.NOTHING }
+    /* a player who goes elsewhere no longer waits for a board */
+    val go = { to: Over ->
+        maker.forget()
+        over = to
+    }
+    val close = { go(Over.NOTHING) }
+    val again = {
+        maker.forget()
+        stage.restart()
+    }
     stage.quiet = quiet
 
     Box(Modifier.fillMaxSize().background(plain(light)), Alignment.TopCenter) {
@@ -164,7 +178,7 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
             Box(if (over == Over.NOTHING) Modifier.fillMaxSize() else Modifier.fillMaxSize().clearAndSetSemantics { }) {
                 Lake(clock, stage.at, light, faces.serif)
                 Touch(clock)
-                Bar(faces.serif, top, { stage.cancel(); over = Over.BOARDS }, stage::restart, sound) {
+                Bar(faces.serif, top, { stage.cancel(); go(Over.BOARDS) }, again, sound) {
                     sound = !sound
                     settings.sound = sound
                 }
@@ -172,8 +186,11 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
                     Phase.PLAY -> Undo(clock, light, foot, Modifier.align(Alignment.BottomCenter))
                     Phase.HUSH, Phase.RELEASE -> Unit
                     Phase.KEEP -> {
-                        End(clock, light, faces, foot, Modifier.align(Alignment.BottomCenter)) { over = Over.PICTURE }
-                        MakeAhead(session, listOf(session.following))
+                        End(
+                            clock, light, faces, foot, Modifier.align(Alignment.BottomCenter), waiting = maker.wanted != null,
+                            again = again, next = { maker.open(session.following, stage::next) }, picture = { go(Over.PICTURE) },
+                        )
+                        MakeAhead(maker, listOf(session.following))
                     }
                 }
             }
@@ -181,12 +198,14 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
                 Over.NOTHING -> Unit
                 Over.BOARDS -> {
                     val album = remember { session.album(today()) }
-                    MakeAhead(session, listOf(album.days[0], album.endless[0], album.newBonus))
+                    MakeAhead(maker, listOf(album.days[0], album.endless[0], album.newBonus))
                     BoardsSheet(
-                        album, session.key, light, prints, faces, maxWidth, foot,
+                        album, session.key, maker.wanted, light, prints, faces, maxWidth, foot,
                         open = { key ->
-                            stage.start(key)
-                            close()
+                            maker.open(key) {
+                                stage.start(key)
+                                close()
+                            }
                         },
                         choose = {
                             settings.light = it
@@ -203,12 +222,49 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
     }
 }
 
-/** Working out a new board takes a moment, so it is done on another thread before the player can ask for it. */
-@Composable
-private fun MakeAhead(session: Session, keys: List<String>) {
-    LaunchedEffect(session, keys) {
-        for (key in keys) if (key[0] != 'p') withContext(Dispatchers.Default) { Session.boardOf(key) }?.let { session.prepared(key, it) }
+/**
+ * Makes boards on another thread, because one can take a second or more on a slow phone. Everything else happens on the main thread, which
+ * is the one [scope] uses.
+ */
+private class Maker(private val session: Session, private val scope: CoroutineScope) {
+    /** Boards that are being made, so that none is made twice. */
+    private val going = HashMap<String, Deferred<Board?>>()
+    private var job: Job? = null
+
+    /** The board the player waits for. */
+    var wanted by mutableStateOf<String?>(null)
+        private set
+
+    suspend fun make(key: String) {
+        if (session.ready(key)) return
+        val board = going.getOrPut(key) { scope.async(Dispatchers.Default) { Session.boardOf(key) } }.await()
+        going -= key
+        if (board != null) session.prepared(key, board)
     }
+
+    /** Runs [open] at once if the board with this [key] is there, and otherwise as soon as it is. While the player waits for one, asking again changes nothing. */
+    fun open(key: String, open: () -> Unit) {
+        if (wanted != null) return
+        if (session.ready(key)) return open()
+        wanted = key
+        job = scope.launch {
+            make(key)
+            wanted = null
+            open()
+        }
+    }
+
+    /** The player no longer waits. The board is still made to the end, and is there the next time. */
+    fun forget() {
+        job?.cancel()
+        wanted = null
+    }
+}
+
+/** The boards the player is likely to ask for next. */
+@Composable
+private fun MakeAhead(maker: Maker, keys: List<String>) {
+    LaunchedEffect(maker, keys) { for (key in keys) maker.make(key) }
 }
 
 /**
@@ -401,7 +457,9 @@ private fun DrawScope.roundArrow(r: Float, again: Boolean = false, alpha: Float 
 }
 
 @Composable
-private fun End(clock: Clock, light: Light, faces: Faces, foot: Dp, modifier: Modifier, picture: () -> Unit) {
+private fun End(
+    clock: Clock, light: Light, faces: Faces, foot: Dp, modifier: Modifier, waiting: Boolean, again: () -> Unit, next: () -> Unit, picture: () -> Unit,
+) {
     val stage = clock.stage
     val ink = inkOf(light)
     /* they fade in, and wait a moment so a quick tap on undo does not land on one of them */
@@ -417,12 +475,15 @@ private fun End(clock: Clock, light: Light, faces: Faces, foot: Dp, modifier: Mo
     ) {
         BasicText(stage.session.endLine(), style = TextStyle(ink, 19.sp, fontFamily = faces.serif, textAlign = TextAlign.Center))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Choice("Again", ink, PLATE.copy(alpha = 0.6f), faces, Modifier.weight(1f)) { if (ready()) stage.again() }
-            Choice("Next", PLATE, ink, faces, Modifier.weight(1f)) { if (ready()) stage.next() }
+            Choice("Again", ink, PLATE.copy(alpha = 0.6f), faces, Modifier.weight(1f)) { if (ready()) again() }
+            Choice("Next", PLATE, ink, faces, Modifier.weight(1f).waiting(waiting)) { if (ready()) next() }
             Choice("Picture", ink, PLATE.copy(alpha = 0.6f), faces, Modifier.weight(1f)) { if (ready()) picture() }
         }
     }
 }
+
+/** A button whose board is not there yet: a little dimmed, and a screen reader says why. */
+internal fun Modifier.waiting(on: Boolean): Modifier = if (on) alpha(0.55f).semantics { stateDescription = "One moment" } else this
 
 @Composable
 private fun Choice(text: String, ink: Color, plate: Color, faces: Faces, modifier: Modifier, act: () -> Unit) {

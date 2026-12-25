@@ -174,7 +174,7 @@ class AheadTest {
     fun aCountStepsAsideForTheNumberOfASkip() {
         var aside = 0
         var lower = 0
-        for (key in listOf("d20270122", "e59", "b9")) for (game in 0..4) {
+        for (key in listOf("d20270105", "e38", "e47")) for (game in 0..4) {
             val stage = open(key, small)
             val sim = stage.session.sim
             val r = Rng(game + 5L)
@@ -206,7 +206,7 @@ class AheadTest {
     @Test
     fun aCountDoesNotJumpWhileItsPileIsPulled() {
         val sides = HashSet<Pair<Boolean, Int>>()
-        for (key in listOf("d20270122", "e59", "e52", "b9", "p13")) for (game in 0..2) {
+        for (key in listOf("d20270105", "d20270117", "e32", "e38", "e47", "p13")) for (game in 0..2) {
             val stage = open(key, small)
             val sim = stage.session.sim
             val w = stage.session.board.w
@@ -249,9 +249,9 @@ class AheadTest {
         assertEquals(setOf(false to 0, false to 1, true to 0, true to -1), sides, "last column to side")
         /* beside its pile, and pulled that way: it stands on the other side from the start */
         for ((key, moves, m) in listOf(
-            Triple("d20270113", listOf(Move(4, 2), Move(2, 1), Move(5, 2), Move(3, 1), Move(11, 1), Move(13, 2)), Move(12, 0)),
-            Triple("e5", listOf(Move(23, 2), Move(22, 2), Move(17, 2)), Move(16, 0)),
-            Triple("d20270117", listOf(Move(4, 0), Move(1, 0)), Move(2, 2)),
+            Triple("e47", listOf(Move(22, 2), Move(13, 1)), Move(17, 0)),
+            Triple("d20270127", listOf(Move(8, 0), Move(13, 0)), Move(9, 2)),
+            Triple("e40", listOf(Move(9, 2), Move(19, 3), Move(7, 3), Move(3, 1)), Move(11, 2)),
         )) {
             val stage = open(key, small, moves)
             assertEquals(moves.size, stage.session.moves.size)

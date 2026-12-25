@@ -15,7 +15,7 @@ This describes what the game does. The code in `game/js` is the final word where
 | `white` | Cell of the pile whose top stone is quartz. Nothing may land on it. The quartz travels with its pile |
 | `ring` | The only cell where the final cairn may stand |
 | `sol` | One stored answer, as moves |
-| `ends` | How many different cells the cairn can finish on. Used by the end line |
+| `ends` | How many different cells the cairn can finish on, or 0 if nobody has counted them. Used by the end line |
 
 Missing fields mean the board does not have that thing.
 
@@ -80,14 +80,15 @@ A **move** is `[cell, direction]`. Directions: 0 right, 1 down, 2 left, 3 up.
 | `ends` is 1 | The only place it could rest |
 | All found | Every resting place found: *N* |
 | Some found | Resting places found: *n* of *N* |
-| Not known, first time | Come back and rest it somewhere else |
-| Not known, later | It has rested in *n* places |
+| `ends` is 0: nobody has counted | Resting places found: *n* |
 
 ## The boards sheet
 
 Today's board, the 16 path boards, endless boards, two lights (colour sets) and a bonus board. Finished boards show their picture, so the sheet is also the album. Nothing is locked: any path board can be opened at any time.
 
 The daily uses the phone's own date. The sheet says "The same board for everyone. A day you miss is only a day you missed."
+
+In the app, a board that is not there yet is made while the sheet stays: its tile is a little dimmed and a second tap on any tile changes nothing. "Next" waits in the same way. Going elsewhere ends the wait. Today's board, the next endless and the next bonus board are made as soon as the sheet opens, and the board after this one as soon as the finished picture stands. On the web the next board is made in the same moment, 4 ms a frame; opening any other tile there makes it on the spot and can hold the page up for a moment.
 
 Buttons marked **AD** are placeholders and give the reward at once.
 
@@ -101,12 +102,14 @@ A finished board can be saved as a 1080 × 1350 picture, redrawn from a few save
 
 | Key | Value |
 |---|---|
-| `calm.tarn.now` | `{key, hist, over}`: the open board and its moves. Written after every move. `over` is only a note: whether a board is finished is always worked out from its moves. A key that names no board opens the first path board |
-| `calm.tarn.done` | For each finished board: `ways` (every different finish found), `keep` (the numbers that redraw its picture), `best`, `fresh` |
-| `calm.tarn.far` | Highest endless board finished |
-| `calm.tarn.light`, `calm.tarn.own.<light>` | Light in use, and lights owned |
-| `calm.tarn.bonus` | Bonus boards given so far |
+| `calm.tarn2.now` | `{key, hist, over, board}`: the open board and its moves. Written after every move. `board` is there for daily, endless and bonus boards only: the whole board as it was made, so that opening the game or playing it again never makes it anew. If it is missing or damaged, the board is made from its key. `over` is only a note: whether a board is finished is always worked out from its moves. A key that names no board opens the first path board |
+| `calm.tarn2.done` | For each finished board: `ways` (every different finish found), `keep` (the numbers that redraw its picture), `best`, `fresh` |
+| `calm.tarn2.far` | Highest endless board finished |
+| `calm.tarn2.light`, `calm.tarn2.own.<light>` | Light in use, and lights owned |
+| `calm.tarn2.bonus` | Bonus boards given so far |
 | `calm.muted`, `calm.prefs`, `calm.log` | Sound, the four switches, the play log |
+
+The 2 in `tarn2`: since December 2026 made boards are other boards. What was saved under `calm.tarn.` belongs to the old ones. It is left where it is and not read. In the app the preferences are called `tarn2` for the same reason, and `now` is one line: `key, 0 or 1, the board, the moves`.
 
 ## Switches
 
@@ -121,4 +124,20 @@ These are experiments, shown only when `APP.dev` is true. The defaults are what 
 
 ## Random numbers and new boards
 
-`seeded(seed)` in `kit.js` is a 32-bit xorshift. `game.make(kind, n)` in `game.js` builds a daily, endless or bonus board: it makes boards that are solvable by construction, lets a greedy bot try each one, and keeps the first where always taking the biggest gain fails.
+`seeded(seed)` in `kit.js` is a 32-bit xorshift. `maker.js` makes a daily, endless or bonus board from its number, the same on every device (`game.make(kind, n)`).
+
+**Sizes, in stones.** Daily: 8 to 10. Endless: 7 or 8 up to board 10, up to 9 until 20, up to 10 until 30, up to 11 from there. Every fifth endless board has 7 or 8. Bonus board *n* is as large as endless board 19 + *n*. With spires at most 9, with spires and quartz at most 10.
+
+**Pieces.** The number also decides the kind: plain, mossy pile, quartz, spires (three wanted), or quartz with spires (two wanted).
+
+**A board is taken when all of this is true,** tried in this order, up to 24 tries:
+
+1. It can be finished: it is made by taking a finished cairn apart.
+2. Always building the tallest pile fails.
+3. Everything that can happen on it has been looked at, within 20,000 positions.
+4. Each piece changes the moves in at least a tenth of the positions. This holds for each spire by itself.
+5. Without moss, the cairn can rest in two places or more.
+
+If no try passes the fifth, the one with most places is taken. **Spires** come last, one at a time, on empty cells that some pile can skip across; one that does not matter enough, or makes the board impossible, is taken away again. If none can stand, the board goes without.
+
+**The work has a limit** of 60,000 positions for one board. It is counted, never timed, so a slow phone makes the same board as a fast one. `tests/boards.js` holds every stored board to these rules.

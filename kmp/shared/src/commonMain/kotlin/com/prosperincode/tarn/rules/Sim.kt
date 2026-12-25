@@ -42,7 +42,7 @@ class Sim private constructor(
         val to = y * board.w + x
         if (c[to] == 0 || to == white) return NONE
         val step = DX[dir] + DY[dir] * board.w
-        for (k in 1 until q) if (cell + step * k in board.rock) return NONE
+        for (k in 1 until q) if (board.wall ushr (cell + step * k) and 1 != 0) return NONE
         return to
     }
 
@@ -85,7 +85,7 @@ class Sim private constructor(
 
     /**
      * The position, packed. Boards have at most 30 cells and 15 stones, so four bits do for each cell and five for the quartz:
-     * 16 cells in [Key.a], 14 and the quartz in [Key.b].
+     * 16 cells in [Key.a], and the quartz and 14 cells in [Key.b].
      */
     internal fun key(): Key {
         require(c.size <= 30) { "a board has at most 30 cells" }
@@ -94,11 +94,19 @@ class Sim private constructor(
         var stones = 0
         for (i in c.indices) {
             stones += c[i]
-            if (i < 16) a = a shl 4 or c[i].toLong() else b = b shl 4 or c[i].toLong()
+            if (i < 16) a = a or (c[i].toLong() shl 4 * i) else b = b or (c[i].toLong() shl 4 * i - 59)
         }
         require(stones <= 15) { "a board has at most 15 stones" }
-        return Key(a, b shl 5 or (white + 1).toLong())
+        return Key(a, b or (white + 1).toLong())
     }
 
     internal data class Key(val a: Long, val b: Long)
+
+    /** Becomes the position whose [key] is [a] and [b]. How it came about is not in there. */
+    internal fun load(a: Long, b: Long) {
+        for (i in c.indices) c[i] = ((if (i < 16) a ushr 4 * i else b ushr 4 * i - 59) and 15).toInt()
+        white = (b and 31).toInt() - 1
+        note = 0
+        last = NONE
+    }
 }

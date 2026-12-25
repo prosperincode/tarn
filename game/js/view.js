@@ -525,7 +525,8 @@ class Tarn extends Show {
     const d = this.done[this.key],
       n = d ? d.ways.length : 1,
       t = this.spec.ends;
-    if (!t) return n > 1 ? `It has rested in ${n} places` : 'Come back and rest it somewhere else';
+    /* 0: nobody has counted them, so only what was found is said */
+    if (!t) return `Resting places found: ${n}`;
     return t === 1 ? 'The only place it could rest' : n >= t ? `Every resting place found: ${t}` : `Resting places found: ${n} of ${t}`;
   }
   gesture(m) {

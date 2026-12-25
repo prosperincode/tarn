@@ -13,10 +13,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
 import com.prosperincode.tarn.game.Session
 import com.prosperincode.tarn.game.Settings as Choices
 import com.prosperincode.tarn.game.Store
+import com.prosperincode.tarn.rules.Board
 import com.prosperincode.tarn.ui.TarnApp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private var quiet by mutableStateOf(false)
@@ -26,12 +31,20 @@ class MainActivity : ComponentActivity() {
         /* the lake runs under the phone's own strips, so their icons are always light */
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
-        val store = PrefsStore(getSharedPreferences("tarn", Context.MODE_PRIVATE))
-        val session = Session(store)
-        val choices = Choices(store)
+        /* the 2: since December 2026 boards are made in another way, and what is saved under "tarn" belongs to boards that are no longer made */
+        val store = PrefsStore(getSharedPreferences("tarn2", Context.MODE_PRIVATE))
         speaker = Speaker(applicationContext)
         /* the volume keys change the game, not the ringer */
         volumeControlStream = AudioManager.STREAM_MUSIC
+        val unmade = Session.unmade(store)
+        /* a damaged save. The window stays as plain as the lake's water until its board has been made again */
+        if (unmade == null) show(store, null)
+        else lifecycleScope.launch { show(store, withContext(Dispatchers.Default) { Session.boardOf(unmade) }) }
+    }
+
+    private fun show(store: Store, saved: Board?) {
+        val choices = Choices(store)
+        val session = Session(store, choices, saved)
         val gallery = Gallery(this)
         setContent { TarnApp(session, choices, speaker, gallery, quiet) }
     }

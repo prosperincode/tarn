@@ -34,6 +34,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -54,6 +55,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -130,16 +132,19 @@ private fun Wide(text: String, ink: Color, plate: Color, shape: RoundedCornerSha
 
 /* ---------- the boards ---------- */
 
-/** Every board there is, and the album: a finished board shows the picture the player left on it. Nothing is locked. */
+/**
+ * Every board there is, and the album: a finished board shows the picture the player left on it. Nothing is locked.
+ * [wanted]: the board the player asked for and that is still being made.
+ */
 @Composable
 internal fun BoardsSheet(
-    album: Album, here: String, light: Light, prints: Prints, faces: Faces, width: Dp, foot: Dp,
+    album: Album, here: String, wanted: String?, light: Light, prints: Prints, faces: Faces, width: Dp, foot: Dp,
     open: (String) -> Unit, choose: (Light) -> Unit, close: () -> Unit,
 ) {
     /* as many as fit at 62 wide or more */
     val across = ((width.value - 36 + 8) / 70).toInt().coerceAtLeast(1)
     val tile = @Composable { key: String, label: String, spoken: String, modifier: Modifier ->
-        Tile(label, spoken, album.finished[key], key in album.finished, key == here, prints, faces, modifier) { open(key) }
+        Tile(label, spoken, album.finished[key], key in album.finished, key == here, key == wanted, prints, faces, modifier) { open(key) }
     }
     Sheet("Tarn", faces, foot, close) {
         title("Today", faces)
@@ -166,7 +171,7 @@ internal fun BoardsSheet(
         /* The web game has an AD mark on the second light and on this button. Both are simply open here. Any offer that belongs
            to the free version goes in this section, and may only ever add a light or a board. */
         title("Something extra", faces)
-        item { Wide("Bonus board ${album.newBonus.drop(1)}", INK, FAINT, RoundedCornerShape(14.dp), faces, Modifier.fillMaxWidth()) { open(album.newBonus) } }
+        item { Wide("Bonus board ${album.newBonus.drop(1)}", INK, FAINT, RoundedCornerShape(14.dp), faces, Modifier.fillMaxWidth().waiting(wanted == album.newBonus)) { open(album.newBonus) } }
         if (album.bonus.isNotEmpty()) {
             item { Spacer(Modifier.size(8.dp)) }
             tiles(album.bonus, across) { key, m -> tile(key, key.drop(1), "Bonus board ${key.drop(1)}", m) }
@@ -190,12 +195,13 @@ private fun LazyListScope.tiles(keys: List<String>, across: Int, tile: @Composab
 
 @Composable
 private fun Tile(
-    label: String, spoken: String, keepsake: Keepsake?, finished: Boolean, here: Boolean, prints: Prints, faces: Faces, modifier: Modifier, open: () -> Unit,
+    label: String, spoken: String, keepsake: Keepsake?, finished: Boolean, here: Boolean, waiting: Boolean, prints: Prints, faces: Faces, modifier: Modifier,
+    open: () -> Unit,
 ) {
     val print by produceState(keepsake?.let(prints::ready), keepsake) { value = keepsake?.let { prints.small(it) } }
     val plain = prints.plain && keepsake != null
     Box(
-        modifier.aspectRatio(0.8f)
+        modifier.aspectRatio(0.8f).alpha(if (waiting) 0.55f else 1f)
             .drawBehind {
                 /* a line round the board that is open now */
                 if (here) drawRoundRect(ACCENT, Offset(-2.dp.toPx(), -2.dp.toPx()), Size(size.width + 4.dp.toPx(), size.height + 4.dp.toPx()), CornerRadius(12.dp.toPx()), Stroke(2.dp.toPx()))
@@ -205,6 +211,7 @@ private fun Tile(
                 contentDescription = spoken + if (finished) ", finished" else ""
                 role = Role.Button
                 selected = here
+                if (waiting) stateDescription = "One moment"
                 onClick { open(); true }
             },
     ) {

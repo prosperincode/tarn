@@ -5,9 +5,9 @@
 | | |
 |---|---|
 | **Overall status** | IMPLEMENTING |
-| **Last changed** | 25 December 2026, session for 006 |
-| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, not committed |
-| **Next task** | 003 |
+| **Last changed** | 25 December 2026, fifth session, for 003 |
+| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, not committed |
+| **Next task** | 007 |
 | **Waiting for the owner** | Nothing yet. Next: Q-11, the five-person test, when 008 is done. Then Q-02. Q-05 and Q-08 can be answered at any time. See `QUESTIONS.md` |
 
 ## Tasks
@@ -16,11 +16,11 @@
 |---|---|---|---|---|---|---|---|---|---|
 | [001](implementation/001-endings-are-never-lost.md) | Endings are never lost | none | COMPLETE | session of 24 and 25 December 2026 | All 10 | Web 3,142, Kotlin 40; browser and emulator (API 35) | VERIFIED, fresh reviewer | | None |
 | [002](implementation/002-outlook.md) | Outlook | none | COMPLETE | session of 25 December 2026 | All 10 | Web 4,478, Kotlin 46; browser and emulator (API 35), timing in R11 | VERIFIED, fresh reviewer | | None |
-| [003](implementation/003-boards-worth-playing.md) | Boards worth playing | 002 | READY | none | none | none | none | | Step 1 |
+| [003](implementation/003-boards-worth-playing.md) | Boards worth playing | 002 | COMPLETE | session of 25 December 2026, fifth | All 12 | Web 8,281, Kotlin 78; browser and emulator (API 35), timing in R15. Spires were not in the way of the stored answers, see R15 | VERIFIED, fresh reviewer | | None |
 | [004](implementation/004-hold-undo.md) | Hold undo | 001 | COMPLETE | session of 25 December 2026, second | All | Web 5,994, Kotlin 54; browser and emulator (API 35), TalkBack included | VERIFIED, fresh reviewer | | None |
 | [005](implementation/005-honest-light.md) | Honest light | 002, 004 | COMPLETE | session of 25 December 2026, third | All 10 | Web 6,509, Kotlin 62; browser and emulator (API 35), late frames compared in R13 | VERIFIED, fresh reviewer | | None |
 | [006](implementation/006-count-ahead.md) | Count ahead | none | COMPLETE | session of 25 December 2026, fourth | All 7 | Web 7,567, Kotlin 68; browser and emulator (API 35), overlaps counted in R14 | VERIFIED, fresh reviewer | | None |
-| [007](implementation/007-board-workshop.md) | Board workshop | 002, 003 | NOT_STARTED | none | none | none | none | | Wait for 003 |
+| [007](implementation/007-board-workshop.md) | Board workshop | 002, 003 | READY | none | none | none | none | | Step 1 |
 | [008](implementation/008-first-shore.md) | First shore | 001, 003, 007 | NOT_STARTED | none | none | none | none | | Wait for 007 |
 | [009](implementation/009-five-person-test.md) | Five people | 001, 003, 004, 005, 006, 008 | NOT_STARTED | none | none | none | none | | Wait for 008; then Q-11 |
 | [010](implementation/010-shores-two-and-three.md) | Shores two and three | 009 | BLOCKED | none | none | none | none | Q-02 | Owner answers after 009 |
@@ -63,11 +63,12 @@
 
 | | Before the overhaul | Now |
 |---|---|---|
-| `node tests/run.js` | 1,253 checks pass | 7,567 pass, about 1 min |
-| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 68 pass |
+| `node tests/run.js` | 1,253 checks pass | 8,281 pass, 1 to 2 min |
+| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 78 pass |
 | Path boards | 16, one a mirror of another | same |
-| Made boards with spires that do nothing | 26 of 38 | same |
-| Made boards with one resting place | 89 of 103 (first written as 90, see R11) | same |
+| Made boards with spires that do nothing | 26 of 38 | 0 of 39 |
+| Made boards with one resting place | 89 of 103 (first written as 90, see R11) | 35, of which 17 have moss |
+| Making a made board, all 103, cold, emulator, `speed` | on the main thread | on another thread, all together 2.8 s, slowest 931 ms |
 | Can it still be finished? (limit 20,000, emulator, `speed`) | not there | median under 0.1 ms, 95th in 100 22 ms, slowest 1,554 ms, of which 143 ms of processor time |
 | Lost board, all but the last move made: how far the light goes | as far as on a good board | it stays where the last good move left it |
 | "No" that comes after 0.5 s, web, 256 positions a frame | not there | 0.3% of moves (limit 1%) |
@@ -90,12 +91,17 @@
 | 2026-12-25 | 005 | READY to COMPLETE | The light rises only while the board can still be finished, and going on after that brings a thin still ring round undo, in both languages. `early` became `honest`, on by default. All recorded runs changed as the task said: the dawn comes up to a few frames later, and in run 3, a lost board, it now holds. Nothing else in them moved. One run was added. Not checked: a real phone, whether players notice it, TalkBack's voice, browsers other than Chromium, Android versions other than 15 |
 | 2026-12-25 | 006 | READY to COMPLETE | While a pile is held or picked, every place it can land shows the height of the joined pile, and a thumb near a diagonal keeps its direction, in both languages and on the plain board. More than the task said: every count, not only a sum, gives way to a skip number, because the old game already laid them on each other. `motion.json` is the same to the byte. In `picture.json` 54 of 390 pictures changed, only in numbers over landings. Not checked: a real phone, how the aim feels in the hand, whether players use the sums (009), late frames, browsers other than Chromium, Android versions other than 15 |
 | 2026-12-25 | 017 | NOT_STARTED to READY | 006 was the last thing it waited for |
+| 2026-12-25 | 003 | READY to COMPLETE | Every daily, endless and bonus board is made by new rules, the same in both languages: each piece matters, and without moss there are mostly two places to rest or more. 102 of the 103 stored boards are new. End lines are true. In the app no made board is made on the main thread, and the open one is saved whole; the store is called `tarn2`, so old saves and settings are not read. Not checked: a real phone, "Next" while its board is still being made (it was always ready first), sound by ear, browsers other than Chromium, Android versions other than 15 |
+| 2026-12-25 | 007 | NOT_STARTED to READY | 003 was the last thing it waited for |
 
 ## Noticed, not done
 
 | Where | What | For |
 |---|---|---|
 | Both games, a mouse and a finger at once | The browser calls both "primary", and the app takes the first touch of each. So a mouse button let go can end a hold that a finger began. Nothing is lost: the rewind stops early | 018, which looks at larger screens with a mouse |
-| `tests/ahead.js`, `AheadTest.kt` | They name made boards with moves (`d20270113`, `d20270117`, `d20270121`, `d20270122`, `e5`, `e52`, `e59`, `b9`), because path boards have no piles tall enough. When those boards are made again, other boards must be found that show the same: a count that steps aside, one beside its pile in the last column, a pile pulled towards its number | 003 |
 | `BoardPicture.kt`, the plain board | No test covers it. It also measures each number the first time it is shown, now up to four in one frame. Only on phones that cannot draw the lake | 019, or whoever changes it next |
 | A pile picked while a new board is still rising | Its rings, and now the sums, show at piles that are still under water. The rings always did. Nothing goes wrong | Nobody yet. A matter of taste |
+| `LakeSurface.android.kt`, `resolution()` | When frames are late and the lake lowers its sharpness, one frame shows it too large and out of place. Seen in a film of the emulator, not looked for on a phone. It was so before 003, and it breaks "nothing flashes" | 019, sooner if a phone shows it |
+| `TarnApp.kt`, class `Maker` | No test covers the waiting: two who wait for the same board, a wait that is left, a late board. Read by a reviewer, no fault found | 013, which works on the sheet |
+| The web, a tile not made ahead | Making its board holds the page up, up to 1 s in a slow browser. The app does not | 013, if the web version matters by then |
+| Endless and daily boards with spires | On 38 of 40 the stored answer never meets a spire. In random games one closes a move in about half | 009: ask whether people notice what the spire is for |

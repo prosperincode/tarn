@@ -1,6 +1,5 @@
 package com.prosperincode.tarn.rules
 
-import com.prosperincode.tarn.game.Session.Companion.boardOf
 import kotlinx.serialization.json.*
 import java.io.File
 import kotlin.test.Test
@@ -12,7 +11,10 @@ import kotlin.test.assertTrue
 
 /** Holds [Outlook] to what outlook.js answered: `node tools/make_outlook.js`. */
 class OutlookTest {
-    private val file = Json.parseToJsonElement(File(System.getProperty("tarn.data"), "outlook.json").readText()).jsonObject
+    private fun read(name: String) = Json.parseToJsonElement(File(System.getProperty("tarn.data"), name).readText()).jsonObject
+
+    private val file = read("outlook.json")
+    private val stored = read("boards.json")
     private val asked = file.getValue("asked").jsonArray.map { it.jsonObject }
     private val charts = file.getValue("charts").jsonArray.map { it.jsonObject }
 
@@ -21,14 +23,18 @@ class OutlookTest {
     private val JsonObject.looked get() = getValue("looked").jsonPrimitive.int
     private fun JsonElement.ints() = jsonArray.map { it.jsonPrimitive.int }
 
-    private fun board(key: String) = checkNotNull(boardOf(key)) { "no board $key" }
+    /* boards that are only in this file, and the stored ones, which GoldenTest holds to the generator */
+    private val boards = file.getValue("own").jsonObject.mapValues { board(it.value.jsonObject) } + PATH_BOARDS.withIndex().associate { "p${it.index}" to it.value } +
+        listOf("daily", "endless", "bonus").flatMap { kind -> stored.getValue(kind).jsonObject.map { it.key to board(it.value.jsonObject) } }
+
+    private fun board(key: String) = boards.getValue(key)
     private fun JsonObject.position() = Sim(board(key)).also { s ->
         for (m in getValue("play").jsonArray) m.ints().let { s.apply(Move(it[0], it[1])) }
     }
 
     @Test
     fun theSameAnswersAfterTheSameNumberOfPositions() {
-        assertEquals(300, asked.size)
+        assertEquals(303, asked.size)
         assertTrue(asked.count { it.can == null } >= 5)
         for (t in asked) {
             val s = t.position()
@@ -53,12 +59,13 @@ class OutlookTest {
 
     @Test
     fun theSameCharts() {
-        assertEquals(119, charts.size)
+        assertEquals(120, charts.size)
         fun JsonObject.share(k: String) = getValue(k).jsonPrimitive.doubleOrNull
         for (t in charts) {
             val want = Outlook.Chart(
                 t.getValue("ends").ints(), t.getValue("positions").jsonPrimitive.int,
-                t.share("rock"), t.share("root"), t.share("white"), t.getValue("full").jsonPrimitive.boolean,
+                t.share("rock"), t.share("root"), t.share("white"),
+                t.getValue("spires").jsonArray.map { it.jsonPrimitive.double }, t.getValue("crossed").ints(), t.getValue("full").jsonPrimitive.boolean,
             )
             assertEquals(want, Outlook.chart(board(t.key), 1_000_000), t.key)
         }
@@ -68,9 +75,17 @@ class OutlookTest {
     fun whatIsKnownOfTheBoards() {
         for ((i, b) in PATH_BOARDS.withIndex()) assertEquals(b.ends, Outlook.chart(b).ends.size, "p$i")
         assertEquals(0.0, Outlook.chart(PATH_BOARDS[7]).rock, "the spire of p7 is never in the way")
-        val made = charts.filter { it.key[0] != 'p' }
+        val made = boards.filterKeys { it[0] in "deb" }
         assertEquals(103, made.size)
-        assertEquals(89, made.count { Outlook.chart(board(it.key)).ends.size == 1 }, "made boards with one resting place")
+        var one = 0
+        for ((key, b) in made) {
+            val c = Outlook.chart(b)
+            assertTrue(c.full, key)
+            assertEquals(c.ends.size, b.ends, "$key says how many places it has")
+            assertTrue((c.spires + listOfNotNull(c.root, c.white)).all { it >= 0.1 }, "$key: a piece hardly matters")
+            if (b.root == Board.NONE && b.ends == 1) one++
+        }
+        assertTrue(3 * one <= made.count { it.value.root == Board.NONE }, "$one boards without moss have one resting place")
     }
 
     @Test

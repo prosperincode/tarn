@@ -56,39 +56,87 @@ const TarnOutlook = (() => {
     return q.answer();
   }
   const canFinish = (sim, cap, goOn) => ask(sim, cap, goOn).can;
-  /* everything that can happen on a board.
+  /* everything that can happen on a board, as work that can be put down and taken up again, like a question. answer() is
      ends: the places where the cairn can rest, sorted. positions: how many there are.
      rock, root, white: the share of unfinished positions in which taking the spires, the moss or the quartz away changes the list of
-     moves, or null if the board has none. full: false if it gave up, and then the rest is only what was seen so far */
-  function chart(board, cap = 200000, goOn = always) {
+     moves, or null if the board has none. spires: the same for each spire alone, in the order of the board. crossed: the empty places some move skips across, sorted, where a spire would be in the way.
+     full: false if it gave up, and then the rest is only what was seen so far */
+  function charting(board, cap = 200000) {
     const start = new TarnRules.Sim(board),
-      without = {};
-    if (start.rock.length) without.rock = { rock: [] };
-    if (start.root >= 0) without.root = { root: -1 };
-    if (start.wh >= 0) without.white = { wh: -1 };
-    const kinds = Object.keys(without),
+      { w, h, c: stones } = start,
+      D = TarnRules.D,
       felt = { rock: 0, root: 0, white: 0 },
-      ends = new Set();
+      alone = start.rock.map(() => 0),
+      ends = new Set(),
+      crossed = new Set();
     let open = 0;
-    const w = walk(start, cap, (s) => {
+    /* a piece only ever forbids moves. So it is enough to find one move that this piece alone forbids */
+    function feel(s) {
+      const only = new Set();
+      let rock = 0,
+        root = 0,
+        white = 0;
+      for (let i = 0; i < s.c.length; i++) {
+        const q = s.c[i];
+        if (!q) continue;
+        for (let d = 0; d < 4; d++) {
+          const x = (i % w) + D[d][0] * q,
+            y = ((i / w) | 0) + D[d][1] * q;
+          if (x < 0 || y < 0 || x >= w || y >= h || !s.c[y * w + x]) continue;
+          const step = D[d][0] + D[d][1] * w,
+            moss = i === s.root,
+            quartz = y * w + x === s.wh;
+          let shut = 0,
+            by = -1;
+          for (let k = 1; k < q; k++) {
+            const r = s.rock.indexOf(i + step * k);
+            if (r < 0) continue;
+            shut++;
+            by = r;
+          }
+          if (moss + quartz + (shut > 0) > 1) continue;
+          if (shut) {
+            rock = 1;
+            if (shut === 1) only.add(by);
+          }
+          else if (moss) root = 1;
+          else if (quartz) white = 1;
+          else for (let k = 1; k < q; k++) if (!stones[i + step * k]) crossed.add(i + step * k);
+        }
+      }
+      felt.rock += rock;
+      felt.root += root;
+      felt.white += white;
+      for (const r of only) alone[r]++;
+    }
+    const walked = walk(start, cap, (s) => {
       if (s.solved()) {
         ends.add(+s.way());
         return;
       }
       open++;
-      const now = String(s.moves());
-      for (const k of kinds) if (String(Object.assign(s.copy(), without[k]).moves()) !== now) felt[k]++;
+      feel(s);
     });
-    w.on(goOn);
-    const share = (k) => (without[k] ? felt[k] / Math.max(1, open) : null);
-    return {
-      ends: [...ends].sort((a, b) => a - b),
-      positions: w.looked,
-      rock: share('rock'),
-      root: share('root'),
-      white: share('white'),
-      full: w.all,
-    };
+    const part = (n) => n / Math.max(1, open),
+      share = (has, k) => (has ? part(felt[k]) : null),
+      sorted = (set) => [...set].sort((a, b) => a - b);
+    walked.answer = () => ({
+      ends: sorted(ends),
+      positions: walked.looked,
+      rock: share(start.rock.length > 0, 'rock'),
+      root: share(start.root >= 0, 'root'),
+      white: share(start.wh >= 0, 'white'),
+      spires: alone.map(part),
+      crossed: sorted(crossed),
+      full: walked.all,
+    });
+    return walked;
   }
-  return { question, ask, canFinish, chart };
+  /* the whole chart at once */
+  function chart(board, cap, goOn = always) {
+    const c = charting(board, cap);
+    c.on(goOn);
+    return c.answer();
+  }
+  return { question, ask, canFinish, charting, chart };
 })();

@@ -230,7 +230,7 @@ module.exports = function light(same, all = false) {
 
   /* a board that was left open. It opens in its own light */
   for (const n of [4, 5, 6, 7]) {
-    const store = new Map([['calm.tarn.now', JSON.stringify({ key: 'p90', hist: play.slice(0, n), over: false })]]),
+    const store = new Map([['calm.tarn2.now', JSON.stringify({ key: 'p90', hist: play.slice(0, n), over: false })]]),
       p = page(board, { store }),
       g = p.g;
     same(`left at move ${n}`, [g.hist.length, g.state], [n, 'play']);
@@ -239,7 +239,7 @@ module.exports = function light(same, all = false) {
     p.run(300);
     near(`left at move ${n}: light`, g.prog, Math.min(n, lost - 1) / joins(g));
     same(`left at move ${n}: ring`, g.ringU, n === 6 ? 1 : 0);
-    same(`left at move ${n}: nothing new is saved`, Object.keys(JSON.parse(store.get('calm.tarn.now'))), ['key', 'hist', 'over']);
+    same(`left at move ${n}: nothing new is saved`, Object.keys(JSON.parse(store.get('calm.tarn2.now'))), ['key', 'hist', 'over']);
     const q = page(board, { store: new Map(store), oracle: now });
     near(`left at move ${n}: the first picture`, q.g.prog, Math.min(n, lost - 1) / joins(g));
     near(`left at move ${n}: and it stays`, (q.run(100), q.g.prog), Math.min(n, lost - 1) / joins(g));
@@ -247,7 +247,7 @@ module.exports = function light(same, all = false) {
 
   /* the board really opens in its own light, with the game's own search */
   {
-    const p = page(board, { store: new Map([['calm.tarn.now', JSON.stringify({ key: 'p90', hist: play.slice(0, 6), over: false })]]) });
+    const p = page(board, { store: new Map([['calm.tarn2.now', JSON.stringify({ key: 'p90', hist: play.slice(0, 6), over: false })]]) });
     near('opened again: the first picture, by its own search', p.g.prog, (lost - 1) / joins(p.g));
     p.run(60);
     p.g.start('p91');
@@ -310,7 +310,7 @@ module.exports = function light(same, all = false) {
 
   /* random games on the stored boards. What is true is worked out here, by looking at everything that can follow */
   const stored = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/boards.json'), 'utf8')),
-    charts = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/outlook.json'), 'utf8')).charts,
+    { own, charts } = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/outlook.json'), 'utf8')),
     boards = { ...Object.fromEntries(game.levels.map((s, i) => ['p' + i, s])), ...stored.daily, ...stored.endless, ...stored.bonus };
   let games = 0,
     holds = 0,
@@ -359,16 +359,17 @@ module.exports = function light(same, all = false) {
   }
   same('random games met lost boards', holds > 300, true);
 
-  /* a hard question never holds up a frame: 256 positions at least, and then only until the time is up */
+  /* a hard question never holds up a frame: 256 positions at least, and then only until the time is up. After this move 20,000 are not
+     enough */
   {
-    const p = page(boards.e28),
+    const p = page(own.x1),
       g = p.g;
     let t = 0,
       tick = 0;
     p.world.performance = { now: () => (t += tick) };
     for (const [ms, least, most] of [[100, 256, 256], [1, 320, 512]]) {
       tick = ms;
-      p.drag([23, 1]);
+      p.drag([11, 3]);
       const q = g.work.q;
       let was = 0,
         few = Infinity,

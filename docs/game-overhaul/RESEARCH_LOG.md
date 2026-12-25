@@ -140,3 +140,23 @@ A trial script outside the project made 150 boards by the rules in the blueprint
 - **No sum was ever in the way,** at any size. What overlapped before was the number of a skip with a count, or with the skip before it on a very tall pile.
 - **Not ruled out on boards made later:** two piles next to each other in the last two columns, both with a very tall pile in front. Their counts would step into the same gap. It happens nowhere on the stored boards. Whoever makes new boards (003, 008, 010, 011) should count again.
 - **Contrast of the sums that are not aimed at** (0.68), read from the browser's pixels, 796 sums on the path boards: at least 4.68 to 1 at first light and 6.65 by the moon at 320 x 568, 4.98 and 6.84 at 390 x 844.
+
+## R15. Boards made by the new rules, and how long that takes (task 003)
+
+25 December 2026. Scripts of our own, the web game in Chromium, and the `speed` build on an emulator (Android 15, x86_64, 4 cores). The computer was busy with other people's work the whole time (two more emulators, 1 to 2 GB of memory free), so the times are on the slow side.
+
+| 103 stored made boards | Before | Now |
+|---|---|---|
+| One resting place | 89 | 35, of which 17 have moss |
+| One resting place, of the 86 without moss | 72 | 18 |
+| Two, three, four places | 12, 2, 0 | 62, 5, 1 |
+| Spires that never matter | on 26 of 38 boards | none: each changes the moves in at least 10% of positions |
+| Boards with one, two, three spires | 13, 20, 5 | 35, 4, 0 |
+| Most positions on one board | 163,298 | 9,590 |
+
+- **What changed:** 102 of the 103 boards. `b2` is the same: a plain board whose first try already passed every rule.
+- **How often a player meets a spire.** In random games on the 39 stored boards with spires and the daily of 25 December 2026, one closes a move in 48% of games (26% on the least, 94% on the most). Along the stored answer it does so on only 2 of these 40 boards. So whoever plays the stored answer by luck may never notice why the spire stands there. The rule of 10% is met; whether it is enough for a player to feel is for people to say (009).
+- **Making a board in the app, cold, off the main thread, all 103 one after another.** First, with an object for each position: slowest 6,833 ms, all together 34.3 s. A compiler run had just ended, so part of that is waiting. Then with a position as two numbers in flat arrays, looking at the same positions in the same order: slowest 931 ms, all together 2.8 s; with the game drawing at the same time, slowest 521 ms in the first round and 862 ms in the second. **So the limit of 60,000 positions stays.**
+- **On the web,** all at once: 18 ms in the middle, 488 ms for the 95th in 100, 993 ms at most (`e32`). This is how long the page stands still when another tile is opened. In steps of 4 ms: 4 frames in the middle, 102 at most, and no step is longer than about 8 ms by itself (Node; in the starved browser single steps took up to 162 ms, on a board where Node shows 5).
+- **Numbers lying on each other,** as in R14 but with four random games a board and without the path: 0 in 207,424 pictures at each of 320 x 568, 390 x 844 and 411 x 914. With the step-aside rule switched off the same script finds 85 in 99,050.
+- **Not measured:** any real phone.

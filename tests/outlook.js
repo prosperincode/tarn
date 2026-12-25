@@ -6,9 +6,9 @@ const fs = require('fs'),
 module.exports = function (same) {
   const { game, rules, outlook } = require('../tools/load.js')();
   const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '../data', f), 'utf8'));
-  const { asked, charts } = read('outlook.json'),
+  const { own, asked, charts } = read('outlook.json'),
     stored = read('boards.json'),
-    boards = { ...Object.fromEntries(game.levels.map((s, i) => ['p' + i, s])), ...stored.daily, ...stored.endless, ...stored.bonus };
+    boards = { ...Object.fromEntries(game.levels.map((s, i) => ['p' + i, s])), ...stored.daily, ...stored.endless, ...stored.bonus, ...own };
   const at = (key, play) => {
     const s = new game.Sim(boards[key]);
     for (const m of play) s.apply(m);
@@ -33,7 +33,7 @@ module.exports = function (same) {
   same('every board has a chart', charts.map((c) => c.key).sort(), Object.keys(boards).sort());
   const chart = (key) => charts.find((c) => c.key === key);
   game.levels.forEach((s, i) => same(`p${i} ends`, chart('p' + i).ends.length, s.ends));
-  same('made boards with one resting place', charts.filter((c) => c.key[0] !== 'p' && c.ends.length === 1).length, 89);
+  same('a board of its own that is too large to know', [chart('x1').positions, chart('x1').full], [163298, true]);
   same('the spire of p7 is never in the way', chart('p7').rock, 0);
 
   for (const { key, ends, positions } of charts) {

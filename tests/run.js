@@ -1,7 +1,8 @@
 'use strict';
 /* node tests/run.js
    Replays data/golden.json and data/boards.json against the rules in game/js. A port should pass the same data: see docs/PORTING.md.
-   Then runs outlook.js: what can still become of a position. And phases.js: closing and reopening the game in every phase.
+   Then runs boards.js: whether the made boards are worth playing, and whether what they say at the end is true.
+   And outlook.js: what can still become of a position. And phases.js: closing and reopening the game in every phase.
    And undo.js: taking back by tap and by hold. And light.js: the light that waits when the board is lost, and the ring round undo.
    And ahead.js: the sums at each landing, that no number lies on another, and the aim near a diagonal. */
 const fs = require('fs'),
@@ -64,6 +65,7 @@ for (const kind of ['daily', 'endless', 'bonus'])
     for (const m of want.sol) s.apply(m);
     same(key + ' solved by its stored answer', s.solved(), true);
   }
+require('./boards.js')(same);
 require('./outlook.js')(same);
 require('./phases.js')(same);
 require('./undo.js')(same);

@@ -97,12 +97,12 @@
         .filter((k) => k[0] === 'd' && k !== T)
         .sort()
         .reverse(),
-      far = Store.get(def.id + '.far', 0),
+      far = Store.get(def.saves + '.far', 0),
       ends = Object.keys(inst.done)
         .filter((k) => k[0] === 'e')
         .sort((a, b) => +b.slice(1) - +a.slice(1))
         .slice(0, 11),
-      bonus = Store.get(def.id + '.bonus', 0);
+      bonus = Store.get(def.saves + '.bonus', 0);
     show(`<h2>${def.name}</h2><div><h3>Today</h3><div class="tiles">${tile(T, day(today()), inst.key === T)}${days
       .slice(0, 11)
       .map((k) => tile(k, day(+k.slice(1)), inst.key === k))
@@ -111,7 +111,7 @@
       <div><h3>Endless</h3><div class="tiles">${tile('e' + (far + 1), 'New', inst.key === 'e' + (far + 1))}${ends.map((k) => tile(k, k.slice(1), inst.key === k)).join('')}</div></div>
       <div><h3>Light</h3><div class="opts two">${def.lights
         .map((l, i) => {
-          const own = !i || Store.get(def.id + '.own.' + l, false);
+          const own = !i || Store.get(def.saves + '.own.' + l, false);
           return `<button data-l="${l}" class="${inst.light === l ? 'on' : ''}">${def.lightNames[l]}${own ? '' : ' <b>AD</b>'}</button>`;
         })
         .join('')}</div></div>
@@ -180,15 +180,15 @@
       setPref(d.p, !Prefs[d.p]);
       notes();
     } else if (d.l) {
-      Store.set(def.id + '.own.' + d.l, true);
+      Store.set(def.saves + '.own.' + d.l, true);
       inst.light = d.l;
-      Store.set(def.id + '.light', d.l);
+      Store.set(def.saves + '.light', d.l);
       inst.kept = null;
       if (inst.relight) inst.relight();
       boards();
     } else if (d.ad) {
-      const n = Store.get(def.id + '.bonus', 0) + 1;
-      Store.set(def.id + '.bonus', n);
+      const n = Store.get(def.saves + '.bonus', 0) + 1;
+      Store.set(def.saves + '.bonus', n);
       sheetWrap.hidden = true;
       inst.start('b' + n);
     } else if (d.log === 'copy') {

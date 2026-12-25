@@ -195,7 +195,7 @@ function places(same) {
   let aside = 0,
     lower = 0;
   delete g.specOf;
-  for (const key of ['d20270122', 'e59', 'b9'])
+  for (const key of ['d20270105', 'e38', 'e47'])
     for (const play of games(p, g.specOf(key), key))
       for (let n = 0; n < play.length; n++) {
         p.show(key, SCREENS[0], play.slice(0, n));
@@ -230,7 +230,7 @@ function sides(same) {
     },
     seen = { under: 0, right: 0, left: 0, pulled: 0, down: 0 },
     wrong = [];
-  for (const key of ['d20270122', 'e59', 'e52', 'b9', 'p13', 'd20270121'])
+  for (const key of ['d20270105', 'd20270117', 'e32', 'e38', 'e47', 'p13'])
     for (const play of games(p, g.specOf(key), key))
       for (let n = 0; n < play.length; n++) {
         p.show(key, SCREENS[0], play.slice(0, n));
@@ -268,9 +268,9 @@ function sides(same) {
   same('all of it was seen', Object.keys(seen).filter((k) => !seen[k]), []);
   /* beside its pile, and pulled that way: it stands on the other side from the start */
   for (const [key, hist, i, d] of [
-    ['d20270113', [[4, 2], [2, 1], [5, 2], [3, 1], [11, 1], [13, 2]], 12, 0],
-    ['e5', [[23, 2], [22, 2], [17, 2]], 16, 0],
-    ['d20270117', [[4, 0], [1, 0]], 2, 2],
+    ['e47', [[22, 2], [13, 1]], 17, 0],
+    ['d20270127', [[8, 0], [13, 0]], 9, 2],
+    ['e40', [[9, 2], [19, 3], [7, 3], [3, 1]], 11, 2],
   ]) {
     p.show(key, SCREENS[0], hist);
     const rest = off(i),

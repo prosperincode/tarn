@@ -29,8 +29,12 @@ module.exports = function load(store) {
       : { getItem: () => null, setItem() {} },
   };
   vm.createContext(box);
-  const src = ['core', 'kit', 'rules', 'outlook', 'art', 'view', 'levels', 'game']
-    .map((f) => fs.readFileSync(path.join(__dirname, '../game/js', f + '.js'), 'utf8').replace("'use strict';", ''))
-    .join('\n');
-  return vm.runInContext(src + '\n;({ game: Games[0], Log, Prefs, rules: TarnRules, outlook: TarnOutlook, seeded, Sfx, Quiet, phone: navigator, world: globalThis })', box);
+  return game().runInContext(box);
 };
+/* read once: the tests open hundreds of pages */
+let script = null;
+const game = () => (script ||= new vm.Script(
+  ['core', 'kit', 'rules', 'outlook', 'maker', 'art', 'view', 'levels', 'game']
+    .map((f) => fs.readFileSync(path.join(__dirname, '../game/js', f + '.js'), 'utf8').replace("'use strict';", ''))
+    .join('\n') + '\n;({ game: Games[0], Log, Prefs, rules: TarnRules, outlook: TarnOutlook, maker: TarnMaker, seeded, Sfx, Quiet, phone: navigator, world: globalThis })',
+));

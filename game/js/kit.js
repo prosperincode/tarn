@@ -116,16 +116,18 @@ const UNDO = { hold: 0.35, step: 0.22, off: 24 };
 /* whether the board can still be finished. wait: how long the light waits for the answer to a move, in seconds. work: how long a frame
    may look for it, in ms. The ring round undo comes in `come` seconds and goes in `go` */
 const HOPE = { wait: 0.5, work: 3, come: 0.6, go: 0.3 };
+/* how long a frame may work on the next board while the finished picture stands, in ms */
+const AHEAD = 4;
 /* ---------- the base class every game view extends ----------
-   A game supplies: sim (rules, no drawing), question(sim), setup(), sync(), press/drag/release, paint(ctx), gesture(move), keepData(), releaseT, noteLine() */
+   A game supplies: sim (rules, no drawing), question(sim), making(kind, n, goOn), whole(board), setup(), sync(), press/drag/release, paint(ctx), gesture(move), keepData(), releaseT, noteLine() */
 class Show {
   constructor(def, opts) {
     this.def = def;
     this.id = def.id;
     this.auto = !!opts.auto;
     this.clean = !!opts.clean || this.auto;
-    this.light = Store.get(this.id + '.light', def.lights[0]);
-    this.done = Store.get(this.id + '.done', {});
+    this.light = Store.get(def.saves + '.light', def.lights[0]);
+    this.done = Store.get(def.saves + '.done', {});
     this.W = 360;
     this.H = 640;
     this.btns = [];
@@ -143,6 +145,7 @@ class Show {
     this.sent = []; /* when each move was made */
     this.asked = 0; /* the position that is being looked at, by its number of moves, or 0 */
     this.work = null;
+    this.ahead = null; /* the next board while it is made, or when it is there: key, work, spec */
     this.undoing = null; /* while undo is pressed: t, how long, and n, how many moves it has taken back */
     this.kept = null;
     this.taps = 0;
@@ -162,6 +165,33 @@ class Show {
     if (k === 'p') return this.def.levels[n % this.def.levels.length];
     return this.def.make(k, n);
   }
+  /* the board to open. Making one can take a while, so the one that is open, the one that was saved and the one that was made ahead are
+     used as they are */
+  take(key, saved) {
+    if (key[0] === 'p') return this.specOf(key);
+    if (key === this.key) return this.spec;
+    if (saved && this.def.whole(saved)) return saved;
+    if (this.ahead && this.ahead.key === key) return this.build(Infinity);
+    return this.specOf(key);
+  }
+  /* makes the board that Next will open, a little in each frame */
+  foresee() {
+    const key = this.after(this.key);
+    if (key[0] === 'p') return;
+    if (!this.ahead || this.ahead.key !== key) {
+      const a = { key, end: 0, spec: null };
+      a.work = this.def.making(key[0], +key.slice(1), () => performance.now() < a.end);
+      this.ahead = a;
+    }
+    this.build(AHEAD);
+  }
+  /* goes on with it for so many ms, and returns it when it is there */
+  build(ms) {
+    const a = this.ahead;
+    a.end = performance.now() + ms;
+    if (!a.spec) a.spec = a.work.next().value || null;
+    return a.spec;
+  }
   /* a board with this key exists. A save may name one that does not */
   known(key) {
     return /^[deb]\d+$/.test(key) || (/^p\d+$/.test(key) && +key.slice(1) < this.def.levels.length);
@@ -172,20 +202,23 @@ class Show {
   }
   /* without a key: the saved board at the same move, or on its finished picture if the moves finish it */
   start(key, asked = 'menu') {
-    let hist = [];
+    let hist = [],
+      saved = null;
     if (!key) {
-      const now = Store.get(this.id + '.now', null);
+      const now = Store.get(this.def.saves + '.now', null);
       key = 'p0';
       if (this.auto) key = 'p' + this.def.hero;
       else if (now && this.known(now.key)) {
         key = now.key;
         if (Array.isArray(now.hist)) hist = now.hist;
+        saved = now.board;
         asked = 'resume';
       }
     }
     this.undoing = null;
+    this.spec = this.take(key, saved);
     this.key = key;
-    this.spec = this.specOf(key);
+    this.ahead = null;
     this.sim = new this.def.Sim(this.spec);
     this.hist = [];
     this.phrase = [];
@@ -231,11 +264,15 @@ class Show {
   }
   nextPath() {
     for (let i = 0; i < this.def.levels.length; i++) if (!this.done['p' + i]) return 'p' + i;
-    return 'e' + (Store.get(this.id + '.far', 0) + 1);
+    return 'e' + (Store.get(this.def.saves + '.far', 0) + 1);
   }
-  /* over is only a note for whoever reads the storage: start() works it out again */
+  /* over is only a note for whoever reads the storage: start() works it out again. A made board is saved whole, so that opening the game
+     never has to make it */
   save() {
-    if (!this.auto) Store.set(this.id + '.now', { key: this.key, hist: this.hist, over: this.over });
+    if (this.auto) return;
+    const now = { key: this.key, hist: this.hist, over: this.over };
+    if (this.key[0] !== 'p') now.board = this.spec;
+    Store.set(this.def.saves + '.now', now);
   }
   restart() {
     this.undoing = null;
@@ -377,8 +414,8 @@ class Show {
     d.keep = this.keepData();
     d.best = this.sim.merit ? Math.max(d.best || 0, this.sim.merit()) : 0;
     this.done[this.key] = d;
-    Store.set(this.id + '.done', this.done);
-    if (this.key[0] === 'e') Store.set(this.id + '.far', Math.max(Store.get(this.id + '.far', 0), +this.key.slice(1)));
+    Store.set(this.def.saves + '.done', this.done);
+    if (this.key[0] === 'e') Store.set(this.def.saves + '.far', Math.max(Store.get(this.def.saves + '.far', 0), +this.key.slice(1)));
   }
   /* the board is finished and has come to rest: hold still, then let go */
   hush() {
@@ -402,6 +439,7 @@ class Show {
       this.stateT = 0;
     }
     this.think();
+    if (this.state === 'keep' && !this.clean) this.foresee();
     this.glowU += ((this.stuck && Prefs.sign ? 1 : 0) - this.glowU) * Math.min(1, dt * 2.5);
     this.ringU = clamp(this.ringU + (this.vain && !this.stuck && Prefs.honest ? dt / HOPE.come : -dt / HOPE.go), 0, 1);
     if (this.auto) this.bot(dt);

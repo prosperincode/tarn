@@ -14,10 +14,22 @@ import kotlin.math.max
  * Boards have a key: `p0` to `p15` are the path, `d20270104` a daily, `e1` upwards endless, `b1` upwards bonus.
  *
  * Saved: `now` is "key, 1 if finished else 0, then the moves", for example `p5 0 42 200`. The 1 is never read back: a board is
- * finished when its moves solve it. `done.<key>` lists the cells its cairn has rested on, and `keep.<key>` is its [Keepsake].
+ * finished when its moves solve it. A made board stands whole before the moves, see [Board.text], so that opening the app never has to
+ * make it. `done.<key>` lists the cells its cairn has rested on, and `keep.<key>` is its [Keepsake].
  * `far` is the highest endless board finished, `bonus` the highest bonus board opened.
+ *
+ * Making a daily, endless or bonus board can take a second or more on a slow phone. So whoever runs this on the main thread asks [ready]
+ * before opening one, and hands it over with [prepared].
+ *
+ * @param saved the board of [unmade], made on another thread
+ * @param make makes a board that nobody handed over
  */
-class Session(private val store: Store, private val settings: Settings = Settings(store)) {
+class Session(
+    private val store: Store,
+    private val settings: Settings = Settings(store),
+    saved: Board? = null,
+    private val make: (String) -> Board? = ::boardOf,
+) {
     lateinit var key: String
         private set
     lateinit var board: Board
@@ -25,7 +37,9 @@ class Session(private val store: Store, private val settings: Settings = Setting
     lateinit var sim: Sim
         private set
     private val hist = ArrayList<Move>()
-    private val ready = HashMap<String, Board>()
+
+    /** Boards that are there already, the open one among them. */
+    private val made = HashMap<String, Board>()
 
     val moves: List<Move> get() = hist
     val solved: Boolean get() = sim.solved()
@@ -34,9 +48,12 @@ class Session(private val store: Store, private val settings: Settings = Setting
     val stuck: Boolean get() = hist.isNotEmpty() && sim.stuck()
 
     init {
-        val now = store.get(NOW)?.split(' ').orEmpty()
-        val saved = now.firstOrNull()?.takeIf { boardOf(it) != null }
-        if (saved == null) start("p0") else start(saved, now.drop(2).map(::readMove))
+        val now = Now.read(store)
+        if (now == null) start("p0")
+        else {
+            (saved ?: now.board)?.let { made[now.key] = it }
+            start(now.key, now.moves)
+        }
         /* finished before pictures were kept, or its picture is damaged */
         if (solved && keepsake(key) == null) record()
     }
@@ -44,8 +61,7 @@ class Session(private val store: Store, private val settings: Settings = Setting
     fun start(key: String) = start(key, emptyList())
 
     private fun start(key: String, replay: List<Move?>) {
-        board = requireNotNull(ready[key] ?: boardOf(key)) { "no board $key" }
-        ready.clear()
+        board = made.getOrPut(key) { requireNotNull(make(key)) { "no board $key" } }
         this.key = key
         if (key[0] == Kind.BONUS.code && number(key) > count(BONUS)) store.put(BONUS, number(key).toString())
         sim = Sim(board)
@@ -64,9 +80,12 @@ class Session(private val store: Store, private val settings: Settings = Setting
     /** The board that [next] opens. */
     val following: String get() = after(key)
 
-    /** Takes a [board] that was made ahead on another thread, so opening it does not have to wait for it. */
+    /** Opening the board with this key makes nothing. */
+    fun ready(key: String): Boolean = key[0] == 'p' || key in made
+
+    /** Takes a [board] that was made on another thread, so opening it does not have to wait for it. */
     fun prepared(key: String, board: Board) {
-        ready[key] = board
+        made[key] = board
     }
 
     /** Makes a legal move and saves it. Returns the cell the pile landed on. */
@@ -124,7 +143,8 @@ class Session(private val store: Store, private val settings: Settings = Setting
         val n = max(1, waysFound())
         val all = board.ends
         return when {
-            all == 0 -> if (n > 1) "It has rested in $n places" else "Come back and rest it somewhere else"
+            /* nobody has counted them, so only what was found is said */
+            all == 0 -> "Resting places found: $n"
             all == 1 -> "The only place it could rest"
             n >= all -> "Every resting place found: $all"
             else -> "Resting places found: $n of $all"
@@ -145,7 +165,7 @@ class Session(private val store: Store, private val settings: Settings = Setting
         if (key[0] == Kind.ENDLESS.code) store.put(FAR, max(far(), number(key)).toString())
     }
 
-    private fun save() = store.put(NOW, (listOf(key, if (solved) "1" else "0") + hist.map { "${it.cell}${it.dir}" }).joinToString(" "))
+    private fun save() = store.put(NOW, (listOfNotNull(key, if (solved) "1" else "0", board.text.takeIf { key[0] != 'p' }) + hist.map { it.text }).joinToString(" "))
 
     private fun ways(key: String): List<Int> = store.get(DONE + key)?.split(' ')?.mapNotNull(String::toIntOrNull).orEmpty()
 
@@ -168,17 +188,36 @@ class Session(private val store: Store, private val settings: Settings = Setting
 
         private fun number(key: String) = key.drop(1).toInt()
 
-        private fun readMove(s: String): Move? {
-            val cell = s.dropLast(1).toIntOrNull() ?: return null
-            val dir = s.last().digitToIntOrNull() ?: return null
-            return Move(cell, dir)
+        private fun kind(key: String) = Kind.entries.firstOrNull { it.code == key[0] }
+
+        /** A board with this key exists. */
+        private fun known(key: String): Boolean {
+            val n = key.drop(1).toIntOrNull()?.takeIf { it >= 0 } ?: return false
+            return if (key[0] == 'p') n in PATH_BOARDS.indices else kind(key) != null
         }
 
-        /** The board with this key, or null if there is none. Making a daily, endless or bonus board takes a moment. */
+        /** The board with this key, or null if there is none. Making a daily, endless or bonus board takes a while: never on the main thread. */
         fun boardOf(key: String): Board? {
-            val n = key.drop(1).toIntOrNull()?.takeIf { it >= 0 } ?: return null
-            if (key[0] == 'p') return PATH_BOARDS.getOrNull(n)
-            return Kind.entries.firstOrNull { it.code == key[0] }?.let { makeBoard(it, n) }
+            if (!known(key)) return null
+            return kind(key)?.let { makeBoard(it, number(key)) } ?: PATH_BOARDS.getOrNull(number(key))
+        }
+
+        /**
+         * The key of the board that was left open, if it has to be made before the game can open, or null. Only when its save is damaged,
+         * or comes from somewhere else.
+         */
+        fun unmade(store: Store): String? = Now.read(store)?.takeIf { it.key[0] != 'p' && it.board == null }?.key
+    }
+
+    /** What was open when the app was closed. A damaged save may hold anything, so a [moves] entry can be null. */
+    private class Now(val key: String, val board: Board?, val moves: List<Move?>) {
+        companion object {
+            fun read(store: Store): Now? {
+                val part = store.get(NOW)?.split(' ').orEmpty()
+                val key = part.firstOrNull()?.takeIf(::known) ?: return null
+                val whole = part.getOrNull(2)?.takeIf { ';' in it && key[0] != 'p' }
+                return Now(key, whole?.let(Board::read), part.drop(if (whole == null) 2 else 3).map(Move::read))
+            }
         }
     }
 }

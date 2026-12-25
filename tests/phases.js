@@ -41,7 +41,7 @@ const drag = (g, m) => {
   for (let k = 1; k <= 4; k++) g.move(x + D[m[1]][0] * 13 * k, y + D[m[1]][1] * 13 * k);
   g.up();
 };
-const saved = (store, k) => JSON.parse(store.get('calm.tarn.' + k) || 'null');
+const saved = (store, k) => JSON.parse(store.get('calm.tarn2.' + k) || 'null');
 /* a finished board may be in play only while its last pile is in the air or still settling */
 const adrift = (g) => g.state === 'play' && g.sim.solved() && !g.fl.length && g.settled();
 const until = (state, wait) => (g) => {
@@ -105,7 +105,7 @@ module.exports = function phases(same) {
         same(what + ' its picture', pic, done && done[key].keep);
         n.button('next');
         same(what + ' next', [n.key, n.state, n.hist], [next, 'play', []]);
-        const o = page(new Map([...store, ['calm.tarn.now', JSON.stringify({ key, hist: g.hist, over: false })]])).open();
+        const o = page(new Map([...store, ['calm.tarn2.now', JSON.stringify({ key, hist: g.hist, over: false })]])).open();
         same(what + ' the stored flag is not believed', o.state, 'keep');
         o.button('again');
         same(what + ' once more', [o.key, o.state, o.hist], [key, 'play', []]);
@@ -121,7 +121,7 @@ module.exports = function phases(same) {
         drag(g, m);
         go(g);
         for (const over of [false, true]) {
-          store.set('calm.tarn.now', JSON.stringify({ ...saved(store, 'now'), over }));
+          store.set('calm.tarn2.now', JSON.stringify({ ...saved(store, 'now'), over }));
           const r = page(store).open();
           same(`${key} ${how} after move ${g.hist.length}`, [r.key, r.state, r.hist, [...r.sim.c]], [key, 'play', g.hist, [...g.sim.c]]);
         }
@@ -148,7 +148,7 @@ module.exports = function phases(same) {
     g.start('p4');
     for (const m of g.spec.sol) drag(g, m);
     const done = saved(store, 'done');
-    store.delete('calm.tarn.done');
+    store.delete('calm.tarn2.done');
     page(store).open();
     same('a lost record is made again', saved(store, 'done'), done);
   }
@@ -156,13 +156,129 @@ module.exports = function phases(same) {
   /* damaged moves: as many as can be read */
   for (const [hist, n] of [[undefined, 0], [null, 0], [{}, 0], ['x', 0], [[null], 0], [[[0, 9]], 0], [[[999, 0]], 0], [[[0, 0], 'x', [2, 2]], 1]])
     for (const over of [false, true]) {
-      const g = page(new Map([['calm.tarn.now', JSON.stringify({ key: 'p0', hist, over })]])).open();
+      const g = page(new Map([['calm.tarn2.now', JSON.stringify({ key: 'p0', hist, over })]])).open();
       same('damaged moves ' + JSON.stringify(hist), [g.key, g.state, g.hist.length], ['p0', 'play', n]);
     }
 
+  /* making a board can take a while, so the open one is saved whole and nothing makes it again */
+  for (const key of ['d20270104', 'e7', 'e31', 'b3']) {
+    const spec = page(new Map()).game.make(key[0], +key.slice(1)),
+      now = (more) => new Map([['calm.tarn2.now', JSON.stringify({ key, hist: spec.sol.slice(0, 2), over: false, ...more })]]),
+      open = (store) => {
+        const p = page(store),
+          asked = [],
+          { make, making } = p.game;
+        p.game.make = (k, n) => (asked.push(k + n), make(k, n));
+        p.game.making = (k, n, goOn) => (asked.push('ahead ' + k + n), making(k, n, goOn));
+        return { g: p.open(), asked };
+      };
+    const store = now({ board: spec }),
+      { g, asked } = open(store);
+    same(key + ' comes back as it was saved', [g.key, g.spec, g.hist], [key, spec, spec.sol.slice(0, 2)]);
+    g.undo();
+    same(key + ' undo', g.hist, spec.sol.slice(0, 1));
+    g.restart();
+    same(key + ' restart', [...g.sim.c], spec.c);
+    for (const m of spec.sol) drag(g, m);
+    until('hush', 0)(g);
+    same(key + ' made nothing', asked, []);
+    const b = open(store);
+    b.g.button('again');
+    b.g.start(key);
+    same(key + ' again makes nothing', [b.g.state, b.g.hist, b.g.spec, b.asked], ['play', [], spec, []]);
+    /* a save without its board, or with a damaged one, still opens at the same move */
+    if (key === 'e7')
+    for (const board of [undefined, null, 5, {}, { ...spec, c: spec.c.slice(1) }, { ...spec, sol: spec.sol.slice(1) }, { ...spec, w: 0 }, { ...spec, rock: [99] }, { ...spec, white: 'x' }, { ...spec, ends: -1 }, { ...spec, ends: 'x' }]) {
+      const kept = now({ board }),
+        r = open(kept);
+      same(`${key} without its board, ${JSON.stringify(board)}`, [r.g.key, r.g.spec, r.g.hist, r.asked], [key, spec, spec.sol.slice(0, 2), [key]]);
+      same(key + ' is saved whole from then on', saved(kept, 'now').board, spec);
+    }
+  }
+
+  /* the next board is made while the finished picture stands, a little in each frame, and is the same board */
+  {
+    const p = page(new Map()),
+      { game } = p,
+      g = p.open(),
+      asked = [];
+    let frames = 0;
+    g.start('e12');
+    for (const m of g.spec.sol) drag(g, m);
+    until('keep', 0)(g);
+    const make = game.make;
+    game.make = (k, n) => (asked.push(k + n), make(k, n));
+    /* a clock that goes on by 1 ms each time it is read: 4 ms are over after a few looks */
+    const real = p.world.performance;
+    let t = 0,
+      most = 0;
+    p.world.performance = { now: () => ++t };
+    while (!g.ahead || !g.ahead.spec) {
+      const from = t;
+      run(g, 1);
+      most = Math.max(most, t - from);
+      frames++;
+    }
+    p.world.performance = real;
+    same('a little in each frame', [most <= 8, frames > 1], [true, true]);
+    const ahead = g.ahead.spec;
+    g.button('next');
+    same('next opens the board that was made ahead', [g.key, g.spec === ahead, asked], ['e13', true, []]);
+    same('and it is the board', g.spec, make('e', 13));
+    same('nothing is left over', g.ahead, null);
+    /* however often it is interrupted */
+    for (const key of ['e13', 'e33', 'd20270102', 'b5']) {
+      let n = 0;
+      const w = game.making(key[0], +key.slice(1), () => n++ % 3 !== 0);
+      let r = w.next(),
+        stops = 0;
+      while (!r.done) {
+        stops++;
+        r = w.next();
+      }
+      /* it can stop once before each of its 24 tries. More than that means that charts were put down half way too */
+      same(`${key} made in many steps`, [r.value, stops > (key === 'b5' ? 0 : 24)], [make(key[0], +key.slice(1)), true]);
+    }
+    /* half made when the player goes on: it is finished at once */
+    for (const m of g.spec.sol) drag(g, m);
+    until('keep', 0)(g);
+    g.ahead = null;
+    const a = { key: 'e14', end: 0, spec: null };
+    a.work = game.making('e', 14, () => performance.now() < a.end);
+    a.work.next();
+    g.ahead = a;
+    g.button('next');
+    same('half made', [g.key, g.spec, asked], ['e14', make('e', 14), []]);
+  }
+
+  /* boards are made in another way since December 2026. What was saved before is left where it is, and not used */
+  {
+    const old = [['calm.tarn.now', JSON.stringify({ key: 'e5', hist: [[1, 1]] })], ['calm.tarn.done', '{"e5":{"ways":[3]}}'], ['calm.tarn.light', '"moon"']],
+      store = new Map(old),
+      g = page(store).open();
+    for (const m of g.spec.sol) drag(g, m);
+    same('the old store', [g.key, Object.keys(g.done), old.map(([k]) => store.get(k))], ['p0', ['p0'], old.map(([, v]) => v)]);
+  }
+
+  /* what a finished board says */
+  for (const [ends, found, want] of [
+    [0, 1, 'Resting places found: 1'],
+    [0, 4, 'Resting places found: 4'],
+    [1, 1, 'The only place it could rest'],
+    [2, 1, 'Resting places found: 1 of 2'],
+    [3, 2, 'Resting places found: 2 of 3'],
+    [2, 2, 'Every resting place found: 2'],
+  ]) {
+    const g = page(new Map()).open();
+    g.start('e1');
+    g.spec = { ...g.spec, ends };
+    g.done = { e1: { ways: [...Array(found)].map((_, i) => 100 + i) } };
+    same(`${found} of ${ends}`, g.line(), want);
+  }
+
   /* a save that cannot be read opens the first board */
   for (const now of [{ key: 'p99', hist: [], over: true }, { key: 'x3', hist: [], over: false }, { key: 'p', hist: [] }, { key: 'p-1', hist: [] }, {}])
-    same('unknown board ' + now.key, page(new Map([['calm.tarn.now', JSON.stringify(now)]])).open().key, 'p0');
+    same('unknown board ' + now.key, page(new Map([['calm.tarn2.now', JSON.stringify(now)]])).open().key, 'p0');
 
   /* everything a player can do, at random */
   const store = new Map(),

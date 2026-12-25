@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** A board as the web game writes it. */
@@ -111,6 +112,33 @@ class GoldenTest {
             made++
         }
         assertEquals(103, made)
+    }
+
+    @Test
+    fun endlessGrowsAndEveryFifthIsEasy() {
+        for (n in 1..200) {
+            val b = assertNotNull(makeBoard(Kind.ENDLESS, n))
+            val most = if (n % 5 == 0 || n <= 10) 8 else if (n <= 20) 9 else if (n <= 30) 10 else 11
+            assertTrue(b.stones.sum() in (if (most == 8) 7 else 8)..most, "e$n has ${b.stones.sum()} stones")
+            assertTrue(b.ends > 0 && b.answered(), "e$n")
+        }
+    }
+
+    @Test
+    fun makingCanBeStopped() {
+        for (n in listOf(0, 1, 5, 40)) {
+            var left = n
+            assertNull(makeBoard(Kind.DAILY, 20270102) { left-- > 0 })
+        }
+        /* with spires, stopped at every moment: the board or nothing, never another one */
+        val board = makeBoard(Kind.ENDLESS, 16)
+        var asked = 0
+        makeBoard(Kind.ENDLESS, 16) { ++asked > 0 }
+        for (n in 0..asked) {
+            var left = n
+            val got = makeBoard(Kind.ENDLESS, 16) { left-- > 0 }
+            assertEquals(if (n < asked) null else board, got, "stopped after $n")
+        }
     }
 
     @Test
