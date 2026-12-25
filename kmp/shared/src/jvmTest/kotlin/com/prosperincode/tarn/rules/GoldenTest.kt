@@ -8,6 +8,16 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
+/** A board as the web game writes it. */
+internal fun board(o: JsonObject): Board {
+    fun JsonElement.ints() = jsonArray.map { it.jsonPrimitive.int }
+    fun cell(k: String) = o[k]?.jsonPrimitive?.int ?: -1
+    return Board(
+        cell("w"), cell("h"), o.getValue("c").ints(), o.getValue("sol").jsonArray.map { m -> m.ints().let { Move(it[0], it[1]) } },
+        o["rock"]?.ints().orEmpty(), cell("root"), cell("white"), cell("ring"), o["ends"]?.jsonPrimitive?.int ?: 0,
+    )
+}
+
 /** Holds the Kotlin rules to the same files as `node tests/run.js`. */
 class GoldenTest {
     private fun read(name: String) = Json.parseToJsonElement(File(System.getProperty("tarn.data"), name).readText()).jsonObject
@@ -19,14 +29,6 @@ class GoldenTest {
     private fun JsonElement.moves() = jsonArray.map { m -> m.ints().let { Move(it[0], it[1]) } }
     private fun JsonObject.text(k: String) = getValue(k).jsonPrimitive.content
     private fun JsonObject.list(k: String) = getValue(k).jsonArray.map { it.jsonObject }
-
-    private fun board(o: JsonObject): Board {
-        fun cell(k: String) = o[k]?.jsonPrimitive?.int ?: -1
-        return Board(
-            cell("w"), cell("h"), o.getValue("c").ints(), o.getValue("sol").moves(), o["rock"]?.ints().orEmpty(),
-            cell("root"), cell("white"), cell("ring"), o["ends"]?.jsonPrimitive?.int ?: 0,
-        )
-    }
 
     private fun level(key: String) = levels[key.drop(1).toInt()]
 

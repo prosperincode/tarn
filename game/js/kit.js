@@ -28,7 +28,7 @@ function seeded(seed) {
 }
 
 /* the four experiments. Each switch changes one thing in all three games */
-const Prefs = Object.assign({ sign: true, early: false, snap: false, long: false }, Store.get('prefs', {}));
+const Prefs = Object.assign({ sign: true, honest: true, snap: false, long: false }, Store.get('prefs', {}));
 function setPref(k, v) {
   Prefs[k] = v;
   Store.set('prefs', Prefs);
@@ -69,7 +69,7 @@ const Log = {
       end: null,
       asked,
       sign: Prefs.sign,
-      early: Prefs.early,
+      honest: Prefs.honest,
       snap: Prefs.snap,
       long: Prefs.long,
     };
@@ -113,8 +113,11 @@ const Log = {
 
 /* undo, in seconds and px: held this long it goes on by itself, taking back a move this often, until the thumb is this far off the button */
 const UNDO = { hold: 0.35, step: 0.22, off: 24 };
+/* whether the board can still be finished. wait: how long the light waits for the answer to a move, in seconds. work: how long a frame
+   may look for it, in ms. The ring round undo comes in `come` seconds and goes in `go` */
+const HOPE = { wait: 0.5, work: 3, come: 0.6, go: 0.3 };
 /* ---------- the base class every game view extends ----------
-   A game supplies: sim (rules, no drawing), canFinish(sim), setup(), sync(), press/drag/release, paint(ctx), gesture(move), keepData(), releaseT, noteLine() */
+   A game supplies: sim (rules, no drawing), question(sim), setup(), sync(), press/drag/release, paint(ctx), gesture(move), keepData(), releaseT, noteLine() */
 class Show {
   constructor(def, opts) {
     this.def = def;
@@ -133,6 +136,13 @@ class Show {
     this.hist = [];
     this.phrase = [];
     this.glowU = 0;
+    this.ringU = 0;
+    this.sure = 0; /* after this many moves the board could still be finished, as far as anybody can tell */
+    this.lostAt = 0; /* how many moves had been made when it could first not be finished any more, or 0. Never saved */
+    this.vain = false; /* the player went on after that, and has not come back to a board that can be finished */
+    this.sent = []; /* when each move was made */
+    this.asked = 0; /* the position that is being looked at, by its number of moves, or 0 */
+    this.work = null;
     this.undoing = null; /* while undo is pressed: t, how long, and n, how many moves it has taken back */
     this.kept = null;
     this.taps = 0;
@@ -173,7 +183,6 @@ class Show {
         asked = 'resume';
       }
     }
-    this.q2 = [];
     this.undoing = null;
     this.key = key;
     this.spec = this.specOf(key);
@@ -198,10 +207,14 @@ class Show {
     this.stuck = this.hist.length > 0 && this.sim.stuck();
     this.gest = null;
     this.wait = 0.9;
-    this.asked = asked;
+    this.ringU = this.sure = this.lostAt = this.asked = 0;
+    this.vain = false;
+    this.work = null;
+    this.sent = this.hist.map(() => this.time);
     this.layout();
     this.setup();
     this.sync(true);
+    this.wonder();
     if (!this.auto) {
       /* looking at a finished picture again is not a sitting with a board. It was counted when it was finished */
       if (!this.over) Log.open(this.id, key, asked);
@@ -240,6 +253,66 @@ class Show {
     this.stuck = false;
     this.sync(false);
     this.save();
+    const n = this.hist.length;
+    this.sent.length = n;
+    this.sure = Math.min(this.sure, n);
+    if (this.asked > n) {
+      this.asked = 0;
+      this.work = null;
+    }
+    if (this.lostAt > n) {
+      this.lostAt = 0;
+      this.vain = false;
+    }
+    this.wonder();
+  }
+  /* ---------- can it still be finished? The rules never wait for the answer, and a late one changes nothing but the light ---------- */
+  /* asks about the first position nobody has looked at. Nothing is asked about a lost board, because it stays lost, or a finished one */
+  wonder() {
+    const n = this.sure + 1;
+    if (this.lostAt || this.over || n > this.hist.length || n === this.asked) return;
+    this.asked = n;
+    const key = this.key,
+      hist = this.hist.slice(0, n),
+      sim = new this.def.Sim(this.spec);
+    for (const m of hist) sim.apply(m);
+    this.oracle(sim, (can) => this.hear(key, hist, can));
+  }
+  /* looks for the answer between frames. A newer question takes the place of the one before */
+  oracle(sim, tell) {
+    this.work = { q: this.def.question(sim), tell };
+  }
+  think() {
+    const end = performance.now() + HOPE.work;
+    /* 256 positions whatever the time, so that a slow phone gets there too */
+    let least = 4;
+    const goOn = () => least-- > 0 || performance.now() < end;
+    while (this.work && !this.over) {
+      const { q, tell } = this.work;
+      q.on(goOn);
+      if (!q.over) return;
+      this.work = null;
+      tell(q.answer().can);
+    }
+  }
+  /* can: true, false, or null for not known, which counts as true. An answer about moves that have changed is thrown away */
+  hear(key, hist, can) {
+    const n = hist.length;
+    if (this.lostAt || key !== this.key || n !== this.sure + 1 || n > this.hist.length || hist.some((m, i) => String(m) !== String(this.hist[i]))) return;
+    if (can === false) {
+      this.lostAt = n;
+      this.vain = this.hist.length > n;
+    } else this.sure = n;
+    this.wonder();
+  }
+  /* how many moves the light may count: those after which the board can still be finished, and those that have waited too long for an answer */
+  lit() {
+    const n = this.hist.length;
+    if (this.over || !Prefs.honest) return n;
+    if (this.lostAt) return this.lostAt - 1;
+    let k = this.sure;
+    while (k < n && this.time - this.sent[k] >= HOPE.wait) k++;
+    return k;
   }
   /* one move at once, for a key. Not while the button is pressed */
   undo() {
@@ -283,6 +356,8 @@ class Show {
     this.sim.apply(m);
     this.hist.push(m);
     this.phrase.push(this.sim.note);
+    this.sent.push(this.time);
+    if (this.lostAt) this.vain = true;
     this.idle = 0;
     if (!this.auto) Log.move(how);
     if (this.over) {
@@ -290,15 +365,9 @@ class Show {
         Log.solved();
         this.record();
       }
-    } else {
-      this.stuck = this.sim.stuck();
-      if (!this.stuck && Prefs.early && !this.auto)
-        this.later(0.4, () => {
-          /* a low limit, because the page stands still while it looks */
-          if (this.def.canFinish(this.sim, 3000) === false) this.stuck = true;
-        });
-    }
+    } else this.stuck = this.sim.stuck();
     this.save();
+    this.wonder();
   }
   record() {
     const d = this.done[this.key] || { ways: [] },
@@ -318,19 +387,8 @@ class Show {
     this.stateT = 0;
     Sfx.hushDrone(0.5);
   }
-  /* delayed events run on the game's clock, so they pause with it */
-  later(t, fn) {
-    (this.q2 = this.q2 || []).push([this.time + t, fn, this.key + this.asked]);
-  }
   update(dt) {
     this.time += dt;
-    if (this.q2 && this.q2.length) {
-      const now = this.q2.filter((e) => e[0] <= this.time);
-      if (now.length) {
-        this.q2 = this.q2.filter((e) => e[0] > this.time);
-        for (const e of now) e[1]();
-      }
-    }
     this.stateT += dt;
     this.idle += dt;
     if (this.state === 'hush' && this.stateT > (Quiet.matches ? 0.3 : 0.45)) {
@@ -343,7 +401,9 @@ class Show {
       this.state = 'keep';
       this.stateT = 0;
     }
+    this.think();
     this.glowU += ((this.stuck && Prefs.sign ? 1 : 0) - this.glowU) * Math.min(1, dt * 2.5);
+    this.ringU = clamp(this.ringU + (this.vain && !this.stuck && Prefs.honest ? dt / HOPE.come : -dt / HOPE.go), 0, 1);
     if (this.auto) this.bot(dt);
     this.tick(dt);
     this.rewind(dt);
@@ -507,7 +567,8 @@ class Show {
     if (this.clean) return;
     this.bottom(ctx);
   }
-  /* one quiet control while playing: undo, under the thumb. It warms when no move is left */
+  /* one quiet control while playing: undo, under the thumb. A thin ring stands round it when the player goes on after the board
+     was lost, and it warms when no move is left */
   bottom(ctx) {
     const W = this.W,
       H = this.H - (this.foot || 0),
@@ -531,8 +592,15 @@ class Show {
       ctx.beginPath();
       ctx.arc(x, y, r, 0, TAU);
       ctx.fill();
-      ctx.globalAlpha = a;
       ctx.strokeStyle = ink;
+      if (this.ringU > 0) {
+        ctx.globalAlpha = 0.55 * this.ringU;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x, y, r + 5, 0, TAU);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = a;
       ctx.lineWidth = 2.1;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';

@@ -101,8 +101,10 @@ enum class Phase {
  * the moment the thumb lets go, and nothing ever waits for an animation.
  *
  * The numbers come from view.js. data/motion.json holds this class to them frame by frame.
+ *
+ * [oracle]: says whether the board can still be finished. Without one the light follows every move, half a second late.
  */
-class Stage(val session: Session, senses: Senses = Silence) : Touches {
+class Stage(val session: Session, senses: Senses = Silence, oracle: Oracle = Oracle { _, _ -> }) : Touches {
     private val score = Score(senses)
     val thumb = Thumb(session, this)
 
@@ -144,7 +146,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
     /** The finished cairn is on its way to its place in the picture, or there. */
     val finished: Boolean get() = phase == Phase.RELEASE || phase == Phase.KEEP
 
-    /** How far the board has come, 0 to 1. The dawn follows it, and undo takes it back. */
+    /** How far the board has come, 0 to 1. The dawn follows it, and undo takes it back. Once the board is lost it stays where it was. */
     var progress = 0f
         private set
 
@@ -152,9 +154,22 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
     var glow = 0f
         private set
 
+    /** The still ring round undo, 0 to 1: the player went on after the board was lost. */
+    var ring = 0f
+        private set
+
     /** Goes up whenever the buttons may have to change. */
     var turn = 0
         private set
+
+    private val hope = Hope(session, oracle) {
+        if (vain) turn++
+        /* an answer that is there before the first picture: a board that was left open comes back in its own light */
+        if (phase == Phase.PLAY && phaseTime == 0f) progress = goal()
+    }
+
+    /** The ring is on its way, or there. When no move is left, undo is warm instead. */
+    val vain: Boolean get() = hope.vain && !session.stuck
     private var touching = false
 
     /** Undo is pressed: for how long, and how many moves that has taken back. */
@@ -193,13 +208,15 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         phaseTime = if (back) SHOWN else 0f
         idle = 0f
         rise = if (quiet || back) 1f else 0f
+        ring = 0f
+        hope.open(time)
         progress = goal()
         if (::at.isInitialized) resize(at.w, at.h, at.top, at.foot) else settlePiles(false)
         turn++
         if (!back) score.board()
     }
 
-    private fun goal(): Float = session.moves.size / max(1f, session.board.stones.count { it > 0 } - 1f)
+    private fun goal(): Float = hope.lit(time) / max(1f, session.board.stones.count { it > 0 } - 1f)
 
     fun next() {
         session.next()
@@ -220,6 +237,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         if (phase != Phase.PLAY) return again()
         if (session.moves.isEmpty()) return
         session.restart()
+        hope.back()
         thumb.clear()
         settlePiles(true)
         turn++
@@ -258,6 +276,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         val late = held - HOLD - back * REWIND
         if (late < 0) return
         val m = session.undo() ?: return undoCancel()
+        hope.back()
         thumb.clear()
         idle = 0f
         turn++
@@ -274,6 +293,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
     private fun takeBack() {
         if (phase != Phase.PLAY) return
         val m = session.undo() ?: return
+        hope.back()
         thumb.clear()
         idle = 0f
         settlePiles(false)
@@ -372,6 +392,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         water.drop(x, y, 0.8f)
         spray(x, y, 0.6f, false)
         session.play(m)
+        hope.moved(time)
         turn++
     }
 
@@ -464,6 +485,7 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         }
         if (phase == Phase.RELEASE && phaseTime > length) enter(Phase.KEEP)
         glow += ((if (session.stuck) 1f else 0f) - glow) * min(1f, dt * 2.5f)
+        ring = (ring + if (vain) dt / RING_COMES else -dt / RING_GOES).coerceIn(0f, 1f)
         fly(dt)
         for (i in piles.indices) if (piles[i].stones.isNotEmpty()) spring(piles[i], dt)
         follow(dt)
@@ -639,6 +661,10 @@ class Stage(val session: Session, senses: Senses = Silence) : Touches {
         /** Seconds undo is held before it goes on by itself, and then from one move to the next. */
         private const val HOLD = 0.35f
         private const val REWIND = 0.22f
+
+        /** Seconds in which the ring round undo comes and goes. */
+        private const val RING_COMES = 0.6f
+        private const val RING_GOES = 0.3f
 
         /** Seconds into the release before a tap skips it, so the tap that finished the board never does. */
         private const val SKIP_AFTER = 1.2f

@@ -2,6 +2,17 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 25 December 2026, third session: 005, honest light
+
+- **Did:** all ten steps. The light rises only while the board can still be finished. Going on after it is lost brings a thin still ring round undo, until the board can be finished again or no move is left. Off the main thread in the app, in slices of a few milliseconds on the web. The review's findings were settled in the same session.
+- **Differs from the task, each in `DECISIONS.md`:** the test board is index 12, not 11; the ring also stays at the first lost move on the way back; questions are asked in the order of the moves; `later()` is gone; the switch `honest` is on the web only, so late frames in the app were compared with a build that never asks.
+- **Checks:** before: 5,994 and 54. After: `node tests/run.js` 6,509 pass, `:shared:jvmTest` 62 pass, 0 failed. `node tests/light.js all` passes. In the old recorded runs only the light changed. Browser and an emulator of its own (Medium_Phone, Android 15, port 5600): see `reviews/phase-reviews.md` and R13.
+- **Not checked:** a real phone, whether a player notices the light holding, TalkBack's voice, browsers other than Chromium, other Android versions.
+- **Changed, not committed:** `game/js/kit.js`, `view.js`, `outlook.js`, `shell.js`, `game.js`; `tools/load.js`, `make_motion.js`; `data/motion.json`, `picture.json`; `tests/run.js`, `outlook.js`, new `light.js`; in `kmp`: `Stage.kt`, new `Hope.kt`, `Outlook.kt`, `TarnApp.kt`, `MotionTest.kt`, `GoldenTest.kt`, `OutlookTest.kt`, new `LightTest.kt`; `CLAUDE.md`, `README.md`, `docs/GAME_SPEC.md`, `docs/LOOK_MOTION_SOUND.md`, `docs/PORTING.md`; in `docs/game-overhaul`: `TRACKER.md`, `DECISIONS.md`, `RESEARCH_LOG.md`, `reviews/phase-reviews.md`, both files in `handoffs`.
+- **Good to know:** 004 was committed just before this session began (`fbf0aff`), not by a session. `gfxinfo` does not see the lake, which has a surface of its own: use `dumpsys SurfaceFlinger --latency` with the name of the `SurfaceView...(BLAST)` layer. `uiautomator dump` leaves out a button's state; a few lines of Java with `UiAutomation`, run by `app_process`, show it. To open any position in a debug build, write `now` in `shared_prefs/tarn.xml` with `run-as`. In the desktop app's hidden browser pane the page gets one frame a second: step it with `__lab.step`. Do not use `gradlew --stop`: it stops the daemons of other projects too.
+- **Left on the machine:** nothing running. The emulator was started read-only, so nothing in it was kept.
+- **Next:** 006.
+
 ## 25 December 2026, second session: 004, hold undo to go back
 
 - **Did:** all steps. A tap on undo takes back one move when it is let go. Held, it takes the last move at 0.35 s and one more every 0.22 s, each gliding home low and leaving as the one before lands. Letting go, sliding 24 off the button, a sheet, or hiding the game ends it. The review's findings were settled in the same session.

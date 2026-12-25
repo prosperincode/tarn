@@ -27,14 +27,16 @@ class Tarn extends Show {
   start(key, asked) {
     const from = this.state === 'keep' && !Quiet.matches;
     super.start(key, asked);
+    /* most answers about a board that was left open are there at once, so it opens in its own light */
+    this.think();
     this.prog = this.goal();
     this.come = from ? 1 : 0;
     this.rise = Quiet.matches ? 1 : 0;
     this.sig = '';
   }
-  /* how far the board has come, 0 to 1. The dawn follows it, and undo takes it back */
+  /* how far the board has come, 0 to 1. The dawn follows it, and undo takes it back. Once the board is lost it stays where it was */
   goal() {
-    return this.homes ? this.hist.length / Math.max(1, this.homes.length - 1) : 0;
+    return this.homes ? this.lit() / Math.max(1, this.homes.length - 1) : 0;
   }
   layout() {
     const W = this.W,
@@ -538,8 +540,8 @@ class Tarn extends Show {
     this.paintLake();
     /* the canvas on top holds only the buttons and the ghost thumb, and is redrawn only when they change */
     const hint = !this.clean && this.key[0] === 'p' && +this.key.slice(1) < 2 && this.state === 'play' && this.idle > 1,
-      moving = hint || (this.auto && this.gest) || this.glowU > 0.02 || (this.state === 'keep' && this.stateT < 1.3),
-      sig = this.key + this.state + !!this.hist.length + this.light + !!this.gest + this.W + 'x' + this.H + FONT;
+      moving = hint || (this.auto && this.gest) || this.glowU > 0.02 || (this.ringU > 0 && this.ringU < 1) || (this.state === 'keep' && this.stateT < 1.3),
+      sig = this.key + this.state + !!this.hist.length + (this.ringU > 0) + this.light + !!this.gest + this.W + 'x' + this.H + FONT;
     if (!moving && sig === this.sig) return;
     this.sig = moving ? '' : sig;
     this.btns.length = 0;

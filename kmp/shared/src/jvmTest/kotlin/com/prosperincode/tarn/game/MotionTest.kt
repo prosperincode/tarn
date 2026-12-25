@@ -5,6 +5,8 @@ import com.prosperincode.tarn.picture.LakeFrame
 import com.prosperincode.tarn.picture.LakePainter
 import com.prosperincode.tarn.picture.Light
 import com.prosperincode.tarn.picture.hills
+import com.prosperincode.tarn.rules.Outlook
+import com.prosperincode.tarn.rules.board
 import com.prosperincode.tarn.sound.Note
 import com.prosperincode.tarn.sound.Senses
 import kotlinx.serialization.json.*
@@ -40,13 +42,17 @@ class MotionTest {
         for ((nth, run) in file.list("runs").map { it.jsonObject }.withIndex()) {
             val key = run.getValue("key").jsonPrimitive.content
             val ear = Ear()
+            var now = 0
+            /* the answers of the recording came so many frames after their questions */
+            val answers = ArrayDeque<Pair<Int, () -> Unit>>()
             val stage = Stage(Session(object : Store {
                 override fun get(key: String): String? = null
                 override fun put(key: String, value: String) = Unit
                 override fun keys(): Set<String> = emptySet()
-            }), ear)
+            }), ear) { from, answer -> answers += now + file.getValue("answer").jsonPrimitive.int to { answer(Outlook.canFinish(from)) } }
             stage.quiet = run.getValue("quiet").jsonPrimitive.boolean
             ear.heard.clear()
+            run["board"]?.let { stage.session.prepared(key, board(it.jsonObject)) }
             stage.start(key)
             val screen = run.getValue("screen").jsonObject
             stage.resize(screen.num("w"), screen.num("h"), screen.num("top"), screen.num("foot"))
@@ -70,6 +76,7 @@ class MotionTest {
             var e = 0
             for (f in 0 until run.num("end").toInt()) {
                 ear.frame = f
+                now = f
                 while (e < events.size && events[e][0].jsonPrimitive.int == f) {
                     val a = events[e++]
                     when (a[1].jsonPrimitive.content) {
@@ -85,6 +92,7 @@ class MotionTest {
                         else -> error("new event ${a[1]}")
                     }
                 }
+                while (answers.isNotEmpty() && answers.first().first <= f) answers.removeFirst().second()
                 stage.tick(rate(f))
                 sketches[f]?.let {
                     /* the beads of water fly at random, so they cannot be compared */
@@ -176,6 +184,7 @@ class MotionTest {
         near("evening", evening, stage.evening, 1e-3f) { at }
         near("hour", hour, LakePainter.hour(stage), 1e-3f) { at }
         near("glow", want.num("glow"), stage.glow, 1e-3f) { at }
+        near("ring", want.num("ring"), stage.ring, 1e-3f) { at }
         /* a mark lasts exactly 78 frames at 60 Hz, so rounding decides which side of the last one it falls */
         assertTrue(want.num("marks").toInt() in stage.marks.count { it.age < Stage.MARK - 1e-3f }..stage.marks.count { it.age < Stage.MARK + 1e-3f }, "$at marks")
         val air = want.list("air")

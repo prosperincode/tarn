@@ -65,7 +65,10 @@ A **move** is `[cell, direction]`. Directions: 0 right, 1 down, 2 left, 3 up.
   - A key (Z, U or Backspace on the web, Enter or Space on Android) and a screen reader take back one move at a time.
 - **Restart** (the round arrow in the bar) takes back every move.
 - **Closing the game** loses nothing, at any moment. An unfinished board opens again at the same move. A finished one, even if its last pile was still in the air, opens on its finished picture, silent and with its buttons at once, and waits there until the player chooses. Nothing is counted twice.
-- **No move left:** the undo button warms and slowly pulses. Nothing else happens.
+- **Lost, but moves remain:** some moves leave a board that can no longer be finished. The light then stops rising (see `LOOK_MOTION_SOUND.md`). Nothing else says so. If the player goes on, a thin still ring comes round undo. It goes when enough moves are taken back that the board can be finished again. No move is refused and nothing is written on the screen. A screen reader hears "This cannot be finished from here" on undo.
+  - "Lost" is only said when it is certain. `outlook.js` stops after 20,000 positions, and not knowing counts as "it can be finished".
+  - It is worked out again each time a board is opened, and never saved.
+- **No move left:** the undo button warms and slowly pulses, in place of the ring. Nothing else happens.
 - **First two boards:** a ghost thumb shows the next stored move after 1.1 s without a touch, or 3.2 s once the player has started. It stops for good if the player leaves the stored answer.
 
 ### The end line
@@ -110,7 +113,7 @@ These are experiments, shown only when `APP.dev` is true. The defaults are what 
 | Switch | Default | On |
 |---|---|---|
 | `sign` | on | Undo warms when no move is left |
-| `early` | off | Undo warms as soon as the board is lost, even if moves remain |
+| `honest` | on | The light stops rising once the board is lost, and going on brings a ring round undo. Off: the light rises with every move |
 | `snap` | off | Notes wait for the next sixteenth at 84 beats a minute |
 | `long` | off | Things take longer to settle |
 

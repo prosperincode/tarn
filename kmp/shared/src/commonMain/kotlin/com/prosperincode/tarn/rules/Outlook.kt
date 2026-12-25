@@ -5,7 +5,7 @@ import com.prosperincode.tarn.rules.Board.Companion.NONE
 /**
  * What can still become of a position. It only answers questions: it changes nothing and keeps nothing.
  *
- * An answer can take thousands of positions, so never ask on the main thread. `goOn` is asked every 256 positions, and the work
+ * An answer can take thousands of positions, so never ask on the main thread. `goOn` is asked every 64 positions, and the work
  * stops when it says no. [Sim] changes with every move, so another thread must be given a [Sim.copy], made before it starts.
  */
 object Outlook {
@@ -80,7 +80,7 @@ object Outlook {
             val s = todo.removeAt(todo.lastIndex)
             val key = s.key()
             if (key in seen) continue
-            if (seen.size >= cap || (seen.size % 256 == 0 && !goOn())) return Walk(seen.size, all = false)
+            if (seen.size >= cap || (seen.size % 64 == 0 && !goOn())) return Walk(seen.size, all = false)
             seen += key
             if (look(s)) return Walk(seen.size, all = false)
             val moves = s.moves()

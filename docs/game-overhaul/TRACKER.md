@@ -5,9 +5,9 @@
 | | |
 |---|---|
 | **Overall status** | IMPLEMENTING |
-| **Last changed** | 25 December 2026, session for 004 |
-| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, not committed |
-| **Next task** | 005 |
+| **Last changed** | 25 December 2026, session for 005 |
+| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, not committed |
+| **Next task** | 006 |
 | **Waiting for the owner** | Nothing yet. Next: Q-11, the five-person test, when 008 is done. Then Q-02. Q-05 and Q-08 can be answered at any time. See `QUESTIONS.md` |
 
 ## Tasks
@@ -18,8 +18,8 @@
 | [002](implementation/002-outlook.md) | Outlook | none | COMPLETE | session of 25 December 2026 | All 10 | Web 4,478, Kotlin 46; browser and emulator (API 35), timing in R11 | VERIFIED, fresh reviewer | | None |
 | [003](implementation/003-boards-worth-playing.md) | Boards worth playing | 002 | READY | none | none | none | none | | After 006, see the order below |
 | [004](implementation/004-hold-undo.md) | Hold undo | 001 | COMPLETE | session of 25 December 2026, second | All | Web 5,994, Kotlin 54; browser and emulator (API 35), TalkBack included | VERIFIED, fresh reviewer | | None |
-| [005](implementation/005-honest-light.md) | Honest light | 002, 004 | READY | none | none | none | none | | Step 1 |
-| [006](implementation/006-count-ahead.md) | Count ahead | none | READY | none | none | none | none | | After 005, see the order below |
+| [005](implementation/005-honest-light.md) | Honest light | 002, 004 | COMPLETE | session of 25 December 2026, third | All 10 | Web 6,509, Kotlin 62; browser and emulator (API 35), late frames compared in R13 | VERIFIED, fresh reviewer | | None |
+| [006](implementation/006-count-ahead.md) | Count ahead | none | READY | none | none | none | none | | Step 1 |
 | [007](implementation/007-board-workshop.md) | Board workshop | 002, 003 | NOT_STARTED | none | none | none | none | | Wait for 003 |
 | [008](implementation/008-first-shore.md) | First shore | 001, 003, 007 | NOT_STARTED | none | none | none | none | | Wait for 007 |
 | [009](implementation/009-five-person-test.md) | Five people | 001, 003, 004, 005, 006, 008 | NOT_STARTED | none | none | none | none | | Wait for 008; then Q-11 |
@@ -30,7 +30,7 @@
 | [014](implementation/014-places-found.md) | Places found | 006, 008 | NOT_STARTED | none | none | none | none | | Wait for 008 |
 | [015](implementation/015-touch-feedback.md) | Touch feedback | 004 | READY | none | none | none | none | | See the order below; Q-10 to complete |
 | [016](implementation/016-sound-by-ear.md) | Sound by ear | 004 | READY | none | none | none | none | | See the order below; Q-04 between its parts |
-| [017](implementation/017-play-without-seeing.md) | Play without seeing | 001, 005, 006 | NOT_STARTED | none | none | none | none | | Wait for 005 |
+| [017](implementation/017-play-without-seeing.md) | Play without seeing | 001, 005, 006 | NOT_STARTED | none | none | none | none | | Wait for 006 |
 | [018](implementation/018-wide-screens.md) | Wide screens | 001 | READY | none | none | none | none | | After 009, see the order below |
 | [019](implementation/019-speed-heat-battery.md) | Speed, heat, battery | 005, 011, 012, 015, 018 | NOT_STARTED | none | none | none | none | | Wait; needs a phone |
 | [020](implementation/020-free-version.md) | Free version | 013 | BLOCKED | none | none | none | none | Q-05 | Owner answers Q-05 |
@@ -63,12 +63,14 @@
 
 | | Before the overhaul | Now |
 |---|---|---|
-| `node tests/run.js` | 1,253 checks pass | 5,994 pass, about 40 s |
-| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 54 pass |
+| `node tests/run.js` | 1,253 checks pass | 6,509 pass, about 1 min |
+| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 62 pass |
 | Path boards | 16, one a mirror of another | same |
 | Made boards with spires that do nothing | 26 of 38 | same |
 | Made boards with one resting place | 89 of 103 (first written as 90, see R11) | same |
 | Can it still be finished? (limit 20,000, emulator, `speed`) | not there | median under 0.1 ms, 95th in 100 22 ms, slowest 1,554 ms, of which 143 ms of processor time |
+| Lost board, all but the last move made: how far the light goes | as far as on a good board | it stays where the last good move left it |
+| "No" that comes after 0.5 s, web, 256 positions a frame | not there | 0.3% of moves (limit 1%) |
 | Late frames, Note 10 Lite | 8 in 5,474 | same |
 | People who have played it | 0 | same |
 
@@ -84,6 +86,7 @@
 | 2026-12-25 | 003 | NOT_STARTED to READY | 002 was the last thing it waited for |
 | 2026-12-25 | 004 | READY to COMPLETE | Undo takes back one move when it is let go; held, it rewinds, in both languages. In `motion.json` no old run changed: the first eight are the same to the last digit. Three runs were added at the end: board 16 held, the same with less motion, and board 15 held while another pile is still in the air. `picture.json` went from 8 to 11 runs in the same way. Not checked: a real phone, how it feels in the hand, sound by ear, vibration, browsers other than Chromium, Android versions other than 15 |
 | 2026-12-25 | 005, 015, 016 | NOT_STARTED to READY | 004 was the last thing they waited for |
+| 2026-12-25 | 005 | READY to COMPLETE | The light rises only while the board can still be finished, and going on after that brings a thin still ring round undo, in both languages. `early` became `honest`, on by default. All recorded runs changed as the task said: the dawn comes up to a few frames later, and in run 3, a lost board, it now holds. Nothing else in them moved. One run was added. Not checked: a real phone, whether players notice it, TalkBack's voice, browsers other than Chromium, Android versions other than 15 |
 
 ## Noticed, not done
 

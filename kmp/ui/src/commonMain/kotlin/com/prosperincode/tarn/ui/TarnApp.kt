@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -69,19 +70,26 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.prosperincode.tarn.game.Layout
+import com.prosperincode.tarn.game.Oracle
 import com.prosperincode.tarn.game.Phase
 import com.prosperincode.tarn.game.Session
 import com.prosperincode.tarn.game.Settings
 import com.prosperincode.tarn.game.Stage
 import com.prosperincode.tarn.picture.LakePainter
 import com.prosperincode.tarn.picture.Light
+import com.prosperincode.tarn.rules.Outlook
+import com.prosperincode.tarn.rules.Sim
 import com.prosperincode.tarn.sound.Senses
 import com.prosperincode.tarn.sound.Silence
 import com.prosperincode.tarn.ui.res.Res
 import com.prosperincode.tarn.ui.res.instrument_sans_regular
 import com.prosperincode.tarn.ui.res.instrument_sans_semibold
 import com.prosperincode.tarn.ui.res.marcellus_regular
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.Font
 import kotlin.math.sin
@@ -128,7 +136,8 @@ private enum class Over { NOTHING, BOARDS, PICTURE }
  */
 @Composable
 fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outlet: Outlet? = null, quiet: Boolean) {
-    val stage = remember(session, senses) { Stage(session, senses) }
+    val scope = rememberCoroutineScope()
+    val stage = remember(session, senses) { Stage(session, senses, Seeker(scope)) }
     var sound by remember(settings) { mutableStateOf(settings.sound) }
     var light by remember(settings) { mutableStateOf(settings.light) }
     LaunchedEffect(senses, sound) { senses.sound(sound) }
@@ -199,6 +208,20 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
 private fun MakeAhead(session: Session, keys: List<String>) {
     LaunchedEffect(session, keys) {
         for (key in keys) if (key[0] != 'p') withContext(Dispatchers.Default) { Session.boardOf(key) }?.let { session.prepared(key, it) }
+    }
+}
+
+/**
+ * Looks on another thread whether the board can still be finished, one question at a time. A newer question stops the one before it, and
+ * an answer that was stopped never arrives. [scope] is the main thread's, so answers come between two frames.
+ */
+private class Seeker(private val scope: CoroutineScope) : Oracle {
+    private val aside = Dispatchers.Default.limitedParallelism(1)
+    private var job: Job? = null
+
+    override fun ask(from: Sim, answer: (Boolean?) -> Unit) {
+        job?.cancel()
+        job = scope.launch { answer(withContext(aside) { Outlook.canFinish(from) { isActive } }) }
     }
 }
 
@@ -304,13 +327,17 @@ private fun DrawScope.note(on: Boolean) {
     if (!on) drawLine(INK, at(2.5f, 2.5f), at(17.5f, 17.5f), line, StrokeCap.Round)
 }
 
-/** One quiet control while playing, under the thumb. Held, it goes on taking back moves. It warms and slowly pulses when no move is left. */
+/**
+ * One quiet control while playing, under the thumb. Held, it goes on taking back moves. A thin ring stands round it when the player goes
+ * on after the board was lost. It warms and slowly pulses when no move is left.
+ */
 @Composable
 private fun Undo(clock: Clock, light: Light, foot: Dp, modifier: Modifier) {
     val stage = clock.stage
     clock.turn
     val any = stage.session.moves.isNotEmpty()
     val stuck = stage.session.stuck
+    val vain = stage.vain
     val ink = inkOf(light)
     val reach = with(LocalDensity.current) { 65.dp.toPx() }
     val presses = remember { MutableInteractionSource() }
@@ -319,15 +346,17 @@ private fun Undo(clock: Clock, light: Light, foot: Dp, modifier: Modifier) {
         modifier.padding(bottom = foot + 16.dp).size(60.dp)
             /* before the clip, because the glow reaches well past the button */
             .drawBehind {
-                if (stuck || stage.glow > 0.01f) clock.frame
+                /* the ring is only drawn again while it comes or goes */
+                if (stuck || stage.glow > 0.01f || stage.ring != if (vain) 1f else 0f) clock.frame
                 drawCircle(halo, reach, alpha = 0.5f * stage.glow * (0.7f + 0.3f * sin(stage.time * 2.2f)))
+                if (stage.ring > 0) drawCircle(ink, 30.dp.toPx(), alpha = 0.55f * stage.ring, style = Stroke(1.5.dp.toPx()))
             }
             .clip(CircleShape)
             /* keys and screen readers come this way and take back one move. A touch is taken first by what is inside it */
             .clickable(presses, LocalIndication.current, enabled = any, role = Role.Button, onClick = stage::undo)
             .semantics {
                 contentDescription = "Undo"
-                if (stuck) stateDescription = "No move is left"
+                if (stuck) stateDescription = "No move is left" else if (vain) stateDescription = "This cannot be finished from here"
             }
             .pointerInput(stage) {
                 awaitEachGesture {

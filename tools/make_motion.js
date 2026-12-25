@@ -7,7 +7,7 @@
    view.js or kit.js, or any size or colour in art.js. */
 const fs = require('fs'),
   path = require('path');
-const { game, seeded, Sfx, Quiet, phone, world } = require('./load.js')();
+const { game, outlook, seeded, Sfx, Quiet, phone, world } = require('./load.js')();
 const PHONE = { w: 390, h: 844, top: 74, foot: 24 },
   D = [
     [1, 0],
@@ -17,6 +17,14 @@ const PHONE = { w: 390, h: 844, top: 74, foot: 24 },
   ];
 const r4 = (v) => +v.toFixed(4),
   r6 = (v) => +v.toFixed(6);
+/* whether the board can still be finished is worked out between frames, and how long that takes depends on the machine. Here every
+   answer comes this many frames after its question */
+const ANSWER = 6;
+/* boards of the recording's own, so it stays the same when the path changes. On this one, always building the tallest pile ends with 1
+   and 8 stones */
+const OWN = {
+  p90: { w: 5, h: 3, c: [1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1], sol: [[1, 2], [13, 2], [9, 1], [12, 0], [11, 2], [5, 1], [14, 2], [0, 1]], ends: 1, ring: 10 },
+};
 /* screens refresh at different rates, and sometimes stall. No rate is exact, as on a real screen: 27 frames of exactly 1/60 are
    0.45 s, which is when the release starts, and then rounding would decide in which frame it does */
 const DT = [() => 1 / 59.94, () => 1 / 119.9, (i) => [1 / 59.94, 1 / 90.3, 1 / 59.94, 0.05][i % 4]];
@@ -61,9 +69,12 @@ function record(key, rate, script, { light = 'dawn', quiet = false, screen = PHO
   const pictures = [];
   g.top = screen.top;
   g.foot = screen.foot;
+  if (OWN[key]) g.specOf = (k) => OWN[k];
+  let f = 0;
+  const answers = [];
+  g.oracle = (sim, tell) => answers.push([f + ANSWER, sim, tell]);
   g.start(key, 'test');
   g.resize(screen.w, screen.h);
-  let f = 0;
   const events = [],
     frames = [],
     sounds = [];
@@ -89,6 +100,10 @@ function record(key, rate, script, { light = 'dawn', quiet = false, screen = PHO
   };
   const run = (n) => {
     for (let k = 0; k < n; k++, f++) {
+      while (answers.length && answers[0][0] <= f) {
+        const [, sim, tell] = answers.shift();
+        tell(outlook.canFinish(sim));
+      }
       g.update(DT[rate](f));
       if (f % 23 === 11) {
         /* the beads of water fly at random, so they cannot be compared */
@@ -106,6 +121,7 @@ function record(key, rate, script, { light = 'dawn', quiet = false, screen = PHO
         mood: [g.mood().e, g.mood().p].map(r4),
         rise: r4(g.rise),
         glow: r4(g.glowU),
+        ring: r4(g.ringU),
         air: g.fl.map((q) => [q.k, ...g.arc(q).map(r4)]),
         piles: g.piles.filter((p) => p.st.length).map((p) => [p.i, p.st.length, r4(p.z), r4(p.q), r4(p.dx), r4(p.dy), r4(p.h)]),
         marks: g.marks.length,
@@ -136,7 +152,7 @@ function record(key, rate, script, { light = 'dawn', quiet = false, screen = PHO
   hear = () => {};
   Quiet.matches = false;
   const stones = home.map((st) => st.map((s) => [s.id, s.kind, r6(s.s), r6(s.dx)]));
-  return { key, rate, light, quiet, screen, events, end, stones, tall, sounds, frames, pictures };
+  return { key, board: OWN[key], rate, light, quiet, screen, events, end, stones, tall, sounds, frames, pictures };
 }
 /* the last pile comes to rest, everything holds still, the release, and the finished picture for a while */
 const finish = (o, tail = 60) => {
@@ -271,6 +287,20 @@ const runs = [
     o.act('undoUp');
     o.run(60);
   }),
+  /* always the tallest pile. The fifth move loses the board: the light holds, the ring comes with the sixth, and goes when the seventh
+     leaves no move. Then undo is held until the board can be finished again, and the light goes on */
+  record('p90', 0, (o) => {
+    o.run(60);
+    [[1, 2], [0, 1], [5, 1], [11, 2], [12, 0], [14, 2], [13, 2]].forEach((m) => o.drag(m, 70));
+    o.run(120);
+    o.act('undoDown');
+    while (o.g.lostAt) o.run(1);
+    o.act('undoUp');
+    o.run(60);
+    o.drag([9, 1]);
+    o.drag([13, 2]);
+    o.run(60);
+  }),
 ];
 /* the finished picture and the small one in the album, as handed to the hidden lake that draws them */
 const picture = (light, stones, w, h) => {
@@ -299,6 +329,6 @@ const chip = new Proxy(
   Lake = new Function('seeded', 'TAU', 'hexRgb', fs.readFileSync(path.join(__dirname, '../game/js/lake.js'), 'utf8') + ';return Lake;')(seeded, Math.PI * 2, () => [0, 0, 0]);
 const cv = { addEventListener() {}, getContext: () => chip };
 Lake.on(cv).shore(0);
-save('motion.json', { runs: runs.map(({ pictures, ...r }) => r) });
+save('motion.json', { answer: ANSWER, runs: runs.map(({ pictures, ...r }) => r) });
 save('picture.json', { runs: runs.map(({ key, pictures }) => ({ key, pictures })), kept, hills: Array.from(hills, r6) });
 console.log(runs.map((r) => `${r.key}: ${r.end} frames, ${r.pictures.length} pictures, ${r.sounds.length} sounds and vibrations, ends in ${r.frames.at(-1).phase}`).join('\n'));

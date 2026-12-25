@@ -79,7 +79,7 @@ class OutlookTest {
         val hard = asked.first { it.can == null }.position()
         val got = Outlook.ask(hard) { left-- > 0 }
         assertNull(got.can)
-        assertEquals(3 * 256, got.looked)
+        assertEquals(3 * 64, got.looked)
         assertNull(Outlook.canFinish(Sim(PATH_BOARDS[0])) { false })
         assertFalse(Outlook.chart(PATH_BOARDS[15]) { false }.full)
     }

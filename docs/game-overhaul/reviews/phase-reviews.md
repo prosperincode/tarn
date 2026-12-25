@@ -156,3 +156,47 @@ Checks in section 12:
 Worth knowing: `adb shell input` goes round TalkBack, so it says nothing about its gestures. Send `event mouse x y 0 1` to the emulator's console, in the pixels of the real display.
 Not looked at: a real phone, how the hold feels in the hand, sound by ear, vibration, browsers other than Chromium, Android versions other than 15, opening the boards sheet with a second finger in the app (tested in code and seen in the browser).
 Result: VERIFIED
+
+## 005, 25 December 2026
+
+Reviewer: fresh. A helper that had not seen the author's reasons, with a copy of the project to try things in.
+Looked at: the whole change, the code round it and all tests. It ran every web test, `light.js all`, `make_motion.js` and `make_outlook.js` in its copy, counted late answers in its own way, and put in 28 faults. Kotlin by reading only. No Gradle, emulator or browser.
+Findings, none a "must":
+
+| Grade | What | What became of it |
+|---|---|---|
+| Should | On the web the ring was missing if time was moved on without a picture, as `__lab.step` and then `__lab.paint` do | Fixed in `view.js`. Has a test |
+| Should | No test noticed if the ring was never drawn | Fixed: a canvas that writes down its circles. The Compose drawing is seen on the emulator only |
+| Should | The time limit per frame had no test, and the clock was looked at only every 256 positions, so 3 ms became 4.3 in the middle case | Fixed: every 64, in both languages, with 256 a frame as the least. Has a test |
+| Should | Counts, stills and timings were not in the copy | They are in R13 and below |
+| Could | In the app every answer made the buttons be worked out again | Fixed: only one that brings the ring |
+| Could | Two tests could not fail, three faults had none | Fixed: another board's answer, the first picture, an old ring on a new board, asking twice |
+| Could | A comment in `make_motion.js` had lost its line, one in `light.js` gave a wrong time | Fixed |
+| Could | In the app a restart does not stop the search for an answer nobody wants. The answer is thrown away | Left: at most 20,000 positions, off the main thread |
+| Could | A question can be asked while Compose is still putting the screen together, when a board is opened again | Left: it only starts work on another thread. Opening again was seen many times |
+| Could | With the developer switch `sign` off, nothing takes the ring's place when no move is left | Left. Only for comparing |
+| Could | `EVIDENCE.md` still says the sign comes late | Left: it is the report of 22 December |
+
+It found no way for the light or the ring to say "lost" on a board that can be finished, and none for an answer to change a move.
+Of its 28 faults the tests caught 18. Of the 10 missed, 3 make no difference by reading, and the other 7 are caught by the tests added since, each put in again. Eight more faults were put into the Kotlin code and all were caught.
+The fixes made after the review were checked by both test commands and on the emulator, not by the reviewer again.
+
+How each "accepted when" line was seen:
+
+1. The recorded run `p90` and `light.js`: always the tallest, lost at move 5 of 8. The light stays at 4 of 8 instead of rising to 7 of 8. Seen in the browser and on the emulator.
+2. `node tests/light.js all`: 714 random games on all 119 boards, 26,273 lost positions, against a full search of its own: never "lost" when it could be finished. 5 were not noticed, because the search gave up. `LightTest` does the same with fewer games.
+3. Tests in both languages with answers at once, late, never, unknown, in any order, and about moves that are gone. The stones are compared with the rules each time.
+4. Stills in both lights at 390 x 844 and 320 x 568 (browser) and 411 x 914 and 320 x 568 (emulator), the browser's in grey too. Lowest contrast read from the emulator's pixels: 3.49 to 1.
+5. The app has no switch, so the `speed` build was compared with the same build never asking, on the hardest stored question, 72 times each. Frames of the lake later than 25 ms: 0.66% with asking, 1.0% without; 0.53% and 0.47% without the first round of each. `gfxinfo`, which sees only the buttons, is also the same in both. Details in R13. Emulator only.
+
+Checks in section 12:
+
+- **Stills** of open, held, ring and stuck: both lights, both sizes, in the browser and on the emulator.
+- **Brightness** over a lost board, the ring, "no move left" and a hold back to open, every second frame, before the review's fixes (which do not touch the light): largest step 0.28% at dawn and 0.43% by the moon, flicker at most 0.32% of the screen.
+- **A lost board opened again:** a real reload in the browser, `am force-stop` on the emulator. Same light, ring back.
+- **Undo held from lost to open:** browser with the page's clock stepped by hand, emulator by touch. The ring went, and nothing else changed.
+- **Screen reader:** read from the emulator's accessibility tree, not heard. Undo says nothing at 5 moves, "This cannot be finished from here" at 6 and on the way back at 5, nothing at 4, "No move is left" at 7. With less motion the same.
+- **The switch** `honest`, turned off and on in the notes sheet in the middle of a lost board: the light rose and the ring went, and both came back.
+
+Not looked at: a real phone, whether a player notices the light holding (009 asks people), TalkBack's voice, browsers other than Chromium, Android versions other than 15, late answers counted in the app itself, the flat version without WebGL2 by eye.
+Result: VERIFIED

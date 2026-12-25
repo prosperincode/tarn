@@ -128,7 +128,7 @@
   }
   const EXP = [
     ['sign', 'Say when no move is left', 'Off: nothing is shown. On: undo warms up.'],
-    ['early', 'Say it as soon as a board is lost', 'Off: only when nothing can move. On: right after the move that lost it.'],
+    ['honest', 'The light tells the truth', 'Off: the sun rises with every move. On: it waits once the board is lost, and going on brings a ring round undo.'],
     ['snap', 'Notes wait for the beat', 'Off: a note plays the instant you act.'],
     ['long', 'Long settle', 'Off: things come to rest quickly.'],
   ];

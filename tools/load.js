@@ -32,5 +32,5 @@ module.exports = function load(store) {
   const src = ['core', 'kit', 'rules', 'outlook', 'art', 'view', 'levels', 'game']
     .map((f) => fs.readFileSync(path.join(__dirname, '../game/js', f + '.js'), 'utf8').replace("'use strict';", ''))
     .join('\n');
-  return vm.runInContext(src + '\n;({ game: Games[0], Log, rules: TarnRules, outlook: TarnOutlook, seeded, Sfx, Quiet, phone: navigator, world: globalThis })', box);
+  return vm.runInContext(src + '\n;({ game: Games[0], Log, Prefs, rules: TarnRules, outlook: TarnOutlook, seeded, Sfx, Quiet, phone: navigator, world: globalThis })', box);
 };

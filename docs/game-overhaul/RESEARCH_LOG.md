@@ -114,3 +114,16 @@ A trial script outside the project made 150 boards by the rules in the blueprint
 - **Seen here:** a touch takes back one move, never two. Enter, Space and TalkBack's double tap take back one each.
 - **The press ripple** has to be given by hand: one `MutableInteractionSource` shared by both.
 - **Use:** 004. The same way serves any other button that must know when it is held.
+
+## R13. Asking in the background, and what the honest light measured (task 005)
+
+25 December 2026. The guide to kotlinx.coroutines (cancellation, `withContext`, `limitedParallelism`), read through Context7, and scripts of our own.
+
+- **Cancelling:** it is cooperative. Work that only computes goes on unless it looks at `isActive` itself, so `Outlook.canFinish` is given `{ isActive }` as its "go on?".
+- **An answer that was cancelled never arrives:** `withContext` promises to throw instead of handing over its result when the caller was cancelled meanwhile. So a stale answer is stopped twice: here, and by the board and moves it carries.
+- **One at a time:** `Dispatchers.Default.limitedParallelism(1)` runs one task after another without a thread of its own to close.
+- **Late "no" on the web:** 14,917 random moves on all 119 stored boards, 256 positions a frame at 60 frames a second. 0.30% of the moves were found lost only after 0.5 s (limit in the task: 1%). With 512 a frame 0.03%, with 768 none. The game does at least 256 a frame and more while 3 ms are not used up. The slowest "no" took 285 ms of work on this desktop.
+- **Late "no" in the app:** not counted there. From R11: on a phone with no processor to spare a few answers can take longer than 0.5 s. The sun then eases back.
+- **Ring against the water** (at 0.55, worst point round the circle). Worked out from the water's colours, whole of play: at least 3.4 to 1 at first light and 5.0 by the moon, at 320 x 568 and 390 x 844. Read from the emulator's own pixels at half light: 3.63 and 5.01 at 411 x 914, 3.49 and 4.92 at 320 x 568.
+- **Truth:** `node tests/light.js all`, 714 random games on all 119 boards, 26,273 lost positions, checked against a full search of its own. The light and the ring never said "lost" on a board that could be finished. 5 lost positions were not noticed, because the limit was reached.
+- **Late frames in the app:** `speed` build, emulator (Android 15), board `e28`, whose first move takes the longest "no" of all stored boards to find (18,922 positions). Made and taken back 12 times a round, six rounds in turns with a build that never asks. `gfxinfo` sees only the buttons, since the lake has a surface of its own: 144 of 158 frames "janky" with asking, 145 of 162 without. So the lake's frames were read from SurfaceFlinger. Later than 25 ms: 24 of 3,613 (0.66%) with asking, 36 of 3,536 (1.0%) without. Leaving out the first round of each, when the emulator was still settling: 16 of 3,006 (0.53%) and 14 of 2,995 (0.47%). The late ones are spread evenly over the move, not gathered where the search runs. An earlier try while other work kept the computer busy gave 3.6% and 1.9%, in bursts, and is not used.

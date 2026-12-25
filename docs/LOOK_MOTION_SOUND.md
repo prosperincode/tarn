@@ -18,6 +18,8 @@ Each light has three moments: before the board is touched (0), nearly solved (0.
 
 `p` follows the board. Each pile that joins another moves it on, up to 0.55 when one pile is left, and an undo eases it back. The release takes it from there to 1 in one unbroken move.
 
+**The light never rises on a board that is lost.** A move counts towards `p` once it is known that the board can still be finished from there, or after 0.5 s if there is no answer yet. "Not known" counts as "it can". When the answer is no, the light stays where the last good move left it, and goes back there if it had already moved on. Taking moves back until the board can be finished lets it go on. It always moves with the sunrise's own easing, so nothing marks the moment.
+
 Counts are near-white on a dark disc. Empty places are a ring in the colour of the light with a dark edge, so they show on bright and dark water. The number of each skip is dark on a light disc, and the last one sits on top of the pile it reaches.
 
 Interface: panel `#22323f`, text `#fbf3e8`, accent `#f7dcb9` with `#22323f` on it.
@@ -42,6 +44,7 @@ Interface: panel `#22323f`, text `#fbf3e8`, accent `#f7dcb9` with `#22323f` on i
 | Held pile | Follows the thumb by 32% of the drag, up to 70 px. The mossy pile only 6% |
 | Undo | The pile glides back to where it came from in 0.3 s, `0.42u` high in the middle |
 | Undo, held | From 0.35 s on, one pile every 0.22 s. Each glides home in 0.22 s and lower, `0.31u`, so the next leaves as it lands. Piles still in the air from quick moves stay there, three at most: a fourth brings the oldest down at once. The piles at rest go on bobbing. With reduced motion the piles change places without gliding |
+| Ring round undo | Comes when the player goes on after the board is lost. In over 0.6 s, out over 0.3 s, evenly, and still in between. It stays until the board can be finished again, or until no move is left and undo warms instead. The same with reduced motion |
 | New board | The stones rise out of the lake, one after another |
 | Water | Height field 112 columns wide, stepped at a fixed 60 Hz: `v = (v + laplacian · 0.32) · 0.988; h = (h + v) · 0.993`. Waves break around spires and fade before the edge. Its slope bends every reflection |
 | Marks where it touched | Fade over 1.3 s |
@@ -62,7 +65,9 @@ The simulation caps one frame at 0.05 s, so a stall never makes things jump.
 5. Spires and stones, back to front, each with a wet, darker band at the waterline
 6. Counts and skip numbers
 
-The undo button, hint thumb and end buttons are on the `#cv` canvas above it, which is only redrawn when they change.
+The ring round undo is a line 1.5 wide at a radius of 30, five outside the button, in the button's own ink at 0.55. Against the water behind it that is at least 3.4 to 1 at first light and 4.9 to 1 by the moon, all through play.
+
+The undo button, its ring, hint thumb and end buttons are on the `#cv` canvas above it, which is only redrawn when they change.
 
 **The flat version.** With no WebGL2, or if the phone takes the graphics away mid-board, `view.js` paints the same board on `#cv` with ordinary canvas calls and goes back when it can. The rules and moves never notice.
 

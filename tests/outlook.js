@@ -49,7 +49,18 @@ module.exports = function (same) {
   /* stopped from outside: it does not know, and says so */
   const hard = asked.find((a) => a.can === null);
   let left = 3;
-  same('stopped', outlook.ask(at(hard.key, hard.play), 20000, () => left-- > 0), { can: null, looked: 768 });
+  same('stopped', outlook.ask(at(hard.key, hard.play), 20000, () => left-- > 0), { can: null, looked: 192 });
   same('stopped before it began', outlook.canFinish(at('p0', []), 20000, () => false), null);
+  /* put down after every 64 positions and taken up again, it looks at the same positions and gives the same answer */
+  for (const { key, play, ...want } of asked.filter((a) => a.looked > 64)) {
+    const q = outlook.question(at(key, play));
+    let turns = 0;
+    while (!q.over && turns < 400) {
+      let first = true;
+      q.on(() => first && !(first = false));
+      turns++;
+    }
+    same(`outlook ${key} after ${JSON.stringify(play)}, bit by bit`, { ...q.answer(), turns }, { ...want, turns: Math.ceil(want.looked / 64) });
+  }
   same('a stopped chart is not full', outlook.chart(boards.p15, 20000, () => false).full, false);
 };
