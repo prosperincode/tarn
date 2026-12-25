@@ -9,9 +9,6 @@ const load = require('../tools/load.js'),
   keys = require('../tools/keys.js'),
   measure = require('../tools/measure.js');
 
-/* boards of the first path that wait for better ones. They need not keep the rules. A key leaves this list when its board leaves the path */
-const EXCUSED = ['p901', 'p902', 'p903', 'p905', 'p906', 'p907', 'p908', 'p909', 'p910', 'p911', 'p912'];
-
 module.exports = function boards(same) {
   const loaded = load(),
     { game, rules, maker } = loaded,
@@ -102,8 +99,7 @@ module.exports = function boards(same) {
   /* everything that is wrong with a path, in words */
   function wrongs(list) {
     const out = [],
-      say = (key, what) => out.push(key + ': ' + what),
-      held = list.filter((e) => !EXCUSED.includes(e.key));
+      say = (key, what) => out.push(key + ': ' + what);
     for (const e of list) {
       const { key, board: b } = e;
       if (!/^p\d+$/.test(key) || list.filter((o) => o.key === key).length > 1) say(key, 'is not a key of its own');
@@ -111,7 +107,8 @@ module.exports = function boards(same) {
       if (M.chart(b).ends.length !== b.ends) say(key, 'does not know how many places it has');
       if (typeof e.for !== 'string' || !/^[A-Z].{10,}\.$/.test(e.for)) say(key, 'does not say what it is for');
     }
-    const numbers = held.map(({ key, board: b }) => {
+    /* a board that cannot be played has been named above, and has no numbers */
+    const numbers = list.filter((e) => rules.whole(e.board)).map(({ key, board: b }) => {
       const others = list.filter((o) => o.key !== key).map((o) => [o.key, o.board]);
       for (const f of M.faults(b, M.chart(b), others, FELT)) say(key, f);
       if (hidden(b).length) say(key, 'its answer has a pile behind one of six or more');
@@ -123,7 +120,8 @@ module.exports = function boards(same) {
     return out;
   }
   same('nothing is wrong with the path', wrongs(game.path), []);
-  same('every board that is excused is still there', EXCUSED.filter((k) => !game.path.some((e) => e.key === k)), []);
+  same('five shores of ten boards', [1, 2, 3, 4, 5].map((n) => game.path.filter((o) => o.shore === n).length), [10, 10, 10, 10, 10]);
+  same('and nothing else', game.path.length, 50);
 
   /* a key belongs to its board for ever. data/keys.json remembers every key there has been, also those that have left the path */
   const known = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/keys.json'), 'utf8')).keys,
@@ -151,13 +149,14 @@ module.exports = function boards(same) {
   same('nor a board in a mirror', spoil((p) => p.splice(7, 0, e('p199', old.old7), e('p198', { ...old.old8, rock: undefined }))).includes('p198: the same as p199'), true);
   same('nor a ring that decides nothing', spoil((p) => p.splice(7, 0, e('p199', old.old14))).includes('p199: ' + M.NO_RING), true);
   same('a board without its sentence', spoil((p) => delete p[2].for), ['p103: does not say what it is for']);
+  same('an answer that is not one', spoil((p) => (p[47].board.sol[0] = [0, 0])).includes('p508: cannot be played'), true);
   same('a key twice', spoil((p) => (p[3].key = 'p105')).slice(0, 2), ['p105: is not a key of its own', 'p105: is not a key of its own']);
   same('a board that counts its places wrong', spoil((p) => p[6].board.ends--), ['p107: does not know how many places it has']);
   /* six stones, then one behind them that has to come forward */
-  same('a pile behind a tall one', spoil((p) => p.splice(7, 0, e('p199', { w: 2, h: 3, c: [1, 1, 0, 0, 5, 1], sol: [[5, 2], [0, 0], [1, 1]], ends: 1 }))).includes('p199: its answer has a pile behind one of six or more'), true);
+  same('a pile behind a tall one', spoil((p) => p.splice(7, 0, e('p199', { w: 2, h: 3, c: [1, 1, 0, 0, 5, 1], sol: [[5, 2], [1, 2], [0, 1]], ends: 1 }))).includes('p199: its answer has a pile behind one of six or more'), true);
   same(
     'only low boards, and only short moves',
-    spoil((p) => p.forEach((o, i) => i < 10 && Object.assign(o, { key: 'p' + (201 + i), board: old.old1 }))).filter((w) => w.startsWith('path')),
+    spoil((p) => p.forEach((o, i) => Object.assign(o, { key: 'p' + (601 + i), board: old.old1 }))).filter((w) => w.startsWith('path')),
     ['path: too few boards begin with a taller pile', 'path: too many moves of its answers go one place only'],
   );
 
@@ -175,7 +174,90 @@ module.exports = function boards(same) {
   same('the first move of board 2 goes two places', judged[1].step, 2);
   same('the rest can end in two places or more', shore[6].board.ends >= 2, true);
 
-  console.log(`path: ${game.path.length} boards, ${EXCUSED.length} of them excused. Random games won on the first shore: ${luck.map((v) => Math.round(v * 100) + '%').join(' ')}`);
+  /* the other shores. Each begins easier than the shore before it ended, gets harder, and rests on 7, or on 6. shows: what the first board
+     has to show, by its numbers */
+  const chances = [luck],
+    first30 = (v) => v.felt >= 0.3 && v.shut > 0,
+    has = (b) => [b.root !== undefined && 'moss', !!b.rock?.length && 'spire', b.white !== undefined && 'quartz', b.ring !== undefined && 'ring'].filter(Boolean).join(' ');
+  for (const { n, shows, kinds, stones, rest, range } of [
+    {
+      n: 2,
+      shows: first30,
+      kinds: Array(10).fill('moss'),
+      stones: [6, 9],
+      rest: 6,
+      range: [[1, 1], [0.4, 0.6], [0.4, 0.5], [0.3, 0.4], [0.22, 0.3], [0.17, 0.22], [0.4, 0.5], [0.1, 0.15], [0.07, 0.1], [0.03, 0.06]],
+    },
+    {
+      n: 3,
+      shows: first30,
+      kinds: Array(10).fill('spire'),
+      stones: [7, 9],
+      rest: 6,
+      range: [[0.3, 0.4], [0.22, 0.3], [0.14, 0.2], [0.1, 0.14], [0.06, 0.1], [0.05, 0.06], [0.2, 0.3], [0.04, 0.05], [0.025, 0.04], [0.01, 0.025]],
+    },
+    {
+      n: 4,
+      shows: first30,
+      kinds: [...Array(7).fill('quartz'), ...Array(3).fill('spire quartz')],
+      stones: [7, 10],
+      rest: 5,
+      range: [[0.2, 0.3], [0.2, 0.25], [0.15, 0.2], [0.1, 0.15], [0.05, 0.1], [0.3, 0.4], [0.04, 0.05], [0.02, 0.03], [0.012, 0.02], [0.007, 0.012]],
+    },
+    {
+      n: 5,
+      shows: (v, b) => v.rests === 2 && b.anywhere === 1 && v.chance >= 0.4,
+      kinds: [...Array(6).fill('ring'), 'spire ring', 'quartz ring', 'spire ring', 'spire quartz ring'],
+      stones: [7, 12],
+      rest: 5,
+      range: [[0.4, 0.6], [0.2, 0.3], [0.13, 0.2], [0.1, 0.13], [0.05, 0.1], [0.25, 0.4], [0.03, 0.05], [0.02, 0.03], [0.01, 0.02], [0.002, 0.007]],
+    },
+  ]) {
+    const list = game.path.filter((o) => o.shore === n).map((o) => o.board),
+      nums = list.map((b) => M.numbers(b, M.tree(b, Infinity), M.chart(b))),
+      ch = nums.map((v) => v.chance),
+      last = chances.at(-1),
+      { ring, ...free } = list[0];
+    chances.push(ch);
+    same(`shore ${n}: ten boards, each with the pieces it should have and no other`, list.map(has), kinds);
+    same(`shore ${n}: neither too few stones nor too many`, nums.every((v) => v.stones >= stones[0] && v.stones <= stones[1]), true);
+    same(`shore ${n}: each is as hard as it should be`, ch.map((v, i) => v >= range[i][0] && v <= range[i][1]), range.map(() => true));
+    same(`shore ${n}: harder from board to board, but for the rest`, ch.every((v, i) => !i || i === rest || v < ch[i === rest + 1 ? rest - 1 : i - 1]), true);
+    same(`shore ${n}: begins easier than the shore before it ended, and ends harder`, [ch[0] > last[9], ch[9] < last[9]], [true, true]);
+    same(`shore ${n}: its first board shows what is new`, shows(nums[0], { anywhere: M.tree(free, Infinity).of(new rules.Sim(free)).chance }), true);
+    same(`shore ${n}: a third begin with a taller pile, and half of the moves are long`, [M.together(nums).tall >= 4, M.together(nums).long >= 0.5], [true, true]);
+  }
+  const moss = game.path.find((o) => o.shore === 2).board,
+    [mx, my] = [moss.root % moss.w, (moss.root / moss.w) | 0];
+  same('the first moss stands inside the board, not on its edge', [mx > 0 && mx < moss.w - 1, my > 0 && my < moss.h - 1], [true, true]);
+  same('one spire, then two', game.path.filter((o) => o.shore === 3).map((o) => o.board.rock.length), [1, 1, 1, 1, 2, 2, 1, 2, 2, 2]);
+
+  /* quartz. Nothing can land on it, so its pile always makes the last move. On the first board it also has to make the first one. On 2 to 5
+     it moves in time as well, and on 7 to 10 it is kept free: it moves once, at the end */
+  const quartz = game.path.filter((o) => o.shore === 4).map((o) => o.board),
+    walks = quartz.map((b) => {
+      const s = new rules.Sim(b);
+      return b.sol.flatMap((m, i) => (m[0] === s.wh ? (s.apply(m), [b.sol.length - i]) : (s.apply(m), [])));
+    }),
+    start = new rules.Sim(quartz[0]),
+    lives = M.tree(quartz[0], Infinity);
+  same(
+    'the first quartz has to move first',
+    start.moves().filter((m) => {
+      const s = start.copy();
+      s.apply(m);
+      return lives.of(s).chance > 0;
+    }).map((m) => m[0]),
+    [quartz[0].white],
+  );
+  same('the quartz always makes the last move', walks.map((l) => l.at(-1)), Array(10).fill(1));
+  same('it moves in time, then it is kept free', [walks.slice(1, 5).every((l) => l.length > 1), walks.slice(6).every((l) => l.length === 1)], [true, true]);
+
+  /* the ring. Everywhere it is easier to build a cairn than to build it in the ring (M.faults asks for a second place to stand) */
+  const last = game.path.at(-1).board;
+  same('the last board is the hardest, with twelve stones', [Math.min(...chances.flat()) === chances[4][9], sum(last)], [true, 12]);
+
+  console.log(`path: ${game.path.length} boards. Random games won on each shore: ${chances.map((l) => l.map((v) => (v < 0.1 ? +(v * 100).toFixed(1) : Math.round(v * 100)) + '%').join(' ')).join(' | ')}`);
 };
 
 if (require.main === module) {

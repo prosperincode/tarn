@@ -2,7 +2,7 @@
 
 A pile of river stones skips exactly as many places as it is tall and must land on another pile. Finish with one cairn.
 
-**Status:** a complete, playable web prototype. Ranked last of the three, and my advice was to stop here. The code and documents are complete anyway, in case you want to twist it further. I have only run it by script in a desktop browser. It has had no test on a real phone and no play test with people. Tarn is a working title; store and trademark clashes are not checked.
+**Status:** a complete, playable web prototype. Ranked last of the three, and my advice was to stop here. The code and documents are complete anyway, in case you want to twist it further. I have only run it by script in a desktop browser. The owner tests it on their own phone. Tarn is a working title; store and trademark clashes are not checked.
 
 ## Play it now
 
@@ -38,17 +38,17 @@ I ran every step but the last here, and the project was created with the game in
 | `data/golden.json` | Every step of every board, for checking a port |
 | `data/motion.json` | How everything moves in the web game, recorded frame by frame from the first touch to the end of the release, with the light, the water, and every sound and vibration, for checking a port |
 | `data/picture.json` | What the web game asks the lake to draw at 390 moments, and for three finished pictures, for checking a port |
-| `data/outlook.json` | Whether 298 positions can still be finished, and where the cairn can rest on every stored board, for checking a port |
+| `data/outlook.json` | Whether 300 positions can still be finished, and where the cairn can rest on every stored board, for checking a port |
 | `docs/GAME_SPEC.md` | Rules, boards, touch, saving, every line of text |
 | `docs/LOOK_MOTION_SOUND.md` | Colours, layout, timings, drawing order, sound and vibration |
 | `docs/PORTING.md` | Which platform, how, what goes wrong, and how to know it is done |
-| `docs/EVIDENCE.md` | What was tested, what was not, and the five-person script |
+| `docs/EVIDENCE.md` | What was tested, and what was not |
 | `CLAUDE.md` | Short brief for an AI working in this folder |
 | `sounds/` | Every sound as a WAV, with `sounds.json` saying what plays when. The Android app plays these. The web game makes the same sounds in code |
 | `reference/` | Eleven stills and a film of one board, to compare a port against. The film has no sound. `before_after.mp4` compares it with the first version, and `choices/` shows the three matters of taste |
 | `fonts/` | Marcellus and Instrument Sans as TTF, with their licences |
 | `assets/` | Placeholder icon and splash, drawn by the game |
-| `tests/` | `node tests/run.js` checks the rules, that the path and the made boards are worth playing and tell the truth at the end, what can still be finished, that closing the game never loses a board or its ending, undo by tap and by hold, that the light never rises on a lost board, the sums and the aim while a pile is held, and the numbers by which path boards are chosen. `reference_port.py` is the rules in a second language |
+| `tests/` | `node tests/run.js` checks the rules, that the path and the made boards are worth playing and tell the truth at the end, what can still be finished, that closing the game never loses a board or its ending, undo by tap and by hold, that the light never rises on a lost board, the sums and the aim while a pile is held, the play log, and the numbers by which path boards are chosen. `reference_port.py` is the rules in a second language |
 | `tools/` | `workshop.js` turns an idea in `tools/ideas/` into a sheet of 12 path boards to choose from, and `measure.js` holds what a board is judged by. `keys.js` keeps a key with its board for ever. `kinds.js` finds a board of the path by what it is, for tests and recordings. `make_data.js` writes `data/levels.json` and the same list for Kotlin, `data/boards.json` and `data/golden.json` again; run it first, then the next two. `make_motion.js` records `data/motion.json` and `data/picture.json` again. `make_outlook.js` records `data/outlook.json` again. `make_shaders.js` copies the shaders from `lake.js` into the Android app. `make_sounds.js` copies the list in `sounds.json` into it |
 
 ## Licences

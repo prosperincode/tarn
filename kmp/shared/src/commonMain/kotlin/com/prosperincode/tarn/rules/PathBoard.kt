@@ -5,13 +5,9 @@ package com.prosperincode.tarn.rules
  *
  * @property key the name of the board for ever, such as `p101`. What a player finds is kept under it. It does not say where the board
  * stands: only the list does.
- * @property shore the part of the path it belongs to. [OLD] are boards of the first path, until better ones take their place.
+ * @property shore the part of the path it belongs to, from 1 to 5.
  */
-class PathBoard(val key: String, val shore: Int, val board: Board) {
-    companion object {
-        const val OLD = 9
-    }
-}
+class PathBoard(val key: String, val shore: Int, val board: Board)
 
 /** Answers are written as cell then direction: "102" is cell 10 going left. */
 internal fun path(

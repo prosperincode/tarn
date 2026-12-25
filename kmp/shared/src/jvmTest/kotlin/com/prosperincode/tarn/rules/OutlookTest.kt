@@ -34,7 +34,7 @@ class OutlookTest {
 
     @Test
     fun theSameAnswersAfterTheSameNumberOfPositions() {
-        assertEquals(298, asked.size)
+        assertEquals(300, asked.size)
         assertTrue(asked.count { it.can == null } >= 5)
         for (t in asked) {
             val s = t.position()
@@ -60,7 +60,7 @@ class OutlookTest {
     @Test
     fun theSameCharts() {
         assertEquals(boards.keys, charts.map { it.key }.toSet())
-        assertEquals(125, charts.size)
+        assertEquals(154, charts.size)
         fun JsonObject.share(k: String) = getValue(k).jsonPrimitive.doubleOrNull
         for (t in charts) {
             val want = Outlook.Chart(

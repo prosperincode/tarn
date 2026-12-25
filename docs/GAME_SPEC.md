@@ -30,7 +30,10 @@ The path is an ordered list in `game/js/levels.js`. Each entry has a `key`, a `s
 | Keys | What they are |
 |---|---|
 | `p101` to `p110` | The first shore. They teach that height is distance, without a word: one stone and then two, a pile of two already standing, a pile that moves again and again, the first board that is easily lost, a pile too tall to go anywhere, a corner, a rest, a stone left behind on purpose, a long first move, and which pile to grow |
-| `p901` to `p912` | Boards 5 to 16 of the first path, until better ones take their place. There is no `p904`: old board 8 was old board 7 with a spire that did nothing |
+| `p201` to `p210` | The second shore: moss, a pile that waits. It begins with moss inside a small board where nothing can go wrong, then asks for piles of the right height, puts the moss at an edge, rests on board 7, and ends with a skip of five places onto the moss |
+| `p301` to `p310` | The third shore: spires, lines that are closed. In its first position a spire already closes the obvious skip of the pile of three. One spire on the first four boards, then two, with a rest on board 7 |
+| `p401` to `p410` | The fourth shore: quartz, a pile nobody can land on. So the quartz always makes the last move. On the first board it has to make the first one too, and gathers everything on its way. On boards 2 to 5 it moves in time, board 6 is a rest, and on 7 to 10 it is kept free until the end, on the last three beside a spire or two |
+| `p501` to `p510` | The fifth shore: the ring, where and not only how. On the first board a cairn always comes about, but it can stand in two places and only one of them is the ring. Then the ring alone, a rest on board 6, the ring with a spire or with quartz, and at the end spire, quartz and ring with twelve stones, the hardest board of the path |
 
 `tests/boards.js` holds the path to its rules: every piece changes the moves in a tenth of the positions or more, no board is another one turned or mirrored, a third or more begin with a taller pile, half of the moves of the stored answers go further than one place, each says what it is for, and no stored answer needs a pile of six or more in front of a pile that must be read. The `p9…` boards are excused by name.
 
@@ -97,7 +100,7 @@ A **move** is `[cell, direction]`. Directions: 0 right, 1 down, 2 left, 3 up.
 
 ## The boards sheet
 
-Today's board, the path, endless boards, two lights (colour sets) and a bonus board. Finished boards show their picture, so the sheet is also the album. Nothing is locked: any path board can be opened at any time. A tile says how far along its shore the board stands. The boards left of the first path are under "More boards".
+Today's board, the path, endless boards, two lights (colour sets) and a bonus board. Finished boards show their picture, so the sheet is also the album. Nothing is locked: any path board can be opened at any time. The path stands under the name of each shore: Open water, Moss, Spires, Quartz and The ring. The names say what a shore is about and nothing more; the owner may choose others. A tile says how far along its shore the board stands.
 
 The daily uses the phone's own date. The sheet says "The same board for everyone. A day you miss is only a day you missed."
 
@@ -120,7 +123,8 @@ A finished board can be saved as a 1080 × 1350 picture, redrawn from a few save
 | `calm.tarn2.far` | Highest endless board finished |
 | `calm.tarn2.light`, `calm.tarn2.own.<light>` | Light in use, and lights owned |
 | `calm.tarn2.bonus` | Bonus boards given so far |
-| `calm.muted`, `calm.prefs`, `calm.log` | Sound, the four switches, the play log |
+| `calm.muted`, `calm.prefs` | Sound, the four switches |
+| `calm.log`, `calm.sitting` | The play log: one line for each sitting with a board that is over, and the one that goes on, written after every move. If the phone ends the page, the next one puts it into the log |
 
 The 2 in `tarn2`: since December 2026 made boards are other boards. What was saved under `calm.tarn.` belongs to the old ones. It is left where it is and not read. Path boards that were finished before the keys changed (`p0` to `p15`, December 2026) stay in `done` and are not read either, and a save that names one opens the first board. In the app the preferences are called `tarn2` for the same reason, and `now` is one line: `key, 0 or 1, the board, the moves`.
 

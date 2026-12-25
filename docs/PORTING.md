@@ -34,8 +34,8 @@ This is a stand-in. It is V8 with its compiler switched off, not Hermes, and a d
 ### The order I would do it in
 
 1. Wrap it with Capacitor and put it on your own phone.
-2. Run the five-person test in `EVIDENCE.md`.
-3. If the game passes, look at the frame times. If the wrapped version is smooth on a cheap Android phone, ship that.
+2. The owner plays it on it.
+3. If the owner is content, look at the frame times. If the wrapped version is smooth on a cheap Android phone, ship that.
 4. If it is not smooth, or the game has earned more care, port it to KMP.
 
 Translating the code is quick now. Matching the feel is not, because someone has to hold the phone and notice. That is what the golden data and the reference film are for.
@@ -108,7 +108,7 @@ Ticked for the Android app, 24 December 2026. See `EVIDENCE.md`.
 
 - [ ] Play it on real phones, including a cheap one. It has only been tested by script.
 - [ ] Listen to it, on a phone speaker and on headphones. The sound was written and timed, never checked by ear.
-- [ ] Run the five-person test.
+- [ ] The owner has tested it and is content.
 - [ ] Set `dev: false` in `app.js`.
 - [ ] Replace or remove the **AD** buttons. Today they give their reward for nothing. In the Android app both lights and the bonus boards are simply open, with no AD mark. The owner's plan (24 December 2026) is a free game supported by ads, with one payment that removes them. Two rules in `CLAUDE.md` need the owner's word before that is built: "no network calls", and what an ad may stand between or give.
 - [ ] Give "Picture" a real share button (done in the Android app). Pressing and holding the picture is a browser feature and probably will not work inside an app. Capacitor's Share and Filesystem plugins do this.

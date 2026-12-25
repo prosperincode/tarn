@@ -14,6 +14,12 @@ object Kinds {
     val quartz: String get() = find("board with quartz") { it.white != Board.NONE }
     val ring: String get() = find("board with a ring") { it.ring != Board.NONE }
 
+    /** One of its piles can go right and down at once. */
+    val corner: String get() = find("board with a pile that can go right and down") { b ->
+        val sim = Sim(b)
+        (0 until sim.size).any { sim[it] > 0 && sim.legal(Move(it, 0)) && sim.legal(Move(it, 1)) }
+    }
+
     /** Everything at once, and enough moves for a long rewind. */
     val rich: String get() = find("board with spires, quartz, a ring and nine moves") { it.rock.isNotEmpty() && it.white != Board.NONE && it.ring != Board.NONE && it.sol.size >= 9 }
 

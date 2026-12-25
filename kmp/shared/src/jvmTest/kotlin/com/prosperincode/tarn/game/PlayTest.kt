@@ -340,13 +340,14 @@ class PlayTest {
     @Test
     fun aRewindGetsSofterButNeverUnderHalf() {
         val levels = ArrayList<Float>()
-        val t = played(9, object : Senses by Silence {
+        /* one move fewer than the board has, or there is nothing left to rewind */
+        val t = played(8, object : Senses by Silence {
             override fun play(note: Note, wait: Float) { levels += note.level }
         })
         levels.clear()
         t.undoDown()
         t.until { session.moves.isEmpty() }
-        assertEquals(9, levels.size)
+        assertEquals(8, levels.size)
         levels.forEachIndexed { i, v -> assertEquals(0.025f * maxOf(0.5f, List(i) { 0.9f }.fold(1f, Float::times)), v, 1e-6f) }
     }
 
@@ -481,6 +482,7 @@ class PlayTest {
             assertEquals(listOf("d20261224"), it.days)
             assertEquals(PATH.map { one -> one.key }, it.shores.flatMap { shore -> shore.boards }, "every board of the path, in order")
             assertEquals(PATH.map { one -> one.shore }.distinct(), it.shores.map { shore -> shore.number })
+            assertEquals(listOf("Open water", "Moss", "Spires", "Quartz", "The ring"), it.shores.map { shore -> shore.name })
             for (shore in it.shores) assertEquals(PATH.filter { one -> one.shore == shore.number }.map { one -> one.key }, shore.boards)
             assertEquals(listOf("e1"), it.endless)
             assertEquals("b1" to emptyList(), it.newBonus to it.bonus)
@@ -512,7 +514,9 @@ class PlayTest {
     private fun Stage.sized() = apply { resize(390f, 844f, 74f, 24f) }
 
     private fun Stage.until(there: Stage.() -> Boolean) {
-        while (!there()) tick(1 / 60f)
+        /* a minute is more than anything here takes. Without an end, a test that waits in vain never says so */
+        repeat(3600) { if (there()) return else tick(1 / 60f) }
+        error("waited in vain on ${session.key} after ${session.moves.size} moves")
     }
 
     /** Closes the game at some moment of a board and opens it again from the same store. */

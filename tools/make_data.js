@@ -49,8 +49,8 @@ const paths = game.path.map(({ key, board: L }) => {
   }
   return { key, sol: L.sol, firstMoves, steps, way: s.way() };
 });
-/* games on the path that end with no move left: thirty, played at random. The seeds come from the key of the board, so a board keeps its
-   games when others come and go. One of each board that can be lost, then a second of each, until there are thirty */
+/* games on the path that end with no move left, played at random. The seeds come from the key of the board, so a board keeps its games when
+   others come and go. One of every board that can be lost, however many there are. If that is fewer than thirty, a second of each, and so on */
 const LOST = 30;
 function* lost({ key, board }) {
   const seen = new Set();
@@ -68,10 +68,10 @@ function* lost({ key, board }) {
   }
 }
 const games = game.path.map((e) => ({ e, more: lost(e), out: [] }));
-for (let n = 0; n < LOST; ) {
+for (let n = 0, first = true; first || n < LOST; first = false) {
   const from = n;
   for (const g of games) {
-    const { value } = n < LOST ? g.more.next() : {};
+    const { value } = first || n < LOST ? g.more.next() : {};
     if (value) n = g.out.push(value) && n + 1;
   }
   if (n === from) break;

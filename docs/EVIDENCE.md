@@ -116,7 +116,7 @@ Filmstrips of one move, old and new, unlabelled and in both orders. AI readers, 
 
 - **Round one, four readers: a 2–2 tie.** All four found the new one more beautiful, but two would rather play the old one because its counts and empty places were clearer. Those marks were then made stronger.
 - **Round two, four new readers: 4–0 for the new one.** Legibility 7.3 against 5.5, beauty 7.8 against 6.3, calmness 7.5 against 8.0.
-- The old one still scored slightly calmer, mostly because the new ripples are busier when they overlap. Watch for this in the five-person test.
+- The old one still scored slightly calmer, mostly because the new ripples are busier when they overlap. The owner can judge this on the phone.
 - Both have one weakness: a tall pile reaches into the row behind it.
 - After round two the last skip number moved on top of the pile it reaches, because two readers thought it pointed one place too far. That change has not been blind-tested.
 
@@ -126,35 +126,10 @@ Filmstrips of one move, old and new, unlabelled and in both orders. AI readers, 
 - Ripples have a slowest speed, about 23 cm/s: Behroozi and Perkins, American Journal of Physics, 2006
 - Wet surfaces look darker: Lekner and Dorf, 1988; Twomey, Bohren and Mergenthaler, 1986
 
-## Five-person test script
-
-Allow 20 minutes a person, one at a time, on your phone. Choose people who have not seen any of this. These numbers are fixed now, before any data.
-- Before each person, tap the game’s name three times and press Start again to clear the log. Clear the page’s site data in the browser too, so the path starts at board 1.
-- Hand over the phone with the game open. Say only: “Play this. I can’t answer questions, but say what you’re thinking.”
-- Stay quiet for five minutes. Note the first sigh, smile, frown or “oh”, and which board it was on.
-- Put the phone face up on the table and say “I need two minutes to write something down.” Watch whether they pick it up again.
-- Ask three questions: “What were you trying to do?” “Would you open it tonight in bed?” “Would you send that picture to someone?”
-- Tap the game’s name three times, press Copy and send the log to yourself.
-
-|Measure|Where it comes from|Pass|Kill|
-|---|---|---|---|
-|First move, board 1|first in the log|4 of 5 under 8 s|2 or more over 15 s|
-|First solve, board 1|solve in the log|4 of 5 under 20 s|2 or more over 40 s|
-|Can say the goal|Question 1|4 of 5|2 or fewer|
-|Reaches board 5 in five minutes|Boards marked solved|3 of 5|0 or 1|
-|Starts another board without a prompt|asked is “next” or “again”|4 of 5, twice or more|2 or fewer|
-|Undos on boards 4 to 6|undos in the log|Median 1 to 8|Median over 15, or any quit straight after an undo run|
-|Picks the phone up in the pause|You watch|2 of 5|Nobody|
-|Would open it tonight|Question 2|2 of 5 say yes|Nobody does|
-
-It goes forward with six or more passes and no kills. Two kills end it.
-
-Five people can show you a broken game. They cannot tell you retention.
-
 ## Not tested
 
 - **A cheap phone, an iPhone, or the app build.** Speed was measured on one Android phone, in Chrome. Touch delay, vibration, heat and battery were not measured.
-- **People.** Whether any of this is calming, or fun after ten minutes. The new look has only been judged by AI readers from still frames.
+- **How it feels to play.** Whether any of this is calming, or fun after ten minutes, is for the owner to say. The new look has only been judged by AI readers from still frames.
 - **Sound by ear.** I wrote and timed it, but have not heard it. Listen on headphones and on the phone speaker.
 - **Saving a picture on your phone.** The page asks you to press and hold the picture. Check that works where you open it.
-- **A 20-second first solve.** A script finishes board 1 of Tarn in 3.3 s. A new player is what the log is for.
+- **A 20-second first solve.** A script finishes board 1 of Tarn in 3.3 s.

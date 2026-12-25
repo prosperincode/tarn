@@ -49,8 +49,18 @@ const today = () => {
 
 /* hidden play log: one line per sitting with a board. Triple-tap a game's name to read and copy it */
 const Log = {
-  list: Store.get('log', []),
+  list: [],
   cur: null,
+  /* what is stored. A sitting that nobody closed, because the phone ended the page, gets its line now */
+  read() {
+    const lines = (k) => [Store.get(k, [])].filter(Array.isArray).flat();
+    this.list = [...lines('log'), ...lines('sitting')].slice(-400);
+    this.store();
+  },
+  store() {
+    Store.set('log', this.list);
+    Store.set('sitting', []);
+  },
   open(g, key, asked) {
     this.shut('left');
     this.cur = {
@@ -80,36 +90,64 @@ const Log = {
     c.moves++;
     if (c.first === null) c.first = Math.round(performance.now() - c.t0);
     if (how) c[how]++;
+    this.keep();
   },
   mark(k) {
-    if (this.cur) this.cur[k]++;
+    if (!this.cur) return;
+    this.cur[k]++;
+    this.keep();
   },
   solved() {
     const c = this.cur;
-    if (c && c.solve === null) c.solve = Math.round(performance.now() - c.t0);
+    if (!c || c.solve !== null) return;
+    c.solve = Math.round(performance.now() - c.t0);
+    this.keep();
   },
   shut(how) {
     const c = this.cur;
     if (!c) return;
     this.cur = null;
+    this.end(c, how);
+    if (this.counts(c)) {
+      this.list.push(c);
+      if (this.list.length > 400) this.list.shift();
+    }
+    this.store();
+  },
+  end(c, how) {
     c.end = c.solve !== null ? 'solved' : how;
     c.secs = Math.round((performance.now() - c.t0) / 1000);
     delete c.t0;
-    if (c.moves || c.secs > 3) {
-      this.list.push(c);
-      if (this.list.length > 400) this.list.shift();
-      Store.set('log', this.list);
-    }
+    return c;
+  },
+  counts: (c) => c.moves > 0 || c.secs > 3,
+  /* the sitting that goes on, as it stands now */
+  going() {
+    return this.cur ? [this.end({ ...this.cur }, 'open')] : [];
+  },
+  /* the sitting is written down as it stands, at every move and when the page is hidden: the phone may end a page without another word.
+     It has a key of its own, so that a long log need not be written again each time */
+  keep() {
+    Store.set('sitting', this.going().filter(this.counts));
+  },
+  /* forgets everything. The sitting that goes on begins anew, unless its board is finished */
+  wipe() {
+    const c = this.cur;
+    this.list = [];
+    this.cur = null;
+    this.store();
+    if (c && c.solve === null) this.open(c.g, c.b, c.asked);
   },
   text() {
     return JSON.stringify({
       lab: 'calm-1',
       screen: [innerWidth, innerHeight, window.devicePixelRatio],
       ua: navigator.userAgent,
-      boards: this.list.concat(this.cur ? [Object.assign({}, this.cur, { t0: undefined, end: 'open' })] : []),
+      boards: this.list.concat(this.going()),
     });
   },
 };
+Log.read();
 
 /* undo, in seconds and px: held this long it goes on by itself, taking back a move this often, until the thumb is this far off the button */
 const UNDO = { hold: 0.35, step: 0.22, off: 24 };
@@ -270,12 +308,13 @@ class Show {
     const next = this.def.path.find((e) => !this.done[e.key]);
     return next ? next.key : 'e' + (Store.get(this.def.saves + '.far', 0) + 1);
   }
-  /* the path as the boards sheet shows it. A tile says how far along its shore a board stands. Shore 9 is what is left of the first path */
+  /* the path as the boards sheet shows it. A tile says how far along its shore a board stands. The names only say what a shore is about,
+     until the owner chooses others. Kotlin has the same names in Session.kt */
   get shores() {
     const path = this.def.path;
     return [...new Set(path.map((e) => e.shore))].map((n) => {
-      const name = n === 9 ? 'More boards' : 'The path';
-      return { name, tiles: path.filter((e) => e.shore === n).map((e, i) => ({ key: e.key, label: String(i + 1), say: n === 9 ? `${name}, ${i + 1}` : `Board ${i + 1}` })) };
+      const name = ['Open water', 'Moss', 'Spires', 'Quartz', 'The ring'][n - 1] || `Shore ${n}`;
+      return { name, tiles: path.filter((e) => e.shore === n).map((e, i) => ({ key: e.key, label: String(i + 1), say: `${name}, ${i + 1}` })) };
     });
   }
   /* over is only a note for whoever reads the storage: start() works it out again. A made board is saved whole, so that opening the game

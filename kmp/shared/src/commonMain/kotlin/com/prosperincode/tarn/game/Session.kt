@@ -230,8 +230,15 @@ class Session(
     }
 }
 
-/** A part of the path: the keys of its boards, in order. [PathBoard.OLD] are those left of the first path. */
-class Shore(val number: Int, val boards: List<String>)
+/** A part of the path: the keys of its boards, in order. */
+class Shore(val number: Int, val boards: List<String>) {
+    /** Says only what the shore is about, until the owner chooses other names. `shores` in `kit.js` has the same. */
+    val name: String get() = NAMES.getOrElse(number - 1) { "Shore $number" }
+
+    private companion object {
+        val NAMES = listOf("Open water", "Moss", "Spires", "Quartz", "The ring")
+    }
+}
 
 /** The boards sheet, as keys of boards. */
 class Album(

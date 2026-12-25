@@ -196,19 +196,15 @@
     } else if (d.log === 'copy') {
       const t = $('logtext');
       t.select();
-      const ok = () => {
-        b.textContent = 'Copied';
+      const say = (ok) => {
+        b.textContent = ok ? 'Copied' : 'Select the text and copy it';
       };
-      try {
-        navigator.clipboard.writeText(t.value).then(ok, () => {
-          b.textContent = document.execCommand('copy') ? 'Copied' : 'Select the text and copy it';
-        });
-      } catch (x) {
-        b.textContent = 'Select the text and copy it';
-      }
+      const old = () => say(document.execCommand('copy'));
+      /* a page from a home address, http://192.168…, is not given a clipboard. The old way still works there */
+      if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => say(true), old);
+      else old();
     } else if (d.log === 'wipe') {
-      Log.list = [];
-      Store.set('log', []);
+      Log.wipe();
       log();
     }
   });
@@ -313,13 +309,24 @@
   });
   document.addEventListener('visibilitychange', () => {
     Sfx.sleep(document.hidden);
-    if (document.hidden && inst) inst.leave();
+    if (document.hidden && inst) {
+      inst.leave();
+      Log.keep();
+    }
   });
   window.addEventListener('pagehide', () => {
     if (inst) {
       inst.leave();
       Log.shut('left');
     }
+  });
+  /* after the phone's back gesture a page can come back out of memory as it was. Its sitting was closed, and somebody else may have played
+     since, so it is loaded anew. By then the page that was left has written its last line. The old game is dropped without a word, or it
+     would write itself down */
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    inst = null;
+    location.reload();
   });
   window.addEventListener('hashchange', route);
   /* what was written before the letters were ready is written again */

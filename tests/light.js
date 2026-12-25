@@ -389,7 +389,8 @@ module.exports = function light(same, all = false) {
   }
 
   /* anything at all, with answers that come when they like, in any order, or not at all */
-  for (const key of [kinds.moss(), kinds.ring(), kinds.quartz(), 'e9']) {
+  /* the first board with moss cannot be lost, so one with six moves */
+  for (const key of [kinds.moss(6), kinds.ring(), kinds.quartz(), 'e9']) {
     const spec = boards[key],
       box = [],
       p = page(spec, { world: W, oracle: (sim, tell) => box.push(() => now(sim, tell)) }),

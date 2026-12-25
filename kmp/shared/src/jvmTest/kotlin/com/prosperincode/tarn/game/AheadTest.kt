@@ -165,9 +165,10 @@ class AheadTest {
         /* the mossy pile goes nowhere */
         val moss = open(Kinds.moss, phone)
         val root = moss.session.board.root
+        val counts = moss.numbers().map { it.n }
         moss.down(moss.at.x(root), moss.at.y(root))
         assertEquals(root, moss.thumb.held)
-        assertEquals(emptyList(), moss.numbers().map { it.n })
+        assertEquals(counts, moss.numbers().map { it.n }, "moss: only the counts that were there, and no sums")
     }
 
     /** On made boards piles grow taller, so a skip number would lie on a count. The count steps aside and comes back. */
@@ -280,7 +281,7 @@ class AheadTest {
     /** One pile that can go right and down, and the thumb at any angle and distance from where it took it. */
     private inner class Hand {
         val ticks = Ticks()
-        val stage = open(Kinds.rich, phone, senses = ticks)
+        val stage = open(Kinds.corner, phone, senses = ticks)
         private val cell = (0 until stage.session.sim.size).first { c -> stage.session.sim[c] > 0 && (0..1).all { stage.session.sim.legal(Move(c, it)) } }
 
         fun press() {

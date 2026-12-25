@@ -66,7 +66,7 @@ class GoldenTest {
     fun pathBoardsMatchTheirFile() {
         assertEquals(levels.map { it.text("key") to it.text("shore").toInt() }, PATH.map { it.key to it.shore })
         assertEquals(levels.map { level(it.text("key")) }, PATH.map { it.board })
-        assertEquals((1..10).map { "p${100 + it}" }, PATH.filter { it.shore == 1 }.map { it.key }, "the first shore")
+        for (shore in 1..5) assertEquals((1..10).map { "p${100 * shore + it}" }, PATH.filter { it.shore == shore }.map { it.key }, "shore $shore")
         assertEquals(PATH.size, PATH.map { it.key }.toSet().size, "a key belongs to one board")
     }
 
@@ -92,7 +92,9 @@ class GoldenTest {
     @Test
     fun deadEndsMatch() {
         val ends = golden.list("deadEnds")
-        assertEquals(30, ends.size)
+        assertTrue(ends.size >= 30)
+        /* one of every board but these, on which nothing can go wrong */
+        assertEquals(setOf("p101", "p102", "p201"), PATH.map { it.key }.toSet() - ends.map { it.text("key") }.toSet())
         for (d in ends) {
             val s = Sim(level(d.text("key")))
             d.getValue("play").moves().forEach(s::apply)

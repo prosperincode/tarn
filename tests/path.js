@@ -154,8 +154,9 @@ module.exports = function path(same) {
       shores = w.open().shores,
       tiles = shores.flatMap((s) => s.tiles);
     same('every board is on the sheet', tiles.map((t) => t.key), w.game.path.map((e) => e.key));
-    same('the first shore comes first', [shores[0].name, shores[0].tiles[3]], ['The path', { key: 'p999', label: '4', say: 'Board 4' }]);
-    same('and what is left of the first path last', w.game.path.filter((e) => e.shore === 9).map((e) => e.key), shores.filter((s) => s.name === 'More boards').flatMap((s) => s.tiles.map((t) => t.key)));
+    same('the first shore comes first', [shores[0].name, shores[0].tiles[3]], ['Open water', { key: 'p999', label: '4', say: 'Open water, 4' }]);
+    same('each shore has its name', page(new Map()).open().shores.map((s) => [s.name, s.tiles[0].key]), [['Open water', 'p101'], ['Moss', 'p201'], ['Spires', 'p301'], ['Quartz', 'p401'], ['The ring', 'p501']]);
+    same('and the last board is the tenth of the ring', shores.at(-1).tiles.at(-1), { key: 'p510', label: '10', say: 'The ring, 10' });
     same('no name twice', new Set(tiles.map((t) => t.say)).size, tiles.length);
   }
 };

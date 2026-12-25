@@ -318,7 +318,7 @@ function flat(same) {
 function aim(same) {
   const p = page(),
     { g } = p;
-  p.show(kinds.rich(), SCREENS[1]);
+  p.show(kinds.corner(), SCREENS[1]);
   const i = g.sim.c.findIndex((v, j) => v && g.sim.land(j, 0) >= 0 && g.sim.land(j, 1) >= 0),
     [x, y] = g.at(i),
     turn = (deg, far = 52) => {
