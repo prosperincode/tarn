@@ -49,7 +49,7 @@ Q-01.
 
 ## I. Accepted when
 
-In the five-person test, median undos on boards 4 to 6 are 1 to 8 and nobody quits straight after a run of undos (the limits fixed in `docs/EVIDENCE.md`).
+The owner has played boards 4 to 6 and finds going back easy and fair.
 
 ## J. Priority and confidence
 

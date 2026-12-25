@@ -88,7 +88,7 @@ On the Galaxy Note 10 Lite with the `speed` build: at most one late frame in 700
 
 ## 12. Platforms
 
-Android 8 and later, phones first, tablets and folding phones well behaved. The web build is the workshop and the test build. iPhone is out of scope until the owner brings it up.
+Android 8 and later, phones first, tablets and folding phones well behaved. The web build is the workshop. iPhone is out of scope until the owner brings it up.
 
 ## 13. The free version **[owner]**
 
@@ -103,7 +103,7 @@ The owner's plan is free with ads and one payment that removes them. It needs an
 | Idea | Answer | Why |
 |---|---|---|
 | Show the best move, or warn before a losing one | No | Plays for the player |
-| Show where a joined pile could go next | Later, if the test shows counting is the trouble | Count ahead may be enough |
+| Show where a joined pile could go next | Later, if the owner finds counting is the trouble | Count ahead may be enough |
 | Stars, scores, streaks, timers, power-ups | No | Against the calm rules |
 | A new kind of piece | No | Four pieces are not yet used well |
 | A moving 3D camera, a game engine, React Native | No | The present picture is better than a rewrite would reach |
@@ -118,11 +118,11 @@ The owner's plan is free with ads and one payment that removes them. It needs an
 
 | Between | Conflict | Settled |
 |---|---|---|
-| Gameplay and engagement; puzzle depth | Telling early saves people from wasted moves, but can turn the puzzle into trial and error | Two steps: quiet light at once, plain ring after the second lost move. The owner chose this on 24 December 2026. The test judges |
+| Gameplay and engagement; puzzle depth | Telling early saves people from wasted moves, but can turn the puzzle into trial and error | Two steps: quiet light at once, plain ring after the second lost move. The owner chose this on 24 December 2026, and judges it by playing |
 | Art and calm | Variety for fifty boards against one restful lake | Five shores, small shifts, stills shown before building |
 | Level design and speed | A full count of a board can take seconds | Limits on stones and on positions looked at; done ahead, in the background |
 | Animation and speed | Rewind could put twelve piles in the air | Three at most |
 | UI and the rule that nothing is locked | Fifty tiles are a wall | Folded, never locked |
 | Game feel and audio | A tick for every skip and a note for every skip | Same instant, soft; the owner judges by hand and ear |
-| Direction and level design | Fifty boards now, or a test first | Ten, then the test, then forty |
+| Direction and level design | Fifty boards at once, or in steps | Ten, then the rest |
 | Architecture | Two copies of everything against speed of work | Keep both: the recorded data has already caught many mistakes. Phone-only things are written once |

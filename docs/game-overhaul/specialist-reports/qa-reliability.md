@@ -4,7 +4,7 @@ Role: QA, testing and reliability specialist.
 
 ## A. Assessment
 
-Above average. The rules and motion are pinned by recorded data in two languages, and random touches are tested. The gaps are at the edges: leaving and returning, the quality of boards, the real screen, and people.
+Above average. The rules and motion are pinned by recorded data in two languages, and random touches are tested. The gaps are at the edges: leaving and returning, the quality of boards, and the real screen.
 
 ## B. Today
 

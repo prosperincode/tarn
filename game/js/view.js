@@ -519,7 +519,8 @@ class Tarn extends Show {
       const f = this.fl[0];
       L = this.piles[f.to].st.concat(f.st);
     }
-    return { light: this.light, stones: L.map((s) => ({ id: s.id, kind: s.kind, s: +s.s.toFixed(3), dx: +s.dx.toFixed(3) })) };
+    const shore = this.bank();
+    return { light: this.light, ...(shore ? { shore } : {}), stones: L.map((s) => ({ id: s.id, kind: s.kind, s: +s.s.toFixed(3), dx: +s.dx.toFixed(3) })) };
   }
   line() {
     const d = this.done[this.key],
@@ -565,7 +566,8 @@ class Tarn extends Show {
   paintLake() {
     const { e, p } = this.mood(),
       A = TarnArt,
-      L = A.light(this.light, p),
+      shore = LOOK.shore === 'each' ? this.shoreOf() : this.bank(),
+      L = A.light(this.light, p, shore),
       { shade, items, under, over } = this.lists,
       H = this.H,
       W = this.W,
@@ -648,9 +650,14 @@ class Tarn extends Show {
       under,
       over,
       paint: LOOK.paint,
-      shore: LOOK.shore === 'each' ? this.shoreOf() : 0,
+      shore,
     });
     this.wave.fresh = false;
+  }
+  /* which of the five places this board is played at, 0 to 4. Everything that is not on the path stays at the first */
+  bank() {
+    const e = LOOK.shore === 'five' && this.def.path.find((o) => o.key === this.key);
+    return e ? e.shore - 1 : 0;
   }
   shoreOf() {
     return (this.key.charCodeAt(0) * 7 + (+this.key.slice(1) % 9973)) | 0;

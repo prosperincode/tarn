@@ -2,6 +2,52 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 25 December 2026, eighth session, fourth part: 012, steps 1 and 2
+
+- **Did:** a trial of five shores in the web game, behind a switch that is off, and a page with 60 pictures: five shores and one lake, both lights, start, halfway and finished. `reference/choices/4_one_lake_or_five_shores.html`, everything inside one file.
+- **Checks:** `node tests/run.js` 11,362 pass with the trial in place and off. Hills and light of shore 1 are equal to the code before, value for value. Largest lean 15 of 255. Readability and what it means for step 7: in the task file.
+- **A fault on the way:** the first pictures showed the wrong boards, because a new function took a name `kit.js` already used. Seen in the pictures, mended, and the picture script now checks its board.
+- **Not checked:** a phone, the Android app (it has no part in the trial yet), how the change from one shore to the next looks, the flat version, small screens. No fresh reviewer: there is nothing final to review.
+- **Committed and pushed** at the end of the session, with 009 to 011 and the mended play log. The owner asked for this at the end of every task from now on.
+- **Left on the machine:** nothing running.
+- **Next:** the owner answers Q-03.
+
+## 25 December 2026, eighth session, third part: 011, quartz and the ring
+
+- **Did:** all seven steps. Ten boards with quartz, `p401` to `p410`, ten with the ring, `p501` to `p510`. The last six old boards left the path, and with them the excuses in `tests/boards.js`, "More boards" on the sheet, and `PathBoard.OLD`. The path has 50 boards in five shores.
+- **Differs from the task, each in `DECISIONS.md`:** the last board has no moss, because beside moss a ring decides nothing.
+- **Checks:** before: 10,513 and 80. After: `node tests/run.js` 11,362 pass, `:shared:jvmTest` 80 pass, 0 failed, `reference_port.py` 2,288 pass. `make_data.js`: 20 boards new, none changed, 0 of 103 made boards changed. `make_motion.js`: 3 of 12 runs changed, the three on the board with everything together. The light needs about 10 ms to know that the last board can be finished (442 positions, web, this computer). Browser: all twenty by drag and by tap, at 390 x 844 and 320 x 568. Emulator, debug build: `p401`, `p410`, `p501` and `p510` finished by drag and tap and were saved, and the sheet shows the five shores with ten boards each. In the first try `p401` and `p501` did not get to the end: the computer was at 99% load with almost no free memory, Android said "Tarn isn't responding", and it said the same of several other apps and of itself in those minutes. Tarn's main thread was drawing an ordinary frame at that moment and had waited for the processor longer than it had run. The work of a late frame is capped. A few minutes later both boards finished without trouble. That "Next" after the last board leads to endless is held by a test, and was not tapped.
+- **Review:** no Must, two Should, both settled. What was found is in `reviews/phase-reviews.md`.
+- **Not checked:** a real phone, how the boards feel to play, sound by ear, vibration, TalkBack, browsers other than Chromium, other Android versions.
+- **Changed, not committed:** what 010 lists, and `PathBoard.kt`, `Kinds.kt`, `tests/ahead.js`. `game/js/shell.js` and `tests/log.js` belong to the play log.
+- **Good to know:** the aiming tests asked the richest board of the path for a pile that can go right and down. The new one has none, so `tools/kinds.js` and `Kinds.kt` have a new kind, `corner`. `OutlookTest.kt` counts 154 charts now. One Kotlin test waited for ever, because the new last board is finished after the nine moves it wanted to take back: it takes eight now, and `until` in `PlayTest.kt` gives up after a minute of game time. If the Kotlin tests seem to hang, `jstack` on the `GradleWorkerMain` process says where.
+- **Left on the machine:** nothing running, apart from Gradle's own daemon.
+- **Next:** 012, steps 1 and 2.
+
+## 25 December 2026, eighth session, second part: 010, moss and spires
+
+- **Did:** all eight steps, in the session that closed 009, because the owner said to go on and answered Q-02: 50 boards. Ten boards with moss, `p201` to `p210`, and ten with spires, `p301` to `p310`. `p901`, `p902`, `p903`, `p905` and `p908` left the path. The sheet names the shores, on the web and in the app.
+- **Differs from the task, each in `DECISIONS.md`:** a search of its own instead of ideas for the workshop (R17); three old boards without any piece left too; the names of the shores came before 013.
+- **Checks:** before: 9,538 and 80. After: `node tests/run.js` 10,513 pass, `:shared:jvmTest` 80 pass, 0 failed. `make_data.js`: 20 boards new, none changed, 0 of 103 made boards changed. `make_motion.js`: 2 of 12 runs changed, the one on the first moss board and the one that goes on to the board after `p110`. Browser: all twenty finished by drag and by tap. An emulator of its own (Medium_Phone, Android 15, port 5600): first and last board of each shore, by swipes and taps.
+- **Review:** no Must, two Should, both settled. `p302` was exchanged afterwards; the new one was played by drag and by tap in the web game's code and looked at in the browser.
+- **Not checked:** a real phone, how the boards feel to play, sound by ear, vibration, TalkBack, browsers other than Chromium, other Android versions.
+- **Changed, not committed:** `game/js/levels.js`, `kit.js`; `tools/make_data.js`, `kinds.js`; `tests/light.js`; `data/golden.json`, `keys.json`, `levels.json`, `motion.json`, `outlook.json`, `picture.json`; `tests/boards.js`, `path.js`; in `kmp`: `PathBoards.kt`, `Session.kt`, `Sheet.kt`, `GoldenTest.kt`, `OutlookTest.kt`, `PlayTest.kt`, `AheadTest.kt`; `docs/GAME_SPEC.md`, `README.md`; in `docs/game-overhaul`: `TRACKER.md`, `DECISIONS.md`, `QUESTIONS.md`, `RESEARCH_LOG.md`, `reviews/phase-reviews.md`, both files in `handoffs`.
+- **Good to know:** after a cold start the debug build on the emulator can show its splash for more than ten seconds, and touches sent before the stones have risen are lost. `OutlookTest.kt` holds two counts of recorded cases (300 and 140): they change with the number of path boards.
+- **Left on the machine:** nothing running, apart from Gradle's own daemon. The emulator was read-only, so nothing in it was kept.
+- **Next:** 011, in the same session.
+
+## 25 December 2026, eighth session: the play log, and 009 closed
+
+- **The owner's word:** no test with other people, now or later, in this project or any other. The owner is the only user and the only tester. After their own tests the app is made ready for the Play Store. Written into `CLAUDE.md`, `QUESTIONS.md` (Q-11), `DECISIONS.md` (D-002) and the owner's global instructions.
+- **Did:** prepared the first part of 009, then took it out again: the script and its limits, the pages and the small server made for it, and every place in the plan that waited for it. 009 is closed. 010 waits for Q-02 only.
+- **Stays:** faults mended in the web game's play log, each seen on an emulator first: Copy did nothing on `http://192.168…`; a finished board was called "open"; "Start again" kept the open sitting; that sitting was lost when Android ended Chrome; after the back gesture nothing was logged. A page that comes back from the browser's memory is loaded anew. `tests/log.js` holds it.
+- **Checks:** before: 9,513 and 80. After: `node tests/run.js` 9,538 pass, `:shared:jvmTest` 80 pass, 0 failed (no Kotlin changed). Emulator of its own (Medium_Phone, Android 15, Chrome 147, port 5600).
+- **Not checked:** a real phone, browsers other than Chromium.
+- **Changed, not committed:** `game/js/kit.js`, `game/js/shell.js`; new `tests/log.js`, `tests/run.js`; `docs/EVIDENCE.md`, `GAME_SPEC.md`, `PORTING.md`, `CLAUDE.md`, `README.md`; in `docs/game-overhaul`: most pages, only where they spoke of the test.
+- **Good to know:** 008 was committed as `7ff739d` just before this session began, not by a session. Chrome on the emulator can be read from outside once `development_settings_enabled` is 1: `adb forward tcp:9444 localabstract:chrome_devtools_remote`. `uiautomator dump` swallows touches while it runs. `input text` loses the first letter if the keyboard is not up yet. Chrome writes `localStorage` to disk some seconds late: `am force-stop` loses the last ones, the home button and then an ended app does not.
+- **Left on the machine:** nothing running, apart from Gradle's own daemon. An emulator on port 5554 was there before and was not touched.
+- **Next:** 010, once Q-02 was answered, in the same session.
+
 ## 25 December 2026, seventh session: 008, the first shore
 
 - **Did:** all nine steps. The path is a list of entries with a key, a shore, a sentence and a board. Ten new boards, `p101` to `p110`; old boards 5 to 16 without 8 as `p901` to `p912`. Next, the hints, a daily's Next, film mode and the sheet walk the list, in both languages. `make_data.js` writes Kotlin's list too. `make_levels.js` is gone. The review's findings were settled in the same session.

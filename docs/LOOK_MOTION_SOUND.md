@@ -36,7 +36,7 @@ Interface: panel `#22323f`, text `#fbf3e8`, accent `#f7dcb9` with `#22323f` on i
 |---|---|---|
 | `dawn` | `0.55` | How far the sunrise goes during play: `0` keeps it all for the release, `1` spends it all on the way |
 | `paint` | `0` | `1` breaks the edges up like paint |
-| `shore` | `'same'` | `'each'` gives every board its own hills |
+| `shore` | `'same'` | `'each'` gives every board its own hills. `'five'` gives each shore of the path its own hills and a lean of at most 6% in the light: a trial, only in the web game, until Q-03 is answered |
 
 ## Motion
 

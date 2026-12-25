@@ -198,7 +198,7 @@ Checks in section 12:
 - **Screen reader:** read from the emulator's accessibility tree, not heard. Undo says nothing at 5 moves, "This cannot be finished from here" at 6 and on the way back at 5, nothing at 4, "No move is left" at 7. With less motion the same.
 - **The switch** `honest`, turned off and on in the notes sheet in the middle of a lost board: the light rose and the ring went, and both came back.
 
-Not looked at: a real phone, whether a player notices the light holding (009 asks people), TalkBack's voice, browsers other than Chromium, Android versions other than 15, late answers counted in the app itself, the flat version without WebGL2 by eye.
+Not looked at: a real phone, whether a player notices the light holding, TalkBack's voice, browsers other than Chromium, Android versions other than 15, late answers counted in the app itself, the flat version without WebGL2 by eye.
 Result: VERIFIED
 
 ## 006, 25 December 2026
@@ -234,7 +234,7 @@ Checks in section 12:
 - **In play, with real pointer events and touches sent by a script:** `p12`, `p13` and `p15` played through in the browser with every sum compared, `p13` on the emulator by touch. Undo while picked and leaving the app while held both bring the counts back and make no move.
 - **The plain board** was forced with a temporary build, held, picked and after "Next". `TarnApp.kt` was put back.
 
-Not looked at: a real phone, how the aim feels in the hand, whether players use the sums (009 asks people), late frames for this change, sound by ear, vibration, TalkBack, browsers other than Chromium, Android versions other than 15.
+Not looked at: a real phone, how the aim feels in the hand, whether the sums are used, late frames for this change, sound by ear, vibration, TalkBack, browsers other than Chromium, Android versions other than 15.
 Result: VERIFIED
 
 ## 003, 25 December 2026
@@ -357,3 +357,67 @@ Checks in section 12:
 The sheet's list and its spoken names were changed after the emulator was closed. They were seen in the browser; in the app they did not change.
 Not looked at: a real phone, people, sound by ear, vibration, TalkBack, browsers other than Chromium, Android versions other than 15.
 Result: VERIFIED
+
+## The play log of the web game (from 009, since closed), 25 December 2026
+
+The owner closed 009: no test with other people. Its pages are gone, and what the review said about them is left out here. The changes to the play log stay.
+
+Reviewer: fresh. A helper that had not seen the author's reasons, with a copy of the web game to try things in.
+Looked at: the whole change, the log in a desktop Chrome, and 27 faults put into the log. No phone, emulator or Gradle.
+Findings:
+
+| Grade | What | What became of it |
+|---|---|---|
+| Must | After the back gesture a line could still be lost: a board opened and not touched | Fixed: a page that comes back is loaded anew. The same case on the emulator keeps the line |
+| Should | `tests/log.js` caught 17 of 27 faults | Nine checks added, for the four named and for drag, tap, a damaged log and the limit of 400. The faults were not put in again |
+| Could | A damaged log stopped the game from loading, and could grow past 400 lines | Fixed, with checks |
+| Could | With full storage the open sitting is lost; several tabs can double a line | Left. It touches only the log, never a board |
+
+The fixes were checked by the author with the tests and on the emulator, not by the reviewer again.
+
+How it was seen, on an emulator (Android 15, Chrome 147) that opened the game by this computer's address on the Wi-Fi:
+
+- **The way there:** the game opened by its address and played by touch.
+- **The log:** board 1 solved, board 2 solved, then board 4 with one undo by tap and three by holding: 4 undos, 1 hold, `asked` "next" twice.
+- **Copy:** the whole text pasted into another field and read there.
+- **Leaving:** the back gesture, a closed tab, and Chrome ended in the background: nothing lost. Chrome stopped by force: the last seconds were gone, the game's own save too.
+
+Not looked at: a real phone, a real Wi-Fi and firewall (the emulator sits on the same computer), browsers other than Chromium.
+Result, for the play log: VERIFIED.
+
+## 010, 25 December 2026
+
+**By:** a fresh reviewer with a solver of its own, written from the rules text. Read only.
+
+**Verdict:** no Must. All twenty boards are legal, finish, have the right number of resting places and the chance the tests claim. Every piece matters. No board is another one turned or mirrored. The new checks caught ten faults put in on purpose.
+
+| Finding | Grade | Settled |
+|---|---|---|
+| Four sentences saying what a board is for were not true of it (`p304`, `p306`, `p308`, `p309`), two were loose (`p302`, `p305`) | Should | Mended. The sentence of `p310` was made plainer too. No test can see this: the next reviewer should read them against the boards again |
+| `p910` to `p912` had no recorded dead end any more: thirty games were too few for 33 boards that can be lost | Should | Mended. `make_data.js` now records one for every board that can be lost, however many there are. `GoldenTest.kt` holds the list to that |
+| The mixed-answers test in `tests/light.js` played moss on a board that cannot be lost | Could | Mended: it asks for the first moss board with six moves |
+| No web test looked at the names of the second and third shore | Could | Mended in `tests/path.js` |
+| `p301` and `p302`, the first two spire boards, ended the same way | Could | `p302` is another board, found by the same search: 25%, two resting places. It was never given to anybody under that key |
+| "A tall pile standing" on boards 8 to 10 is a pile of two | Could | Left. The task asks for a pile that begins taller, and with one or two spires hardly anything else was found (R17) |
+| An illegal stored answer stops `tests/boards.js` without naming the board | Could | Left. It is caught all the same |
+| `PathBoard.OLD` stands only in comments | Could | Left for 011, which takes out the last old boards |
+| Living first moves and the average losing move do not rise from board to board | Seen | Left. The chance of a random player does, and that is what is agreed |
+
+**Not looked at by the reviewer:** a real browser, an emulator, how it looks and sounds, whether the boards are lovely.
+
+## 011, 25 December 2026
+
+**By:** a fresh reviewer with a solver of its own, written from the rules text. Read only.
+
+**Verdict:** no Must. All twenty boards are legal, finish in the ring where there is one, and have the chance the tests claim. Every piece matters. Every ring board could also be finished outside the ring. Only the quartz can begin on `p401`. No answer has a pile behind a tall one. No board is another one turned or mirrored, among all 61 keys there have been. Fourteen faults put in on purpose were all caught.
+
+| Finding | Grade | Settled |
+|---|---|---|
+| The sentence of `p408` was not true of it: nothing goes round | Should | Mended |
+| A comment in `kit.js` still spoke of shore 9 | Should | Mended |
+| The sentences of `p402`, `p503` and `p510` were loose | Could | Mended |
+| `tests/boards.js` stopped with an error at an answer that is not legal, and did not name the board (found in 010 too) | Could | Mended: it says "cannot be played" and goes on. That showed that a made-up board in the same file never had a legal answer. It has one now |
+| At 320 x 568 a pile of ten stands in front of the title | Could | In "Noticed", for 018 |
+
+**Not looked at by the reviewer:** Kotlin while it runs, an emulator, playing by drag and tap, the choice among the five last boards. Found afterwards, by running them: two Kotlin tests relied on the old last board. Both are mended.
+

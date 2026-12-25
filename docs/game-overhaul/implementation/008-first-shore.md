@@ -57,7 +57,7 @@ A save that names an unknown key opens the first board of the path. After the la
 
 ## 8. Work with
 
-Engagement: read the first five minutes in the test script against boards 1 to 5. Art: board 9 and 10 must not hide a pile behind a tall one.
+Engagement: look at the first five minutes, boards 1 to 5. Art: board 9 and 10 must not hide a pile behind a tall one.
 
 ## 9. Look up
 

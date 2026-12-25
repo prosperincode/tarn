@@ -5,7 +5,7 @@
 | ID | Kind | For | Status |
 |---|---|---|---|
 | Q-01 | BLOCKING | 005 | **Answered 24 December 2026: A** |
-| Q-02 | BLOCKING | 010, 011 | Open |
+| Q-02 | BLOCKING | 010, 011 | **Answered 25 December 2026: A, 50 boards** |
 | Q-03 | BLOCKING | 012, after its step 2 | Open |
 | Q-04 | BLOCKING | 016, after its first part (and 022) | Open |
 | Q-05 | BLOCKING | 020 | Open |
@@ -14,7 +14,8 @@
 | Q-08 | BLOCKING | 021 | Open |
 | Q-09 | OPTIONAL | 019 | Open |
 | Q-10 | BLOCKING | Completing 015 | Open |
-| Q-11 | BLOCKING | 009, after its first part | Open |
+| Q-11 | | 009 | **Answered 25 December 2026: no, never** |
+| Q-12 | | 009 | Fell away with Q-11 |
 
 ## Q-01. May the light tell the player that a board is lost?
 
@@ -30,11 +31,13 @@ A makes the game gentler and easier. C keeps it stern. **Answer (24 December 202
 
 ## Q-02. How long should the path be?
 
-**A. 50 boards in five shores (recommended).** B. 30 in five shores of six: about half the work, a short game. C. 100: like the larger games of this kind, about twice the work. Needed after the five-person test, not before. **Answer:**
+**A. 50 boards in five shores (recommended).** B. 30 in five shores of six: about half the work, a short game. C. 100: like the larger games of this kind, about twice the work. **Answer (25 December 2026):** A. 50 boards.
 
 ## Q-03. May each shore have its own hills and a small lean in the light?
 
-**A. Yes, after seeing stills (recommended).** B. One lake for all, as you chose before: calmer, but fifty boards on one view. **Answer:**
+The pictures are ready: open `reference/choices/4_one_lake_or_five_shores.html` in a browser. Two switches change between five shores and one lake, and between the two lights.
+
+**A. Five shores (recommended).** B. One lake for all, as you chose before: calmer, but fifty boards on one view. C. Five shores, but with something changed (say which shore and what). **Answer:**
 
 ## Q-04. Can you listen for twenty minutes?
 
@@ -70,6 +73,10 @@ A cheap one and one with a 120 Hz screen would settle the open questions about s
 
 Five minutes with the phone. Until then task 015 can be built but not completed. **Answer:**
 
-## Q-11. Can you run the five-person test?
+## Q-11. A test with other people
 
-Five people who have not seen Tarn, 20 minutes each, using the script in `docs/EVIDENCE.md`. It decides whether the rest of the path is built. **Answer:**
+**Answer (25 December 2026):** No, never. In the owner's words: "am the only user", "am the only one that needs to test the app, after my tests we can get ready to upload it to playstore". It holds for every project. Do not ask again and do not plan one.
+
+## Q-12. Hiding two buttons for that test
+
+Fell away with Q-11.

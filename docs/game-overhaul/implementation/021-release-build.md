@@ -16,7 +16,7 @@ Blueprint section 12 and 14. D-019, D-020. `PORTING.md`, "Before you ship". Rese
 
 ## 4. Depends on
 
-All tasks from 001 to 020, and 022, COMPLETE or closed. If the owner wants the closed test earlier with a smaller game, that is a change to `DECISIONS.md`, and this line changes with it. Q-08 answered.
+All tasks from 001 to 020, and 022, COMPLETE or closed. If the owner wants to upload earlier with a smaller game, that is a change to `DECISIONS.md`, and this line changes with it. Q-08 answered. The owner has tested the app on their own phone and is content.
 
 ## 5. Code (check before relying on it)
 
@@ -30,7 +30,7 @@ All tasks from 001 to 020, and 022, COMPLETE or closed. If the owner wants the c
 4. Take out debug pages, trial switches and leftovers. `dev: false` on the web.
 5. Rules on the day: target API, 16 KB pages, Data safety, content rating, privacy policy, ads declaration. Check them in Google's current pages.
 6. `./gradlew :androidApp:bundleRelease`. Install what the bundle makes on an emulator with API 26 and one with the newest, and on the owner's phone if offered. Play a board in full. The release build is shrunk: look for anything it lost (sounds, shaders, fonts).
-7. A list for the owner: what to upload, which forms with which answers, how the closed test goes (12 people, 14 days, if the account needs it), and questions to ask the testers, because the game sends nothing.
+7. A list for the owner: what to upload, which forms with which answers, and which of Google's own conditions hold for the owner's kind of account (Q-08, R3). Say those as Google's rule, once, and not as advice.
 8. Store text and pictures only if the owner asks.
 
 ## 7. States

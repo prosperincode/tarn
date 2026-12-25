@@ -34,6 +34,7 @@ If two places disagree, in this order: the owner's words, git, `CLAUDE.md`, `TRA
 
 ## While working
 
+- The owner is the only user and the only tester. Never plan or suggest a test with other people (Q-11).
 - One task. What else you notice goes into the tracker's log or a new task, not into this change.
 - Do the steps in order. If a step turns out wrong, use "Change control" in `DECISIONS.md`.
 - A question only the owner can answer: write it in `QUESTIONS.md`, go on with what does not depend on it, or set the task to BLOCKED. Do not guess, and do not ask again what is answered there.
@@ -45,7 +46,7 @@ If two places disagree, in this order: the owner's words, git, `CLAUDE.md`, `TRA
 ## Git
 
 - Work on the current branch. **Never make a branch or a worktree with one** unless the owner asks for it in that session (D-018).
-- Commit only when the owner has asked for it. If they have not, leave the work uncommitted, and list every changed file in the handoff.
+- **At the end of each task, commit the work and push it** to `origin`, on the branch you are on. The owner asked for this on 25 December 2026, for every task until the overhaul is done. Only with all tests passing: if some fail, say so and ask. The repository is public, so look for private details first. Never force a push. If a task ends unfinished, commit it too if the tests pass, and say in the message what is missing.
 - No force push, no rewriting of history, no reset or clean of work that you did not make in this session.
 
 ## The two test commands
@@ -69,7 +70,8 @@ On an emulator: `./gradlew :androidApp:assembleDebug`, or `assembleSpeed` when s
 5. Update `DECISIONS.md`, `QUESTIONS.md` and `RESEARCH_LOG.md` if anything there changed.
 6. Add an entry to `handoffs/session-log.md`.
 7. Write `handoffs/NEXT_PROMPT.md` anew, by the rules below.
-8. Tell the owner: what was done, what was seen and how, what was not checked, what they are asked, and the next prompt.
+8. Commit and push, records included.
+9. Tell the owner: what was done, what was seen and how, what was not checked, and what they are asked. End with the next prompt itself, in a box to copy, not only a link to it. Do not offer to start sessions: the owner pastes the prompt into a new one.
 
 **Do not call a task COMPLETE to be able to go on.** An honest IN_PROGRESS costs nothing.
 
@@ -89,4 +91,4 @@ It is short, stands alone, and points here instead of repeating what is here. It
 
 ## Planning again
 
-If the five-person test fails, or the owner changes the direction, overall status goes back to PLANNING. Change the blueprint through change control, write new tasks with the next free numbers, and never use a number twice.
+If the owner changes the direction, overall status goes back to PLANNING. Change the blueprint through change control, write new tasks with the next free numbers, and never use a number twice.

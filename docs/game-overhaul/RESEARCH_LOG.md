@@ -184,3 +184,23 @@ A trial script outside the project made 150 boards by the rules in the blueprint
 
 - **Everything together** (12 stones, quartz, ring, two spires, before idle rings were refused): 3 boards in 69 seeds, for the whole million positions. Such an idea needs a larger `work`.
 - **Time for an idea:** 3 to 14 s with all five running at once.
+
+## R17. How the boards of shores two and three were found (task 010)
+
+25 December 2026, by script. No outside source.
+
+- **How:** about half of the layouts are mirrored ones, filled by chance, the others a cairn taken apart. Moss is tried on every pile. A spire is tried only on an empty place with stones on both sides in a line. One walk through all positions gives the chance of a random player, the resting places, and how often each spire closes a move. Only what passes is measured again with `tools/measure.js`.
+- **It is worth it:** asking `Outlook` for every candidate looked at about 6,000 layouts in 50 s and found one spire board. The single walk looked at 16,000 layouts and 42,000 places for spires in the same time, and found 111 to 163 on each of twelve processes.
+- **Spires that show themselves:** 27 boards of 8 or 9 stones on which one spire changes 30% of positions and closes a move in the first one. So the 30% of D-004 could stay for the board that introduces the piece.
+- **Two spires, a tall pile, and a random player who wins less than 1 in 18:** about 30 boards, many of them the same one turned, or with one stone more.
+- **For quartz and the ring (011):** the same way of searching will do. Ask that the piece closes a move on the way of the stored answer, or a player who plays it by luck never meets it.
+
+## R18. How the boards of shores four and five were found (task 011)
+
+25 December 2026, by script. No outside source.
+
+- **Quartz alone, the ring alone, both together:** filling layouts by chance is enough. In one minute on one process: about 1,400 boards with quartz, 780 with a ring, 490 with both.
+- **As soon as a spire has to matter too, chance is not enough:** 5 to 15 in a minute, and none with twelve stones in about 3,900.
+- **What works then:** build the board backwards from the finished cairn, so that it can surely be finished. Then change a few of the last cuts or move a spire, and keep what is no worse. The measure is how near each piece is to changing 10% of the positions, plus whether the cairn could stand somewhere else.
+- **Twelve stones with spire, quartz and ring:** still rare, about 40 in 35 minutes of one process. Ten piles instead of twelve make a spire matter more and keep the number of positions small (590 on the last board).
+- **"Is the ring worth asking for":** compare the chance of a random player to build a cairn at all with the chance to build it in the ring. On the last board 2.1% and 0.4%.

@@ -3,7 +3,8 @@
 /* Three matters of taste, kept in one place so they are easy to change.
    dawn: how much of the sunrise happens while you play, 0 (none, as before) to 1. The rest is kept for the release
    paint: 0 is a natural lake, 1 a painted one
-   shore: 'same' is one lake for every board, 'each' gives every board its own hills */
+   shore: 'same' is one lake for every board, 'each' gives every board its own hills, 'five' gives every shore of the path its own hills
+   and a small lean in the light. 'five' is a trial: the owner has not chosen it yet (Q-03, task 012) */
 const LOOK = { dawn: 0.55, paint: 0, shore: 'same' };
 const TarnArt = (() => {
   /* A light is three moments: before the board is touched (0), the last pile but one (about 0.55), and the sun or moon up (1).
@@ -47,15 +48,47 @@ const TarnArt = (() => {
       ],
     },
   };
+  /* the trial of five places on one lake. How far each colour leans on each shore, in steps of 255, the same at all three moments.
+     Never more than 15, which is 6%. The first shore is the lake as it is. hill is far to near */
+  const LEAN = [
+    null,
+    /* Moss: green in the shade, a milky mist */
+    { sky0: [-3, 3, -2], sky1: [-5, 3, -4], sky2: [-3, 2, 0], mist: [-4, 6, 0], mid: [-4, 4, -4], deep: [-3, 4, -3], amb: [-3, 3, -3], hill: [[-6, 4, -6], [-8, 7, -12], [-10, 8, -15], [-6, 8, -15]] },
+    /* Spires: cool and clear */
+    { sky0: [-10, -2, 8], sky1: [-15, -2, 10], sky2: [-15, -2, 14], sun: [-6, 0, 12], mist: [-15, -4, 10], mid: [-8, 0, 6], amb: [-6, 0, 6], hill: [[-14, -4, 8], [-14, -5, 6], [-10, -5, 4], [-6, -4, 2]] },
+    /* Quartz: pale */
+    { sky0: [14, 14, 10], sky1: [10, 14, 12], sky2: [0, 12, 15], sun: [0, 6, 14], mist: [4, 14, 15], mid: [6, 8, 6], key: [0, 6, 10], hill: [[14, 15, 12], [14, 15, 12], [12, 14, 10], [8, 10, 8]] },
+    /* The ring: the deepest gold */
+    { sky0: [6, -2, -10], sky1: [15, 0, -15], sky2: [8, -3, -15], sun: [0, -6, -15], mist: [10, -2, -15], mid: [6, 0, -8], key: [6, -2, -12], hill: [[12, -2, -14], [12, -3, -12], [10, -3, -10], [6, -3, -8]] },
+  ];
+  const lean = (hex, by) => (by ? mix('#' + hexRgb(hex).map((v, i) => clamp(v + by[i], 0, 255).toString(16).padStart(2, '0')).join(''), hex, 0) : hex);
+  const places = new Map();
+  /* the three moments of a light as they are on this shore, 0 to 4 */
+  function moments(name, shore) {
+    const by = LEAN[shore];
+    if (!by) return LIGHTS[name].at;
+    const id = name + shore;
+    if (!places.has(id))
+      places.set(
+        id,
+        LIGHTS[name].at.map((m) => {
+          const o = { ...m };
+          for (const k in by) o[k] = k === 'hill' ? m.hill.map((c, i) => lean(c, by.hill[i])) : lean(m[k], by[k]);
+          return o;
+        }),
+      );
+    return places.get(id);
+  }
   const lit = new Map();
-  function light(name, p) {
+  function light(name, p, shore = 0) {
     p = Math.round(clamp(p, 0, 1) * 400) / 400;
-    const id = name + p;
+    const id = name + p + (LEAN[shore] ? '/' + shore : '');
     if (lit.has(id)) return lit.get(id);
     const D = LIGHTS[name],
       i = p < 0.55 ? 0 : 1,
-      a = D.at[i],
-      b = D.at[i + 1],
+      at = moments(name, shore),
+      a = at[i],
+      b = at[i + 1],
       t = i ? (p - 0.55) / 0.45 : p / 0.55,
       o = { ink: D.ink, ui: D.ui, rim: D.rim, name };
     for (const k in a)
@@ -457,7 +490,7 @@ const TarnArt = (() => {
     pile(items, W * 0.46, y, list, u);
     lake.size(W, H, sc);
     lake.render({
-      L: light(d.light || 'dawn', 1),
+      L: light(d.light || 'dawn', 1, d.shore),
       hy: H * SKY,
       e: 1,
       phi: CAM[1],
@@ -474,7 +507,7 @@ const TarnArt = (() => {
   }
   /* the flat version of the same picture, for a device without WebGL2 */
   function flat(ctx, W, H, d) {
-    const L = light(d.light || 'dawn', 1),
+    const L = light(d.light || 'dawn', 1, d.shore),
       hy = H * SKY,
       list = d.stones,
       n = list.length;
@@ -495,5 +528,5 @@ const TarnArt = (() => {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   }
-  return { LIGHTS, CAM, SKY, FOOT, light, stone, far, water, mist, stack, rings, keep, flat, pile, top, keepSize, mix };
+  return { LIGHTS, LEAN, CAM, SKY, FOOT, light, stone, far, water, mist, stack, rings, keep, flat, pile, top, keepSize, mix };
 })();

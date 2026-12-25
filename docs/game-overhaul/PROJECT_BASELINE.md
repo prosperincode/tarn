@@ -134,9 +134,9 @@ On a tablet emulator (Android 16, 2560 x 1600) the app opened sideways in spite 
 
 Every buzz is a one-shot of 4 to 24 ms. Android's guidance is to avoid these for touch feedback. Skips have no vibration, although they are the thing being counted. Nobody has felt any of it.
 
-### F12. Nothing has met a person (high, read)
+### F12. Nobody has played it by hand (high, read)
 
-No play test, no listening, no second phone. The five-person test in `docs/EVIDENCE.md` is written and unused.
+No listening, no second phone. The owner tests it (Q-11).
 
 ### F13. The game sends players to look for something that is not there (high, measured)
 

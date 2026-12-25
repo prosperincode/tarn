@@ -52,7 +52,7 @@ None.
 
 ## 11. Accepted when
 
-1. The first three path boards can be finished with TalkBack and the screen covered. By a person if possible; otherwise with TalkBack on an emulator, driven by its own gestures, and the tracker says which.
+1. The first three path boards can be finished with TalkBack and the screen covered. With TalkBack on an emulator, driven by its own gestures; by the owner if they wish. The tracker says which.
 2. The accessibility dump lists every pile with its height, and its actions equal `Sim.moves()`.
 3. No change in frames or touch with TalkBack off.
 4. The sheet, the picture and the buttons read sensibly in order.

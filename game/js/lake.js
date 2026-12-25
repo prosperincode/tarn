@@ -225,6 +225,53 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
   const rgb = (h) => (typeof h === 'string' ? hexRgb(h).map((v) => v / 255) : h);
   const U3 = ['Sky0', 'Sky1', 'Sky2', 'Sun', 'Mist', 'Deep', 'Mid', 'Key', 'Amb'];
 
+  /* the trial of five places on one lake: the hills of shores 2 to 5, far to near. x runs from 0 to 1, w is a slow wave and r one with sharp
+     tops, both by number and by how often they turn. No hill may be taller than .205, see FAR. wood: how tall its trees are, and how close
+     they stand. The sun is at .66 */
+  const swell = (v) => ((v = Math.max(0, Math.min(1, v))), v * v * (3 - 2 * v)),
+    aside = (x, from, to) => swell((Math.abs(x - 0.66) - from) / (to - from));
+  const PLACES = [
+    null,
+    /* Moss: close, round and wooded */
+    {
+      seed: 34,
+      wood: [0.006, 0.024, 0.0022, 0.0075],
+      hills: (x, w, r) => [
+        0.108 + 0.022 * w(0, 3.4) + 0.008 * w(1, 9),
+        0.09 + 0.022 * w(4, 4.6) + 0.006 * w(5, 13) + 0.002 * r(7, 60),
+        0.062 + 0.02 * w(8, 5.2) + 0.005 * w(9, 15) + 0.003 * r(10, 75),
+        0.02 + 0.014 * w(12, 5.1) + 0.004 * w(13, 19) + 0.002 * w(14, 43),
+      ],
+    },
+    /* Spires: high and steep */
+    {
+      seed: 23,
+      wood: [0.003, 0.007, 0.002, 0.012],
+      hills: (x, w, r) => [
+        0.062 + 0.098 * r(0, 5.3) ** 1.6 + 0.032 * r(1, 13) + 0.008 * r(2, 41),
+        0.042 + 0.07 * r(4, 7.4) ** 1.5 + 0.018 * r(5, 19) + 0.005 * r(6, 53),
+        0.024 + 0.034 * r(8, 9.7) ** 1.4 + 0.009 * r(9, 27),
+        0.006 + 0.012 * r(12, 8.2) ** 2,
+      ],
+    },
+    /* Quartz: far away and flat, so most of it is sky */
+    {
+      seed: 25,
+      wood: [0.001, 0.003, 0.002, 0.02],
+      hills: (x, w) => [0.04 + 0.009 * w(0, 2.6) + 0.003 * w(1, 8), 0.027 + 0.006 * w(4, 3.7) + 0.0015 * w(5, 14), 0.016 + 0.004 * w(8, 4.4), 0.004 + 0.003 * w(12, 5)],
+    },
+    /* The ring: a bowl, open where the sun comes up */
+    {
+      seed: 26,
+      wood: [0.004, 0.012, 0.0022, 0.007],
+      hills: (x, w, r) => [
+        0.03 + 0.105 * aside(x, 0.02, 0.5) + (0.3 + aside(x, 0.05, 0.4)) * (0.016 * w(0, 7.3) + 0.022 * r(1, 8.2) + 0.006 * r(2, 23)),
+        0.018 + 0.078 * aside(x, 0.08, 0.6) + (0.25 + aside(x, 0.1, 0.5)) * (0.012 * w(4, 9.1) + 0.014 * r(5, 11) + 0.003 * w(6, 37)),
+        0.01 + 0.05 * aside(x, 0.14, 0.64) + (0.25 + aside(x, 0.15, 0.55)) * (0.008 * w(8, 10.6) + 0.006 * r(9, 21)),
+        0.004 + 0.034 * aside(x, 0.2, 0.66) + 0.002 * w(12, 17),
+      ],
+    },
+  ];
   class Lake {
     constructor(cv) {
       this.cv = cv;
@@ -338,7 +385,29 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
       if (this.shoreKey === seed) return;
       this.shoreKey = seed;
       const gl = this.gl,
-        N = 1024,
+        d = PLACES[seed] ? this.place(PLACES[seed]) : this.hills(seed);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, d.length / 4, 1, 0, gl.RGBA, gl.FLOAT, d);
+    }
+    place({ seed, wood, hills }) {
+      const N = 1024,
+        d = new Float32Array(N * 4),
+        r = seeded(seed),
+        ph = [...Array(24)].map(() => r(TAU)),
+        wave = (x) => [(k, f) => Math.sin(x * f + ph[k]), (k, f) => 1 - Math.abs(Math.sin(x * f + ph[k]))];
+      for (let i = 0; i < N; i++) d.set(hills(i / N, ...wave(i / N)).map((v) => Math.min(0.205, Math.max(0.002, v))), i * 4);
+      /* trees stand on the nearest hill, and are lower where it is low */
+      const land = d.filter((v, i) => i % 4 === 3);
+      for (let x = 0; x < 1; x += r(wood[2], wood[3])) {
+        const c = Math.min(N - 1, Math.round(x * N)),
+          h = r(wood[0], wood[1]) * Math.min(1, 0.3 + land[c] * 40) * (0.62 + 0.38 * Math.sin(x * 31 + ph[20]) * Math.sin(x * 12 + ph[21])),
+          t = r(0.0022, 0.0046) * N;
+        for (let i = Math.max(0, Math.ceil(c - t)); i < Math.min(N, c + t); i++) d[i * 4 + 3] = Math.max(d[i * 4 + 3], land[c] + h * (1 - Math.abs(i - c) / t));
+      }
+      return d;
+    }
+    hills(seed) {
+      const N = 1024,
         d = new Float32Array(N * 4),
         r = seeded(seed + 21),
         ph = [...Array(24)].map(() => r(TAU));
@@ -358,8 +427,7 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
         }
         d[i * 4 + 3] = near;
       }
-      gl.activeTexture(gl.TEXTURE1);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, N, 1, 0, gl.RGBA, gl.FLOAT, d);
+      return d;
     }
     glyphs() {
       const ok = !document.fonts || !document.fonts.check || document.fonts.check('20px ' + FONT),

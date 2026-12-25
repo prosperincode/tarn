@@ -12,10 +12,10 @@
 | 006 Count ahead | none | | |
 | 007 Board workshop | 002, 003 | | |
 | 008 First shore | 001, 003, 007 | | |
-| 009 Five people | 001, 003, 004, 005, 006, 008 | | Q-11 |
-| 010 Shores two and three | 009 | Q-02, and 009 passed | |
+| 009 (closed: not wanted, Q-11) | | | |
+| 010 Shores two and three | 008 | Q-02 | |
 | 011 Shores four and five | 010 | Q-02 | |
-| 012 Each shore its own place | 009, 011 | | Q-03 |
+| 012 Each shore its own place | 011 | | Q-03 |
 | 013 Album and path sheet | 001, 003, 008 | | |
 | 014 Places found | 006, 008 | | |
 | 015 Touch feedback | 004 | | Q-10 |
@@ -24,7 +24,7 @@
 | 018 Wide screens | 001 | | |
 | 019 Speed, heat, battery | 005, 011, 012, 015, 018 | A real phone | Q-09, optional |
 | 020 Free version | 013 | Q-05 | |
-| 021 Release build | 001 to 020, 022 | Q-08 | |
+| 021 Release build | 001 to 020, 022 | Q-08, and the owner has tested the app | |
 | 022 Shore chords | 012, 016 | | |
 | Final review | 021 | | |
 
@@ -36,10 +36,7 @@ graph LR
   002 --> 003 --> 007 --> 008
   002 --> 005
   001 --> 008
-  005 --> 009
-  006 --> 009
-  008 --> 009
-  009 --> 010 --> 011 --> 012 --> 019
+  008 --> 010 --> 011 --> 012 --> 019
   008 --> 013 --> 020
   008 --> 014
   006 --> 014
@@ -59,7 +56,7 @@ graph LR
 
 Lines that follow from others are left out of the picture. The table is complete, and it counts.
 
-**The longest way:** 002, 003, 007, 008, 009, 010, 011, 012, 019, 021, final review. Two waits in it are for people, not for code: the five-person test and the owner's answers.
+**The longest way:** 002, 003, 007, 008, 010, 011, 012, 019, 021, final review. What it waits for besides code is the owner: their answers, and their own test of the app before 021.
 
 ## Tasks that touch the same files
 
@@ -76,4 +73,4 @@ One task at a time, always, because everything is done on one branch. If a task 
 
 ## What can go on while the owner is away
 
-001 to 008, 009 part one, 013, 014, 015 (as far as IMPLEMENTED), 016 part one, 017, 018. Not 010 and what follows it: that needs the five-person test and Q-02.
+001 to 008, 013, 014, 015 (as far as IMPLEMENTED), 016 part one, 017, 018. Not 010 and what follows it: that needs Q-02.

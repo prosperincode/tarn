@@ -1,20 +1,22 @@
 # Next prompt
 
-**For:** task 009, first part. **Written:** 25 December 2026, after 008 was completed. Paste the text in the box into a fresh session in `C:\rn\GAMES\Tarn`.
+**For:** task 012 from step 3. **Written:** 25 December 2026, after the pictures. Fill in the answer on the second line, then paste the text in the box into a new conversation in `C:\rn\GAMES\Tarn`.
 
 ```text
-Continue the overhaul of Tarn in C:\rn\GAMES\Tarn. This session does the first part of task 009, "Five people", steps 1 to 5, and nothing else. The test itself is mine to run.
+Continue the overhaul of Tarn in C:\rn\GAMES\Tarn with task 012, "Each shore its own place". Steps 1 and 2, a trial and a page of pictures (reference/choices/4_one_lake_or_five_shores.html), are done.
+My answer to Q-03 (five shores / one lake / five shores, but change ...):
+If I left that empty, ask me first and wait.
 
-You have no memory of earlier sessions. The memory is in docs/game-overhaul. Read, in this order: CLAUDE.md, docs/game-overhaul/README.md, TRACKER.md with "The first shore, played" and "Noticed, not done", implementation/009-five-person-test.md and what that file names, Q-11 and Q-02 in QUESTIONS.md, and the five-person test script in docs/EVIDENCE.md.
+- Five shores: do steps 3 to 8, on the web and in the Android app.
+- One lake: take the trial out, close the task as not wanted, and go on with the next READY task in the tracker's order.
 
-Before changing anything:
-- Follow "Starting a session" in the README. Look at git status and explain any work you did not make. Task 008 may still be uncommitted: handoffs/session-log.md lists every file. Keep them.
-- Check that TRACKER.md also names 009 as next and shows it READY. If not, the tracker wins: tell me.
-- Run node tests/run.js, and ./gradlew :shared:jvmTest from kmp. Expected before any change: 9,513 checks and 80 tests, all passing.
+You have no memory of earlier conversations. The memory is in docs/game-overhaul. Read, in this order: CLAUDE.md, docs/game-overhaul/README.md, TRACKER.md, implementation/012-each-shore-its-own-place.md and what that file names, and docs/LOOK_MOTION_SOUND.md. If this prompt and the tracker disagree, the tracker wins: tell me.
 
-Then do steps 1 to 5 in order. The pass and kill limits in EVIDENCE.md were fixed before any data: do not change them. Write the steps for getting the web game onto my phone so that I can follow them without help, and try them on an emulator you started yourself, not on my phone. Publish nothing. Fix only what is broken in the log. If something only I can decide comes up, write it in QUESTIONS.md and ask me.
+Before changing anything, follow "Starting a session" in the README. Everything is committed and pushed, so git status should be clean: if not, tell me what is there. Run node tests/run.js, and ./gradlew :shared:jvmTest from kmp. Expected: 11,362 checks and 80 tests, all passing.
 
-Work on the current branch and make no other. Do not commit unless I ask.
+What must hold: shore 1 stays exactly as it is, value for value. No mark is harder to read than today; the task file says where the trial is a little worse. Old finished pictures still open. The app looks the same as the web game.
 
-Finish with "Ending a session" in the README: tracker, session log, documents, the review, and a new handoffs/NEXT_PROMPT.md. 009 is then BLOCKED and waits for my results. Ask me Q-11. The next prompt is for part two, when I have the results, and it may name another READY task from the tracker's order for the time until then. Say plainly what was not checked.
+I am the only user and the only tester. Never suggest or plan a test with other people. Use an emulator you started yourself, not my phone. Work on the current branch and make no other.
+
+Finish with "Ending a session" in the README: checks, a fresh review, tracker, session log, documents and a new handoffs/NEXT_PROMPT.md. Then commit and push. Say plainly what was not checked, and give me the next prompt in the chat, ready to paste. Do not offer to start sessions for me.
 ```

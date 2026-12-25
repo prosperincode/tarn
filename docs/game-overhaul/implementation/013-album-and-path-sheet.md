@@ -26,7 +26,7 @@ Blueprint sections 5 and 7. `ui-ux.md`, proposals 2, 3 and 4. `player-engagement
 
 ## 6. Steps
 
-1. **Path.** For each shore: its name, then its tiles in rows of five, small, with the picture when finished. The names are placeholders from the blueprint until the owner says otherwise. Open: every shore up to the one after the furthest finished board. Later ones show their name only and open with a tap. Nothing is locked. `p9…` boards, while they exist, stand under "More boards".
+1. **Path.** For each shore: its name, then its tiles in rows of five, small, with the picture when finished. The names are placeholders from the blueprint until the owner says otherwise. Since 010 the sheet shows them already (`get shores()` in `kit.js`, `Shore` in `Session.kt`). Open: every shore up to the one after the furthest finished board. Later ones show their name only and open with a tap. Nothing is locked. `p9…` boards, while they exist, stand under "More boards".
 2. **Days.** Today's tile first, then the last days as now. "All days" opens a month: seven columns, finished days with a small picture, others a plain number, days to come not shown. Back a month at a time to 1 January 2026 or the first finished day, whichever is earlier. A day's board is made on another thread and then opened, as 003 built it. No count, no streak, no mark on missed days.
 3. **Endless and bonus.** As now, with "All" when there are more than fit. It opens the full list, newest first.
 4. Lists are lazy, so a thousand pictures cost nothing until seen. Small pictures are made in the background as now, and the memory for them has a limit: keep the last 60.

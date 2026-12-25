@@ -5,10 +5,10 @@
 | | |
 |---|---|
 | **Overall status** | IMPLEMENTING |
-| **Last changed** | 25 December 2026, seventh session, for 008 |
-| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, in commit `94833c6`. 008, not committed |
-| **Next task** | 009, its first part |
-| **Waiting for the owner** | Nothing yet. Next: Q-11, the five-person test, when the first part of 009 is done. Then Q-02. Q-05 and Q-08 can be answered at any time. See `QUESTIONS.md` |
+| **Last changed** | 25 December 2026, end of the eighth session |
+| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, in commit `94833c6`. 008, in commit `7ff739d`. The play log mended, 009 closed, 010 and 011: in the commit "Complete the path with fifty boards". The trial of 012: in the commit after it |
+| **Next task** | Q-03, the owner. After a yes: 012 from step 3. After a no: take the trial out of `art.js`, `lake.js` and `view.js`, then 018 |
+| **Waiting for the owner** | **Q-03**: one lake, or five shores. The pictures are ready. Q-05 and Q-08 can be answered at any time. See `QUESTIONS.md` |
 
 ## Tasks
 
@@ -22,22 +22,22 @@
 | [006](implementation/006-count-ahead.md) | Count ahead | none | COMPLETE | session of 25 December 2026, fourth | All 7 | Web 7,567, Kotlin 68; browser and emulator (API 35), overlaps counted in R14 | VERIFIED, fresh reviewer | | None |
 | [007](implementation/007-board-workshop.md) | Board workshop | 002, 003 | COMPLETE | session of 25 December 2026, sixth | All 7 | Web 9,148, Kotlin 78 (no Kotlin changed); browser. Five ideas, 12 candidates each, 3 to 14 s | VERIFIED: a fresh reviewer asked for changes, all made | | None |
 | [008](implementation/008-first-shore.md) | First shore | 001, 003, 007 | COMPLETE | session of 25 December 2026, seventh | All 9 | Web 9,513, Kotlin 80; all ten played in the browser and on an emulator (API 35) | VERIFIED: a fresh reviewer found no "must" and five "should", all settled | | None |
-| [009](implementation/009-five-person-test.md) | Five people | 001, 003, 004, 005, 006, 008 | READY | none | none | none | none | | Part one, by an agent; then Q-11 |
-| [010](implementation/010-shores-two-and-three.md) | Shores two and three | 009 | BLOCKED | none | none | none | none | Q-02 | Owner answers after 009 |
-| [011](implementation/011-shores-four-and-five.md) | Shores four and five | 010 | BLOCKED | none | none | none | none | Q-02 | Wait for 010 |
-| [012](implementation/012-each-shore-its-own-place.md) | Each shore its own place | 009, 011 | NOT_STARTED | none | none | none | none | | Wait for 011; stills, then Q-03 |
-| [013](implementation/013-album-and-path-sheet.md) | Album and path sheet | 001, 003, 008 | READY | none | none | none | none | | After 009, see the order below |
+| [009](implementation/009-five-person-test.md) | (closed: not wanted, Q-11) | none | COMPLETE | the owner, 25 December 2026 | | Web 9,538, Kotlin 80 | Changes to the play log: VERIFIED, fresh reviewer | | None |
+| [010](implementation/010-shores-two-and-three.md) | Shores two and three | 008 | COMPLETE | session of 25 December 2026, eighth | All 8 | Web 10,513, Kotlin 80; all twenty played in the web game, first and last of each shore on an emulator (API 35) | VERIFIED: a fresh reviewer found no "must" and two "should", both settled | | None |
+| [011](implementation/011-shores-four-and-five.md) | Shores four and five | 010 | COMPLETE | session of 25 December 2026, eighth | All 7 | Web 11,362, Kotlin 80; all twenty played in the web game, first and last of each shore on an emulator (API 35) | VERIFIED: a fresh reviewer found no "must" and two "should", both settled | | None |
+| [012](implementation/012-each-shore-its-own-place.md) | Each shore its own place | 011 | BLOCKED | session of 25 December 2026, eighth | 2 of 8 | Web 11,362 with the trial in place and switched off. Shore 1 equals the old code, value for value, in hills and light | none yet: the trial only | Q-03 | The owner looks at `reference/choices/4_one_lake_or_five_shores.html` and answers Q-03. Yes: steps 3 to 8. No: take the trial out |
+| [013](implementation/013-album-and-path-sheet.md) | Album and path sheet | 001, 003, 008 | READY | none | none | none | none | | See the order below |
 | [014](implementation/014-places-found.md) | Places found | 006, 008 | READY | none | none | none | none | | See the order below |
 | [015](implementation/015-touch-feedback.md) | Touch feedback | 004 | READY | none | none | none | none | | See the order below; Q-10 to complete |
 | [016](implementation/016-sound-by-ear.md) | Sound by ear | 004 | READY | none | none | none | none | | See the order below; Q-04 between its parts |
 | [017](implementation/017-play-without-seeing.md) | Play without seeing | 001, 005, 006 | READY | none | none | none | none | | See the order below |
-| [018](implementation/018-wide-screens.md) | Wide screens | 001 | READY | none | none | none | none | | After 009, see the order below |
+| [018](implementation/018-wide-screens.md) | Wide screens | 001 | READY | none | none | none | none | | See the order below |
 | [019](implementation/019-speed-heat-battery.md) | Speed, heat, battery | 005, 011, 012, 015, 018 | NOT_STARTED | none | none | none | none | | Wait; needs a phone |
 | [020](implementation/020-free-version.md) | Free version | 013 | BLOCKED | none | none | none | none | Q-05 | Owner answers Q-05 |
-| [021](implementation/021-release-build.md) | Release build | 001 to 020, 022 | BLOCKED | none | none | none | none | Q-08 | Owner answers Q-08 |
+| [021](implementation/021-release-build.md) | Release build | 001 to 020, 022 | BLOCKED | none | none | none | none | Q-08 | Owner answers Q-08 and has tested the app |
 | [022](implementation/022-shore-chords.md) | Shore chords | 012, 016 | NOT_STARTED | none | none | none | none | | Wait for 016 |
 
-**Suggested order** when several are ready: 001, 002, 004, 005, 006, 003, 007, 008, 009. Then 018, 013, 015, 016, 014, 017 while waiting for people. Then 010, 011, 012, 022, 019, 020, 021.
+**Suggested order** when several are ready: 012. After it, or while it waits for Q-03: 018, 013, 014, 015, 016, 017. Then 022, 019, 020. Then the owner tests the whole app, and 021 makes it ready for the Play Store.
 
 ## What each status means
 
@@ -63,11 +63,11 @@
 
 | | Before the overhaul | Now |
 |---|---|---|
-| `node tests/run.js` | 1,253 checks pass | 9,513 pass, about 2.5 min |
+| `node tests/run.js` | 1,253 checks pass | 11,362 pass, 1 to 3 min |
 | `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 80 pass |
-| Path boards | 16, one a mirror of another | 10 new ones, and 11 old ones that wait to be replaced |
-| New boards that begin with a taller pile | 0 of 16 | 5 of 10 |
-| Moves of the stored answers that go further than one place | 37% | 66% on the ten |
+| Path boards | 16, one a mirror of another | 50, all new |
+| New boards that begin with a taller pile | 0 of 16 | 43 of 50 |
+| Moves of the stored answers that go further than one place | 37% | 61% on the fifty |
 | Made boards with spires that do nothing | 26 of 38 | 0 of 39 |
 | Made boards with one resting place | 89 of 103 (first written as 90, see R11) | 35, of which 17 have moss |
 | Making a made board, all 103, cold, emulator, `speed` | on the main thread | on another thread, all together 2.8 s, slowest 931 ms |
@@ -76,7 +76,6 @@
 | "No" that comes after 0.5 s, web, 256 positions a frame | not there | 0.3% of moves (limit 1%) |
 | Numbers lying on each other, all stored boards, 716,072 pictures at 320 x 568 | 5,103 | 0 |
 | Late frames, Note 10 Lite | 8 in 5,474 | same |
-| People who have played it | 0 | same |
 
 ## Change log
 
@@ -91,14 +90,21 @@
 | 2026-12-25 | 004 | READY to COMPLETE | Undo takes back one move when it is let go; held, it rewinds, in both languages. In `motion.json` no old run changed: the first eight are the same to the last digit. Three runs were added at the end: board 16 held, the same with less motion, and board 15 held while another pile is still in the air. `picture.json` went from 8 to 11 runs in the same way. Not checked: a real phone, how it feels in the hand, sound by ear, vibration, browsers other than Chromium, Android versions other than 15 |
 | 2026-12-25 | 005, 015, 016 | NOT_STARTED to READY | 004 was the last thing they waited for |
 | 2026-12-25 | 005 | READY to COMPLETE | The light rises only while the board can still be finished, and going on after that brings a thin still ring round undo, in both languages. `early` became `honest`, on by default. All recorded runs changed as the task said: the dawn comes up to a few frames later, and in run 3, a lost board, it now holds. Nothing else in them moved. One run was added. Not checked: a real phone, whether players notice it, TalkBack's voice, browsers other than Chromium, Android versions other than 15 |
-| 2026-12-25 | 006 | READY to COMPLETE | While a pile is held or picked, every place it can land shows the height of the joined pile, and a thumb near a diagonal keeps its direction, in both languages and on the plain board. More than the task said: every count, not only a sum, gives way to a skip number, because the old game already laid them on each other. `motion.json` is the same to the byte. In `picture.json` 54 of 390 pictures changed, only in numbers over landings. Not checked: a real phone, how the aim feels in the hand, whether players use the sums (009), late frames, browsers other than Chromium, Android versions other than 15 |
+| 2026-12-25 | 006 | READY to COMPLETE | While a pile is held or picked, every place it can land shows the height of the joined pile, and a thumb near a diagonal keeps its direction, in both languages and on the plain board. More than the task said: every count, not only a sum, gives way to a skip number, because the old game already laid them on each other. `motion.json` is the same to the byte. In `picture.json` 54 of 390 pictures changed, only in numbers over landings. Not checked: a real phone, how the aim feels in the hand, late frames, browsers other than Chromium, Android versions other than 15 |
 | 2026-12-25 | 017 | NOT_STARTED to READY | 006 was the last thing it waited for |
 | 2026-12-25 | 003 | READY to COMPLETE | Every daily, endless and bonus board is made by new rules, the same in both languages: each piece matters, and without moss there are mostly two places to rest or more. 102 of the 103 stored boards are new. End lines are true. In the app no made board is made on the main thread, and the open one is saved whole; the store is called `tarn2`, so old saves and settings are not read. Not checked: a real phone, "Next" while its board is still being made (it was always ready first), sound by ear, browsers other than Chromium, Android versions other than 15 |
 | 2026-12-25 | 007 | NOT_STARTED to READY | 003 was the last thing it waited for |
 | 2026-12-25 | 007 | READY to COMPLETE | `node tools/workshop.js idea.json` makes a sheet with the 12 best boards for an idea, and without an idea it prints the path with its faults. The measures are in `tools/measure.js`, for `tests/boards.js` too. No board, rule or file of the game changed. Not checked: whether the boards it finds are pleasant to play (one was played, by script), browsers other than Chromium |
 | 2026-12-25 | 008 | NOT_STARTED to READY | 007 was the last thing it waited for |
-| 2026-12-25 | 008 | READY to COMPLETE | Ten new boards open the path, chosen with the workshop and played. Keys no longer say where a board stands, in both languages, and a test puts boards in, moves them and takes them out. Eleven old boards stay as `p901` to `p912`. No daily, endless or bonus board changed. Recorded runs on the path changed because their boards did; the renamed old boards keep their length. Not checked: a real phone, people, sound by ear, TalkBack, browsers other than Chromium, Android versions other than 15 |
+| 2026-12-25 | 008 | READY to COMPLETE | Ten new boards open the path, chosen with the workshop and played. Keys no longer say where a board stands, in both languages, and a test puts boards in, moves them and takes them out. Eleven old boards stay as `p901` to `p912`. No daily, endless or bonus board changed. Recorded runs on the path changed because their boards did; the renamed old boards keep their length. Not checked: a real phone, sound by ear, TalkBack, browsers other than Chromium, Android versions other than 15 |
 | 2026-12-25 | 009, 013, 014 | NOT_STARTED to READY | 008 was the last thing they waited for |
+| 2026-12-25 | 009 | READY to COMPLETE (closed: not wanted) | The owner is the only user and the only tester (Q-11). What was made for the test is taken out. Five faults in the web game's play log, found on the way, stay mended: Copy on a home address, a finished board called "open", "Start again" that kept the old sitting, a sitting lost when the phone ends the page, and what came after the back gesture |
+| 2026-12-25 | 010, 011 | BLOCKED to READY and NOT_STARTED | The owner answered Q-02 with A, 50 boards |
+| 2026-12-25 | 010 | READY to COMPLETE | Ten boards with moss and ten with spires, played by script and looked at. Five old boards left the path, and the sheet names the shores. `make_data.js` records a dead end for every board that can be lost. Not checked: any real phone |
+| 2026-12-25 | 011 | NOT_STARTED to READY | 010 was the last thing it waited for |
+| 2026-12-25 | 011 | READY to COMPLETE | Ten boards with quartz and ten with the ring, played by script and looked at. The last old boards, their excuses and shore 9 are gone: the path has its 50 boards. Not checked: any real phone |
+| 2026-12-25 | 012 | NOT_STARTED to READY | 011 was the last thing it waited for |
+| 2026-12-25 | 012 | READY to BLOCKED | Steps 1 and 2 are done: a trial of five shores in the web game behind `LOOK.shore = 'five'`, and one page of pictures. It waits for Q-03 |
 
 ## The first shore, played
 
@@ -117,6 +123,62 @@ One honest line about each, from an AI that played them by script and by mouse a
 | 9 | 17% | Begins with three and then four places at once. Strong start, and the rest is quieter than it |
 | 10 | 9% | The same trick on both arms, while the tall corner waits. The first that must be thought out |
 
+## Shores two and three, played
+
+By the same AI, by script with drags and taps, looking at stills and at every move of the stored answers. Nobody has felt them yet.
+
+| Board | A random player finishes | What it is like |
+|---|---|---|
+| Moss 1 | 100% | A little cross round the moss, and a pile that comes in from the side. Kind and clear |
+| Moss 2 | 50% | Three in a row become three high and reach the moss exactly. The clearest "so that is how it works" of the shore |
+| Moss 3 | 46% | Two piles of three have to be made far apart. Open, a little bare |
+| Moss 4 | 32% | The row gathers at the far end and comes home in one skip of four. The loveliest move of the shore |
+| Moss 5 | 25% | A skip of three at once, then two quiet pairs. Neat and even |
+| Moss 6 | 20% | The cross folds itself up. The low pile has to go up into it first, which is the surprise |
+| Moss 7 | 46% | The rest. Three of four first moves are good. A little like Moss 1, turned round |
+| Moss 8 | 13% | A row of single stones that all look useful. The order is everything |
+| Moss 9 | 9% | No short skips at all. Brisk, less pretty than its neighbours |
+| Moss 10 | 4% | Four single stones fold down, and the last skip is five places. A strong end |
+| Spires 1 | 34% | The pile of three looks straight across at a stone and may not go. The spire explains itself |
+| Spires 2 | 25% | The pile of two wants to go across and cannot. Up it goes, and then over the whole board in one skip. Two places to end |
+| Spires 3 | 15% | Two, one, two, three, four: a pile that grows with every landing |
+| Spires 4 | 13% | Hardly a short skip in it. Good to look at, two piles beside a spire |
+| Spires 5 | 7% | Two spires for the first time. The upper half and the lower half are almost two boards |
+| Spires 6 | 5% | A long tail at one side, and a way down that is closed. The plainest to look at |
+| Spires 7 | 25% | The rest. The same on both sides, the spire in the middle, and two places to end. The most beautiful of the shore |
+| Spires 8 | 5% | One spire inside and one at the edge. Small and hard |
+| Spires 9 | 3% | The pile of two cannot go across. Eleven first moves, four of them good |
+| Spires 10 | 1.5% | Thirteen first moves, four of them good. Must be thought out from the end |
+
+## Shores four and five, played
+
+By the same AI, in the same way. Nobody has felt them yet.
+
+| Board | A random player finishes | What it is like |
+|---|---|---|
+| Quartz 1 | 25% | Only one of four moves is right, and it is the quartz. Then it runs 1, 2, 3, 4 through the whole board. The loveliest first board of a shore |
+| Quartz 2 | 21% | A pile sweeps down and along the bottom, the quartz steps in behind it. Airy |
+| Quartz 3 | 19% | The same on both sides, the quartz below the middle like a small altar. Calm and clear |
+| Quartz 4 | 12% | The quartz goes down, up, down and up again in a single line. The most playful |
+| Quartz 5 | 6% | Two columns, two little games. Nearly every skip is long |
+| Quartz 6 | 32% | The rest. All six first moves are good |
+| Quartz 7 | 5% | The quartz sits at the end and waits. Many short moves, the plainest of the ten |
+| Quartz 8 | 2% | Up, down, along, and one small last step. Neat |
+| Quartz 9 | 1.4% | The spire guards the quartz. The last skip of two over it is quiet and good |
+| Quartz 10 | 0.9% | Tight and full. Must be thought out from the end |
+| The ring 1 | 50% | Two flowers of stones, one of them in the ring. Whoever builds at the wrong end sees at once what the ring is for |
+| The ring 2 | 25% | Two tall piles look at each other. Which one is to cross |
+| The ring 3 | 14% | Four places to end, one ring. Two sides that climb |
+| The ring 4 | 12% | Small, and a cairn comes easily, only not in the ring |
+| The ring 5 | 6% | Six of seven skips are long. The best of the ring alone |
+| The ring 6 | 30% | The rest. Every first move is good |
+| The ring 7 | 4% | The pile of three goes home first, over everything. A good surprise |
+| The ring 8 | 3% | Ring and quartz at the two ends of one row, four stones far below. The most beautiful of the shore to look at |
+| The ring 9 | 1.2% | A long way round three sides |
+| The ring 10 | 0.4% | See below |
+
+**Why this last board.** Five with twelve stones, a spire, quartz and a ring were compared move by move. All five end with the quartz crossing into the ring. In this one the left side folds itself up in 2, 3 and 4, down and up again, and then the right side answers with 1, 1, 2, 3 and 4, so seven of nine skips are long and neither half only fills space. In the others one half is short steps, or the spire is felt less (12% to 15% of positions, here 17%).
+
 ## Noticed, not done
 
 | Where | What | For |
@@ -127,9 +189,13 @@ One honest line about each, from an AI that played them by script and by mouse a
 | `LakeSurface.android.kt`, `resolution()` | When frames are late and the lake lowers its sharpness, one frame shows it too large and out of place. Seen in a film of the emulator, not looked for on a phone. It was so before 003, and it breaks "nothing flashes" | 019, sooner if a phone shows it |
 | `TarnApp.kt`, class `Maker` | No test covers the waiting: two who wait for the same board, a wait that is left, a late board. Read by a reviewer, no fault found | 013, which works on the sheet |
 | The web, a tile not made ahead | Making its board holds the page up, up to 1 s in a slow browser. The app does not | 013, if the web version matters by then |
-| Endless and daily boards with spires | On 38 of 40 the stored answer never meets a spire. In random games one closes a move in about half | 009: ask whether people notice what the spire is for |
+| Endless and daily boards with spires | On 38 of 40 the stored answer never meets a spire. In random games one closes a move in about half | Done for the path in 010: on every board of the third shore a spire closes a move on the way of the stored answer. Made boards are as they were |
 | Made boards, and "always building the tallest pile fails" in `GAME_SPEC.md` | The maker tries six games. With lucky ties 78 of the 103 stored boards can be finished that way, with a chance of 19% at most (`b5`, `b8`) and mostly under 5%. The rule was meant to stop a habit from winning, and it does | Whoever changes the maker next. Until then the sentence means "in six games" |
-| Spires on small boards | They seldom matter. With 7 stones and a tall pile standing, only two boards were found on which two spires each change 10% of positions. One spire that changes 30% was found on one board each of 6 and 7 stones, and on 10 in 2,341 seeds of 8 stones. See R16 | 010: plan its first spire board with 8 stones, or lower the 30% through change control |
-| A ring together with moss | It decides nothing, because the last pile always stands on the moss. The old boards 14 and 16 also have a ring that decides nothing | 011, whose last board asks for "everything together" |
+| Spires on small boards | They seldom matter. With 7 stones and a tall pile standing, only two boards were found on which two spires each change 10% of positions. One spire that changes 30% was found on one board each of 6 and 7 stones, and on 10 in 2,341 seeds of 8 stones. See R16 | Settled in 010: the first spire board has 8 stones and 34%. See R17 |
+| A ring together with moss | It decides nothing, because the last pile always stands on the moss. The old boards 14 and 16 also have a ring that decides nothing | Settled in 011: the last board has no moss. The daily and endless boards never have both |
 | `shell.js` and `Sheet.kt` | No test loads either. The list of the path is tested, what is drawn from it is not | 013, which works on both |
-| Path boards on the first shore, 2 and 9 | Board 2 gives no choice, and the big moment of board 9 comes first. Both do what the task asks | 009: watch faces on 2 and 9 |
+| The web, site data cleared while the game is open | The game writes its board, its moves and its log down again as the page closes, so nothing is cleared. A second tab with Tarn does the same when it closes | Nobody yet |
+| The web, a page that comes back out of the browser's memory | It is loaded anew, so it needs its server at that moment. Chrome keeps such pages in memory even with `no-store` | Whoever puts the web game on a server |
+| Path boards on the first shore, 2 and 9 | Board 2 gives no choice, and the big moment of board 9 comes first. Both do what the task asks | The owner, when playing 2 and 9 |
+| The smallest screens (320 x 568), a tall pile in the top row | A pile of ten can stand in front of the title "Tarn". No count and no pile is covered. Seen on the last board, before its last move | 018, which looks at the edges of the screen |
+| A count above a spire | Where a spire stands right in front of a taller pile, the count of the pile covers the tip of the spire (`p507`, `p410`). Both can be read | Nobody yet. A matter of taste |

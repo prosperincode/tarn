@@ -16,7 +16,7 @@ Blueprint section 6. D-012. The table in `art-direction.md`, proposal 2.
 
 ## 4. Depends on
 
-009 and 011 COMPLETE: all five shores exist and no `p9…` board is left. **Q-03 answered after seeing stills.** So: do steps 1 and 2 first, show them, set BLOCKED, and wait. If the answer is B, take the trial out and close the task as not wanted.
+011 COMPLETE: all five shores exist and no `p9…` board is left. **Q-03 answered after seeing stills.** So: do steps 1 and 2 first, show them, set BLOCKED, and wait. If the answer is B, take the trial out and close the task as not wanted.
 
 ## 5. Code (check before relying on it)
 
@@ -34,6 +34,15 @@ Blueprint section 6. D-012. The table in `art-direction.md`, proposal 2.
 6. Kotlin: hills by shore, made ahead on the drawing thread, all five at start if it takes under 30 ms, else when "Next" is shown. Nothing is made during play.
 7. Contrast of every mark (counts, rings, words, undo) on every shore and light: no worse than today's figures in `EVIDENCE.md`. If one is, reduce the lean, not the mark.
 8. `picture.json` gets the hills of all five shores and one picture for each.
+
+**Done on 25 December 2026: steps 1 and 2.** The trial is on with `LOOK.shore = 'five'`, and off as the game stands.
+
+- `lake.js` `PLACES`: the hills of shores 2 to 5. `hills()` is the old code and still makes shore 1. No hill is taller than .205, because the shader stops looking for hills at .21.
+- `art.js` `LEAN`: how far each colour leans, the same at all three moments and in both lights. `light(name, p, shore)`. The most is 15 of 255.
+- `view.js` `bank()`: 0 to 4, from the `shore` of the path entry, not from the digits of the key. Not `place()`: `kit.js` has that name already, and taking it opens the wrong boards. `keepData()` adds `shore`, but not for shore 1.
+- The shaders are unchanged, so Quartz has no higher clouds than the others, and Moss has a greener mist but not more of it. Both would need a new number in the shader.
+- The flat version (no WebGL) takes the lean but not the hills.
+- Readability at the start of one board for each shore, the same places measured on today's lake and in the trial. The counts are the same within 0.1. Empty places, middle value, first light: Moss 3.6 to 3.4, Spires 3.9 to 4.0, Quartz 4.1 to 3.9, The ring 3.9 to 3.8. Moonrise: Moss 6.6 to 6.4, Spires 6.9 the same, Quartz 7.0 to 6.8, The ring 6.9 to 6.6. **Step 7 asks for no worse than today, so after a yes the lean of the water has to be a little less.** Measured in another way than the figures in `EVIDENCE.md`, so the two cannot be compared.
 
 ## 7. States
 

@@ -61,4 +61,4 @@ Shown five finished pictures side by side, a person can tell the shores apart, a
 
 ## J. Priority and confidence
 
-1: highest. 2: high after the test, medium confidence. 4: medium. 3: a rule for choosing boards.
+1: highest. 2: high, medium confidence. 4: medium. 3: a rule for choosing boards.

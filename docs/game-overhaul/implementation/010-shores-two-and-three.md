@@ -12,11 +12,11 @@ Two more shores of chosen boards. Moss teaches a pile that waits. Spires teach l
 
 ## 3. Design to follow
 
-Blueprint section 4. D-004. `progression-level-design.md`, D. What 009 found.
+Blueprint section 4. D-004. `progression-level-design.md`, D.
 
 ## 4. Depends on
 
-009 COMPLETE with a pass. Q-02 answered (it says how many boards a shore has; ten is written below).
+008 COMPLETE. Q-02 answered (it says how many boards a shore has; ten is written below).
 
 ## 5. Code (check before relying on it)
 

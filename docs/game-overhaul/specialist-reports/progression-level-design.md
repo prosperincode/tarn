@@ -63,8 +63,8 @@ Q-02 (how many), Q-07 (test saves).
 
 ## I. Accepted when
 
-The quality checks pass for every path board and all 103 stored boards. In the test, 3 of 5 people reach board 5 in five minutes.
+The quality checks pass for every path board and all 103 stored boards.
 
 ## J. Priority and confidence
 
-Fixing pieces and the first shore: highest, confident. Five shores: high, but only after the test.
+Fixing pieces and the first shore: highest, confident. Five shores: high.

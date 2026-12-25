@@ -26,7 +26,7 @@ Flights, bob, lean, ripples from a real wave equation, beads of water, marks tha
 4. **Sums while aiming:** the number appears with the ring it belongs to, without a movement of its own.
 5. **Marks of earlier finishes:** a small flat stone just under the surface, still, bent by ripples like everything else.
 
-V2 and V3 stay as they are until the five-person test says something about them.
+V2 and V3 stay as they are until the owner says something about them.
 
 ## E. Considerations
 
