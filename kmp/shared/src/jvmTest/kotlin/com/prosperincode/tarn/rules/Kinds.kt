@@ -7,6 +7,9 @@ package com.prosperincode.tarn.rules
 object Kinds {
     /** 0 is the first. */
     fun at(n: Int): String = PATH[n].key
+
+    /** The first board of a shore, 1 to 5. */
+    fun shore(n: Int): String = PATH.first { it.shore == n }.key
     val last: String get() = PATH.last().key
     fun board(key: String): Board = PATH.first { it.key == key }.board
 

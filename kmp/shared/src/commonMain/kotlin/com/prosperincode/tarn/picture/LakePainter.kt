@@ -39,7 +39,8 @@ class LakePainter(private val stage: Stage, var light: Light) : LakePen() {
         frame.evening = e
         frame.look = lerp(LakeFrame.LOOK_DOWN, LakeFrame.LOOK_LOW, e)
         frame.time = stage.time * if (stage.quiet) 0.25f else 1f
-        light.at(hour(stage), frame.light)
+        stage.shores.copyInto(frame.shores)
+        light.at(hour(stage), frame.shores, frame.light)
         frame.clear()
         if (fade > 0) water()
         standing()

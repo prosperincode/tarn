@@ -7,7 +7,8 @@
    view.js or kit.js, or any size or colour in art.js. */
 const fs = require('fs'),
   path = require('path');
-const loaded = require('./load.js')(),
+const load = require('./load.js'),
+  loaded = load(),
   { game, outlook, seeded, Sfx, Quiet, phone, world } = loaded,
   /* each run says which kind of board it needs, and takes the first of the path that is one */
   kinds = require('./kinds.js')(loaded);
@@ -56,6 +57,8 @@ function sketch(s) {
     light = ['cSky0', 'cSky1', 'cSky2', 'cSun', 'cMist', 'cDeep', 'cMid', 'cKey', 'cAmb', 'cHill'].flatMap((k) => L[k]);
   return round({
     view: [s.hy, s.e, s.phi, s.sx, s.time],
+    /* how much of each of the five shores is in it */
+    shores: s.parts,
     light: [...light, L.glow, L.disc, L.star, L.sunY].map(round),
     shade: (s.shade || []).map((m) => m.flat()),
     under: s.under.map((m) => m.flat()),
@@ -123,6 +126,8 @@ function record(key, rate, script, { light = 'dawn', quiet = false, screen = PHO
         phase: g.state,
         /* how far the eye has come down, and the hour */
         mood: [g.mood().e, g.mood().p].map(r4),
+        /* only on the way from one shore to another */
+        ...(g.walk ? { shores: g.parts.map(r4) } : {}),
         rise: r4(g.rise),
         glow: r4(g.glowU),
         ring: r4(g.ringU),
@@ -312,32 +317,29 @@ const runs = [
   }),
 ];
 /* the finished picture and the small one in the album, as handed to the hidden lake that draws them */
-const picture = (light, stones, w, h) => {
+const picture = (light, stones, w, h, shore) => {
   let seen = null;
   world.Lake = { still: () => ({ size() {}, render: (s) => (seen = sketch(s)) }) };
-  game.art.keep({ drawImage() {}, getTransform: () => ({ a: 1 }) }, w, h, { light, stones });
-  return { ...seen, name: light, w, h, stones: stones.map((s) => [s.id, s.kind, s.s, s.dx]) };
+  game.art.keep({ drawImage() {}, getTransform: () => ({ a: 1 }) }, w, h, { light, stones, ...(shore ? { shore } : {}) });
+  return { ...seen, name: light, ...(shore ? { shore } : {}), w, h, stones: stones.map((s) => [s.id, s.kind, s.s, s.dx]) };
 };
 const cairn = (n, f) => [...Array(n)].map((_, i) => ({ id: (i * 11 + n) % 80, kind: f(i), s: r4(0.9 + ((i * 7) % 17) / 100), dx: r4((((i * 5) % 9) - 4) / 100) }));
 const kept = [
   picture('dawn', cairn(3, () => 0), 540, 675),
   picture('moon', cairn(13, (i) => (i ? 0 : 2)), 540, 675),
   picture('dawn', cairn(9, (i) => (i === 8 ? 1 : 0)), 240, 300),
+  /* one on each of the other shores */
+  ...[2, 3, 4, 5].map((n) => picture(n % 2 ? 'moon' : 'dawn', cairn(4 + n, () => 0), 240, 300, n)),
 ];
 const save = (name, data) => {
   const out = path.join(__dirname, '../data', name);
   fs.writeFileSync(out, JSON.stringify({ game: 'tarn', note: 'Made by tools/make_motion.js', ...data }));
   console.log(name, Math.round(fs.statSync(out).size / 1024) + ' KB');
 };
-/* the hills, as lake.js works them out. It is given a graphics chip that only remembers the last picture it was sent */
-let hills = null;
-const chip = new Proxy(
-    {},
-    { get: (t, k) => (k === 'texImage2D' ? (...a) => (hills = a[8]) : k === 'getProgramParameter' ? (p, q) => (q === 'LINK' ? true : 0) : k === 'LINK_STATUS' ? 'LINK' : () => ({})) },
-  ),
-  Lake = new Function('seeded', 'TAU', 'hexRgb', fs.readFileSync(path.join(__dirname, '../game/js/lake.js'), 'utf8') + ';return Lake;')(seeded, Math.PI * 2, () => [0, 0, 0]);
-const cv = { addEventListener() {}, getContext: () => chip };
-Lake.on(cv).shore(0);
+/* the hills of all five shores, as lake.js works them out */
+const hills = load.lake(seeded).ridges().map((d) => Array.from(d, r6));
 save('motion.json', { answer: ANSWER, runs: runs.map(({ pictures, ...r }) => r) });
-save('picture.json', { runs: runs.map(({ key, pictures }) => ({ key, pictures })), kept, hills: Array.from(hills, r6) });
+/* how far the colours of shores 2 to 5 lean, in the order of Light.kt */
+const leans = game.art.LEAN.slice(1).map((l) => [...['sky0', 'sky1', 'sky2', 'sun', 'mist', 'deep', 'mid', 'key', 'amb'].map((k) => l[k] || [0, 0, 0]), ...l.hill].flat());
+save('picture.json', { runs: runs.map(({ key, pictures }) => ({ key, pictures })), kept, hills, leans });
 console.log(runs.map((r) => `${r.key}: ${r.end} frames, ${r.pictures.length} pictures, ${r.sounds.length} sounds and vibrations, ends in ${r.frames.at(-1).phase}`).join('\n'));

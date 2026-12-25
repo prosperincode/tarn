@@ -25,6 +25,9 @@ class LakeFrame {
     /** See [Light] for what is where. */
     val light = FloatArray(Light.SIZE)
 
+    /** How much of each shore is in the picture, 1 in all. It chooses the hills. */
+    val shores = FloatArray(SHORES)
+
     /** Stones and pieces of spire, back to front, [SOLID] numbers each. */
     val solids = FloatArray(SOLID * MOST_SOLIDS)
     var solidCount = 0

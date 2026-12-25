@@ -48,6 +48,9 @@ class Session(
     val moves: List<Move> get() = hist
     val solved: Boolean get() = sim.solved()
 
+    /** Which of the five shores the open board is on, 1 to 5. Everything that is not on the path is on the first. */
+    val shore: Int get() = path.firstOrNull { it.key == key }?.shore ?: 1
+
     /** No move is left. The undo button warms, and nothing else happens. */
     val stuck: Boolean get() = hist.isNotEmpty() && sim.stuck()
 
@@ -168,7 +171,7 @@ class Session(
     private fun record() {
         val before = ways(key)
         if (sim.way() !in before) store.put(DONE + key, (before + sim.way()).joinToString(" "))
-        store.put(KEEP + key, Keepsake(settings.light, gather(board, deal(board, number(key)), hist)[sim.way()]).text)
+        store.put(KEEP + key, Keepsake(settings.light, gather(board, deal(board, number(key)), hist)[sim.way()], shore).text)
         if (key[0] == Kind.ENDLESS.code) store.put(FAR, max(far(), number(key)).toString())
     }
 

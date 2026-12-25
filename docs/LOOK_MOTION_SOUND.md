@@ -20,6 +20,24 @@ Each light has three moments: before the board is touched (0), nearly solved (0.
 
 **The light never rises on a board that is lost.** A move counts towards `p` once it is known that the board can still be finished from there, or after 0.5 s if there is no answer yet. "Not known" counts as "it can". When the answer is no, the light stays where the last good move left it, and goes back there if it had already moved on. Taking moves back until the board can be finished lets it go on. It always moves with the sunrise's own easing, so nothing marks the moment.
 
+### Five shores
+
+One lake, five places to stand on it. Each shore of the path has its own hills and its own lean in the light. The first shore is the lake as it always was, and so are the daily, endless and bonus boards.
+
+| Shore | Hills | Light |
+|---|---|---|
+| 1, Open water | As before | As before |
+| 2, Moss | Low and round, with a line of trees near the water | Green in the shade and in the mist |
+| 3, Spires | Steep and pointed | Cool and clear |
+| 4, Quartz | Almost none: a low, pale, far line | Paler hills, a whiter sun |
+| 5, The ring | Tall at the sides, open at the sun | Deeper gold |
+
+`PLACES` in `lake.js` holds the hills, `LEAN` in `art.js` the light, and `Hills.kt` and `Light.kt` hold both again for the app. A lean is added to the colours of all three moments and both lights alike, and is never more than 15 of 255. The clouds are the same on every shore. No hill is taller than .205 of the width, because the shader stops looking at .21.
+
+**A lean changes the hue, never the reading.** All marks are light on darker water. So sky, mist and water may never get brighter than on the first shore, and the sun, whose colour the rings have, never darker. The sun may hardly get brighter either: its path lies behind the end line. `tests/shores.js` holds the first two. The rest was measured, see `EVIDENCE.md`.
+
+A finished picture remembers its shore, and the album draws it there. A picture without one is on the first shore. The flat version and the plain Android board take the light, but keep one set of hills.
+
 Counts are near-white on a dark disc. Empty places are a ring in the colour of the light with a dark edge, so they show on bright and dark water. The number of each skip is dark on a light disc, and the last one sits on top of the pile it reaches.
 
 **Sums.** While a pile is held or picked, each place it can land shows the height of the joined pile where its count would be, in the same size, ink and disc. The sum is as strong as its ring: full for the one being aimed at, 0.68 for the others. It comes and goes with the ring and does not move or pulse. At 0.68 it is still at least 4.6 to 1 against its disc, in both lights.
@@ -36,7 +54,7 @@ Interface: panel `#22323f`, text `#fbf3e8`, accent `#f7dcb9` with `#22323f` on i
 |---|---|---|
 | `dawn` | `0.55` | How far the sunrise goes during play: `0` keeps it all for the release, `1` spends it all on the way |
 | `paint` | `0` | `1` breaks the edges up like paint |
-| `shore` | `'same'` | `'each'` gives every board its own hills. `'five'` gives each shore of the path its own hills and a lean of at most 6% in the light: a trial, only in the web game, until Q-03 is answered |
+| `shore` | `'five'` | Each shore of the path has its own hills and light. `'same'` gives all of them the first shore's. Only in the web game: the app has the five |
 
 ## Motion
 
@@ -50,6 +68,7 @@ Interface: panel `#22323f`, text `#fbf3e8`, accent `#f7dcb9` with `#22323f` on i
 | Undo, held | From 0.35 s on, one pile every 0.22 s. Each glides home in 0.22 s and lower, `0.31u`, so the next leaves as it lands. Piles still in the air from quick moves stay there, three at most: a fourth brings the oldest down at once. The piles at rest go on bobbing. With reduced motion the piles change places without gliding |
 | Ring round undo | Comes when the player goes on after the board is lost. In over 0.6 s, out over 0.3 s, evenly, and still in between. It stays until the board can be finished again, or until no move is left and undo warms instead. The same with reduced motion |
 | New board | The stones rise out of the lake, one after another |
+| Another shore | The hills and the light of one shore turn into those of the other over 0.6 s, slow at both ends, in 0.2 s while a thumb is on the lake. After a finished picture this happens while the eye comes back up. No stone rises before it is done. Another board chosen on the way goes on from where the picture is. At once with reduced motion, and when the game opens |
 | Water | Height field 112 columns wide, stepped at a fixed 60 Hz: `v = (v + laplacian · 0.32) · 0.988; h = (h + v) · 0.993`. Waves break around spires and fade before the edge. Its slope bends every reflection |
 | Marks where it touched | Fade over 1.3 s |
 | Release | 4.2 s (2.2 s reduced motion). The camera drops, the sun finishes rising and the board marks fade, all on one curve |
@@ -80,6 +99,7 @@ The undo button, its ring, hint thumb and end buttons are on the `#cv` canvas ab
 Measured on a Galaxy Note 10 Lite (see `EVIDENCE.md`). The script part of a frame takes about 2 ms, half of it the ripples.
 
 - Make nothing new while playing. Allocating the water for each board cost a late frame every time, so the arrays are kept.
+- The hills of all five shores are worked out once, before the first picture. While one shore turns into another, only the 1024 numbers that say how high the hills are go to the graphics chip, from arrays that are kept.
 - Stones are lit live. Painting them once and keeping bitmaps, as before, costs about 1.4 ms a stone every time the light moves, which with a changing dawn means a dropped frame.
 - 72, 112 and 176 columns of water were compared. 72 looks lumpy; 176 looks the same as 112 and takes about 1.5 times the script time.
 

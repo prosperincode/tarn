@@ -7,6 +7,9 @@ const HOP = { time: 0.185, long: 0.3, rise: 0.5, keep: 0.8 };
 const AIM = 1.2;
 /* a held pile follows the thumb by this part of the way, and no further than the thumb has gone after so many px */
 const PULL = { part: 0.32, far: 70 };
+/* seconds in which the hills and the light of one shore turn into those of another. A thumb on the lake hurries them, as it hurries the
+   eye on its way back up. No stone rises before they are there */
+const WALK = { time: 0.6, held: 0.2 };
 class Tarn extends Show {
   constructor(def, o) {
     super(def, o);
@@ -20,6 +23,8 @@ class Tarn extends Show {
     this.tilt = 0;
     this.come = 0;
     this.prog = 0;
+    this.parts = null; /* how much of each of the five shores is in the picture */
+    this.walk = null; /* on the way from one to another: { from, there, t } */
     this.glass = null; /* the lake from lake.js, if this device can draw one */
     this.lists = { shade: [], items: [], under: [], over: [] };
     this.res = Store.get('res', 2);
@@ -37,6 +42,13 @@ class Tarn extends Show {
     this.come = from ? 1 : 0;
     this.rise = Quiet.matches ? 1 : 0;
     this.sig = '';
+    /* to the shore of this board. At once if nothing was on screen yet, or with less motion */
+    const there = [1, 2, 3, 4, 5].map((n) => (n === this.bank() ? 1 : 0));
+    if (this.parts && this.time > 0 && !Quiet.matches && this.parts.some((v, i) => v !== there[i])) this.walk = { from: this.parts, there, t: 0 };
+    else {
+      this.parts = there;
+      this.walk = null;
+    }
   }
   /* how far the board has come, 0 to 1. The dawn follows it, and undo takes it back. Once the board is lost it stays where it was */
   goal() {
@@ -439,8 +451,15 @@ class Tarn extends Show {
       if (was >= 1) this.slopes();
     }
     this.prog += (this.goal() - this.prog) * Math.min(1, dt * 1.5);
+    if (this.walk) {
+      const w = this.walk;
+      w.t += dt / (this.holding ? WALK.held : WALK.time);
+      const q = w.t * w.t * (3 - 2 * w.t);
+      this.parts = w.t < 1 ? w.from.map((v, i) => lerp(v, w.there[i], q)) : w.there;
+      if (w.t >= 1) this.walk = null;
+    }
     if (this.come > 0) this.come = Math.max(0, this.come - dt / (this.holding ? 0.35 : 1.1));
-    else if (this.rise < 1) this.rise = Math.min(1, this.rise + dt / (this.holding ? 0.15 : 0.8));
+    else if (!this.walk && this.rise < 1) this.rise = Math.min(1, this.rise + dt / (this.holding ? 0.15 : 0.8));
     if (!this.lake && (this.state === 'hush' || (this.state === 'release' && !this.tilt))) {
       const st = (this.piles.find((p) => p.st.length === this.sim.n) || { st: [] }).st;
       if (st.length) {
@@ -520,7 +539,7 @@ class Tarn extends Show {
       L = this.piles[f.to].st.concat(f.st);
     }
     const shore = this.bank();
-    return { light: this.light, ...(shore ? { shore } : {}), stones: L.map((s) => ({ id: s.id, kind: s.kind, s: +s.s.toFixed(3), dx: +s.dx.toFixed(3) })) };
+    return { light: this.light, ...(shore > 1 ? { shore } : {}), stones: L.map((s) => ({ id: s.id, kind: s.kind, s: +s.s.toFixed(3), dx: +s.dx.toFixed(3) })) };
   }
   line() {
     const d = this.done[this.key],
@@ -566,8 +585,7 @@ class Tarn extends Show {
   paintLake() {
     const { e, p } = this.mood(),
       A = TarnArt,
-      shore = LOOK.shore === 'each' ? this.shoreOf() : this.bank(),
-      L = A.light(this.light, p, shore),
+      L = A.light(this.light, p, this.parts),
       { shade, items, under, over } = this.lists,
       H = this.H,
       W = this.W,
@@ -650,17 +668,14 @@ class Tarn extends Show {
       under,
       over,
       paint: LOOK.paint,
-      shore,
+      parts: this.parts,
     });
     this.wave.fresh = false;
   }
-  /* which of the five places this board is played at, 0 to 4. Everything that is not on the path stays at the first */
+  /* which of the five shores this board is played at, 1 to 5. Everything that is not on the path stays at the first */
   bank() {
     const e = LOOK.shore === 'five' && this.def.path.find((o) => o.key === this.key);
-    return e ? e.shore - 1 : 0;
-  }
-  shoreOf() {
-    return (this.key.charCodeAt(0) * 7 + (+this.key.slice(1) % 9973)) | 0;
+    return e ? e.shore : 1;
   }
   /* a spire is two or three pieces of the same rock */
   crag(i) {
@@ -831,7 +846,7 @@ class Tarn extends Show {
       u = this.u,
       T = this.time,
       { e, p: hour } = this.mood(),
-      L = A.light(this.light, Math.round(hour * 24) / 24),
+      L = A.light(this.light, Math.round(hour * 24) / 24, this.parts),
       up = lerp(0.12, 1, hour),
       hy = lerp(this.hy, H * A.SKY, e),
       dpr = 2;

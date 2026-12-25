@@ -7,10 +7,12 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.opengl.GLES30.*
 import android.opengl.GLUtils
+import com.prosperincode.tarn.picture.HILLS
 import com.prosperincode.tarn.picture.HILL_POINTS
 import com.prosperincode.tarn.picture.LakeFrame
 import com.prosperincode.tarn.picture.Light
-import com.prosperincode.tarn.picture.hills
+import com.prosperincode.tarn.picture.SHORES
+import com.prosperincode.tarn.picture.hillsOf
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
@@ -59,6 +61,11 @@ internal class LakeChip(private val face: Typeface) {
     private val both = FloatArray(LakeFrame.SOLID * LakeFrame.MOST_SOLIDS * 2)
     private var slopes = floats(0)
 
+    /* the hills the chip has, by how much of each shore is in them, and room for those on the way from one shore to another */
+    private val shores = FloatArray(SHORES)
+    private val between = FloatArray(HILL_POINTS * 4)
+    private val ridges = floats(HILL_POINTS * 4)
+
     var ready = false
         private set
 
@@ -83,8 +90,10 @@ internal class LakeChip(private val face: Typeface) {
         mark = Program(made[3])
 
         texture(1, GL_CLAMP_TO_EDGE, GL_LINEAR)
-        val ridges = floats(HILL_POINTS * 4).put(hills()).apply { flip() }
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, HILL_POINTS, 1, 0, GL_RGBA, GL_FLOAT, ridges)
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, HILL_POINTS, 1, 0, GL_RGBA, GL_FLOAT, null)
+        /* all five are worked out here, before the first picture */
+        shores.fill(0f)
+        check(HILLS.size == SHORES)
         texture(3, GL_CLAMP_TO_EDGE, GL_LINEAR)
         numbers()
         stillWater = texture(2, GL_CLAMP_TO_EDGE, GL_LINEAR)
@@ -111,6 +120,7 @@ internal class LakeChip(private val face: Typeface) {
 
     fun draw(f: LakeFrame) {
         glViewport(0, 0, w, h)
+        hills(f)
         water(f)
         glDisable(GL_BLEND)
         tell(scene, f)
@@ -166,6 +176,16 @@ internal class LakeChip(private val face: Typeface) {
         glBindBuffer(GL_ARRAY_BUFFER, marks.buffer)
         glBufferData(GL_ARRAY_BUFFER, n * 4, room, GL_STREAM_DRAW)
         glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, m.count)
+    }
+
+    /* only while they change. Nothing is made for it */
+    private fun hills(f: LakeFrame) {
+        if (f.shores.contentEquals(shores)) return
+        f.shores.copyInto(shores)
+        ridges.clear()
+        ridges.put(hillsOf(shores, between)).flip()
+        glActiveTexture(GL_TEXTURE1)
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, HILL_POINTS, 1, GL_RGBA, GL_FLOAT, ridges)
     }
 
     private fun water(f: LakeFrame) {

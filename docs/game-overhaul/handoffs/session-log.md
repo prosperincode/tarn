@@ -2,6 +2,18 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 25 December 2026, ninth session: 012, steps 3 to 8
+
+- **Did:** the owner answered Q-03: five shores. Each shore of the path has its own hills and its own lean in the light, on the web and in the app. One turns into the other in 0.6 s, under water, before a stone rises. A finished picture remembers its shore. Shore 1, the daily, endless and bonus boards are as before.
+- **Differs from the pictures the owner chose from, each in `DECISIONS.md`:** the clouds are the same on every shore, and the leans are a little darker in sky and water, so that nothing is harder to read.
+- **Checks:** before: 11,362 and 80. After: `node tests/run.js` 12,012 pass, `:shared:jvmTest` 82 pass, 0 failed. New: `tests/shores.js`, 650 checks. `make_motion.js`: all 12 runs move as before, only the shore is new in them. Contrast of every mark on all 40 boards of shores 2 to 5, both lights, two screen sizes: none lower than on the first shore. Looked at: all five shores in both lights in the web game and on an emulator of its own (API 35), Next to another shore, a board from the sheet, a real last move, an album with new, old and damaged pictures, saving a picture, screen off and on, less motion.
+- **Review:** a fresh reader, no Must, two Should, both mended. In `reviews/phase-reviews.md`.
+- **Not shown:** "no late frame at the change of shore". On the emulator one count had more late frames with a change of shore than without, the next, taken in turn, had as many. The numbers are in the task file. A phone has to show it, in 019.
+- **Not checked:** any real phone, browsers other than Chromium, the plain Android board on a phone without OpenGL ES 3, how it feels.
+- **Good to know:** other work on the same computer took all of its processor and memory for a while. The emulator then said that its own launcher did not respond, and the first start of the app took a minute. `settings put global hide_error_dialogs 1` and switching off Google's own apps in the emulator helped.
+- **Left on the machine:** nothing running, apart from Gradle's own daemon.
+- **Next:** 018.
+
 ## 25 December 2026, eighth session, fourth part: 012, steps 1 and 2
 
 - **Did:** a trial of five shores in the web game, behind a switch that is off, and a page with 60 pictures: five shores and one lake, both lights, start, halfway and finished. `reference/choices/4_one_lake_or_five_shores.html`, everything inside one file.

@@ -421,3 +421,20 @@ Result, for the play log: VERIFIED.
 
 **Not looked at by the reviewer:** Kotlin while it runs, an emulator, playing by drag and tap, the choice among the five last boards. Found afterwards, by running them: two Kotlin tests relied on the old last board. Both are mended.
 
+## 012, 25 December 2026
+
+**By:** a fresh reviewer, read only. It broke the code on purpose in a copy, compared every recorded number with the version before, and drew all 40 boards of shores 2 to 5 in a browser of its own.
+
+**Verdict:** no Must. The first shore is the same as before, value for value: hills, light and all 12 recorded runs. The five finished pictures side by side can be told apart in both lights, and it reads as one lake. Quartz and the first shore are the closest pair. Old and damaged pictures open.
+
+| Finding | Grade | Settled |
+|---|---|---|
+| A board opened from the sheet in the middle of another: the stones came up while the hills were still changing | Should | Mended in both versions: a stone waits for the hills on every way. Tests for it on the web and in Kotlin |
+| No web test noticed when the live lake lost its lean | Should | Mended: `tests/shores.js` compares the light the lake is given with its shore's, at rest and on the way, and looks at the flat version too |
+| The end line on Quartz was a hair weaker over the brightest water: 4.33 to 4.26, 2.87 to 2.84 | Could | Mended: the sun of Quartz is whiter, but no brighter. Measured again: no spot worse. On The ring one single dot is half a percent brighter by the moon. Left |
+| The leans stand in `Light.kt` by hand, and the test could not see an error of one step | Could | Mended: `picture.json` has them, and Kotlin compares exactly |
+| New tests asked for boards by key and by place | Could | Mended: `kinds.js` and `Kinds.kt` know the first board of a shore |
+| Comments that were not true: Moss "milky", what `walk` holds | Could | Mended |
+| The flat version paints its background anew in each frame of a change that begins in play, 36 times | Could | Left. Coming back from a finished picture it has always done so |
+
+**Not looked at by the reviewer:** an emulator or a phone, Kotlin while it runs, late frames, the flat and the plain version on a screen, how the change looks in motion.

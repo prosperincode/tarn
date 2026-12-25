@@ -6,7 +6,7 @@
 const Lake = (() => {
   const HEAD = `#version 300 es
 precision highp float;
-uniform vec2 uR,uSun,uCam;uniform float uHy,uT,uE,uPx,uGlow,uDisc,uStar,uPaint,uShore;
+uniform vec2 uR,uSun,uCam;uniform float uHy,uT,uE,uPx,uGlow,uDisc,uStar,uPaint;
 uniform vec3 cSky0,cSky1,cSky2,cSun,cMist,cDeep,cMid,cKey,cAmb,cHill[4];
 uniform sampler2D uN,uRidge,uWave;
 `;
@@ -36,7 +36,7 @@ vec3 far(vec2 q,float px,float soft){
     c+=vec3(.8,.88,1.)*step(.8,z)*smoothstep(.055*(.5+z),0.,length(k-i-o))*uStar*(.55+.25*sin(uT*.5+z*90.))*smoothstep(.1,.5,h);}
   /* high in the reflection the clouds have faded out, and no hill is taller than .21, so neither is worked out there */
   if(soft<.5||h<1.1){
-  float a=texture(uN,vec2(q.x*.30+uT*.0010+uShore,h*1.05+.13)).r,b=texture(uN,vec2(q.x*.62-uT*.0006,h*3.4+.4)).g;
+  float a=texture(uN,vec2(q.x*.30+uT*.0010,h*1.05+.13)).r,b=texture(uN,vec2(q.x*.62-uT*.0006,h*3.4+.4)).g;
   float cl=smoothstep(.47,.80,a*.74+b*.32)*smoothstep(.02,.22,h);
   c=mix(c,mix(mix(cSky1,cSky0,.35),cSun,clamp(g*1.5+.12,0.,1.)),cl*mix(.62,.20,soft)*(1.-soft*smoothstep(.5,1.1,h)));}
   /* light is added the way film takes it: the brighter the sky already is, the less it gains */
@@ -225,7 +225,7 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
   const rgb = (h) => (typeof h === 'string' ? hexRgb(h).map((v) => v / 255) : h);
   const U3 = ['Sky0', 'Sky1', 'Sky2', 'Sun', 'Mist', 'Deep', 'Mid', 'Key', 'Amb'];
 
-  /* the trial of five places on one lake: the hills of shores 2 to 5, far to near. x runs from 0 to 1, w is a slow wave and r one with sharp
+  /* five places on one lake: the hills of shores 2 to 5, far to near. The first is in open(). x runs from 0 to 1, w is a slow wave and r one with sharp
      tops, both by number and by how often they turn. No hill may be taller than .205, see FAR. wood: how tall its trees are, and how close
      they stand. The sun is at .66 */
   const swell = (v) => ((v = Math.max(0, Math.min(1, v))), v * v * (3 - 2 * v)),
@@ -272,6 +272,54 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
       ],
     },
   ];
+  /* points across the screen at which the hills are worked out */
+  const POINTS = 1024,
+    FIRST = [1, 0, 0, 0, 0];
+  function place({ seed, wood, hills }) {
+    const N = POINTS,
+      d = new Float32Array(N * 4),
+      r = seeded(seed),
+      ph = [...Array(24)].map(() => r(TAU)),
+      wave = (x) => [(k, f) => Math.sin(x * f + ph[k]), (k, f) => 1 - Math.abs(Math.sin(x * f + ph[k]))];
+    for (let i = 0; i < N; i++) d.set(hills(i / N, ...wave(i / N)).map((v) => Math.min(0.205, Math.max(0.002, v))), i * 4);
+    /* trees stand on the nearest hill, and are lower where it is low */
+    const land = d.filter((v, i) => i % 4 === 3);
+    for (let x = 0; x < 1; x += r(wood[2], wood[3])) {
+      const c = Math.min(N - 1, Math.round(x * N)),
+        h = r(wood[0], wood[1]) * Math.min(1, 0.3 + land[c] * 40) * (0.62 + 0.38 * Math.sin(x * 31 + ph[20]) * Math.sin(x * 12 + ph[21])),
+        t = r(0.0022, 0.0046) * N;
+      for (let i = Math.max(0, Math.ceil(c - t)); i < Math.min(N, c + t); i++) d[i * 4 + 3] = Math.max(d[i * 4 + 3], land[c] + h * (1 - Math.abs(i - c) / t));
+    }
+    return d;
+  }
+  /* the first shore: four ridges, and the nearest carries a line of trees */
+  function open() {
+    const N = POINTS,
+      d = new Float32Array(N * 4),
+      r = seeded(21),
+      ph = [...Array(24)].map(() => r(TAU));
+    const trees = [];
+    for (let x = 0; x < 1; x += r(0.004, 0.011)) trees.push([x, r(0.004, 0.014), r(0.0022, 0.0046)]);
+    for (let i = 0; i < N; i++) {
+      const x = i / N,
+        w = (k, f) => Math.sin(x * f + ph[k]),
+        rg = (k, f) => 1 - Math.abs(Math.sin(x * f + ph[k]));
+      d[i * 4] = 0.125 + 0.036 * w(0, 3.1) + 0.026 * rg(1, 5.3) + 0.012 * rg(2, 13) + 0.005 * w(3, 37);
+      d[i * 4 + 1] = 0.083 + 0.026 * w(4, 4.2) + 0.015 * rg(5, 8.1) + 0.006 * w(6, 23) + 0.002 * w(7, 71);
+      d[i * 4 + 2] = 0.046 + 0.018 * w(8, 5.6) + 0.007 * w(9, 13.7) + 0.0022 * w(10, 47) + 0.001 * w(11, 160);
+      const land = Math.max(0, w(12, 4.4));
+      let near = 0.01 + 0.017 * land + 0.004 * w(13, 17);
+      for (const [tx, th, tw] of trees) {
+        const q = Math.abs(x - tx) / tw;
+        if (q < 1) near = Math.max(near, 0.006 + 0.017 * land + th * (1 - q) * Math.min(1, 0.25 + 1.6 * land));
+      }
+      d[i * 4 + 3] = near;
+    }
+    return d;
+  }
+  /* the hills of all five shores, worked out once, before anything is played */
+  let made = null;
+  const ridges = () => (made ||= [open(), ...PLACES.slice(1).map(place)]);
   class Lake {
     constructor(cv) {
       this.cv = cv;
@@ -293,6 +341,7 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
       });
       this.obj = new Float32Array(16 * 160);
       this.mk = new Float32Array(12 * 260);
+      ridges();
       this.build();
     }
     prog(vs, fs) {
@@ -357,7 +406,8 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
       gl.deleteProgram(np);
       gl.generateMipmap(gl.TEXTURE_2D);
       this.tRidge = this.tex(1, gl.CLAMP_TO_EDGE, gl.LINEAR);
-      this.shoreKey = null;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, POINTS, 1, 0, gl.RGBA, gl.FLOAT, null);
+      this.shoreIs = null;
       this.tWave = this.tex(2, gl.CLAMP_TO_EDGE, gl.LINEAR);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, 1, 1, 0, gl.RG, gl.FLOAT, new Float32Array(2));
       this.waveOn = '';
@@ -380,54 +430,23 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       this.px = null;
     }
-    /* four ridges, far to near. The nearest carries a line of trees */
-    shore(seed) {
-      if (this.shoreKey === seed) return;
-      this.shoreKey = seed;
+    /* the hills for the chip. On the way from one shore to another they are between the two, and nothing new is made */
+    shore(parts) {
+      if (this.shoreIs && parts.every((v, i) => v === this.shoreIs[i])) return;
+      this.shoreIs = [...parts];
       const gl = this.gl,
-        d = PLACES[seed] ? this.place(PLACES[seed]) : this.hills(seed);
+        all = ridges(),
+        one = parts.indexOf(1);
+      let d = all[one];
+      if (!d) {
+        d = this.blend ||= new Float32Array(POINTS * 4);
+        d.fill(0);
+        parts.forEach((v, n) => {
+          if (v > 0) for (let i = 0; i < d.length; i++) d[i] += v * all[n][i];
+        });
+      }
       gl.activeTexture(gl.TEXTURE1);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, d.length / 4, 1, 0, gl.RGBA, gl.FLOAT, d);
-    }
-    place({ seed, wood, hills }) {
-      const N = 1024,
-        d = new Float32Array(N * 4),
-        r = seeded(seed),
-        ph = [...Array(24)].map(() => r(TAU)),
-        wave = (x) => [(k, f) => Math.sin(x * f + ph[k]), (k, f) => 1 - Math.abs(Math.sin(x * f + ph[k]))];
-      for (let i = 0; i < N; i++) d.set(hills(i / N, ...wave(i / N)).map((v) => Math.min(0.205, Math.max(0.002, v))), i * 4);
-      /* trees stand on the nearest hill, and are lower where it is low */
-      const land = d.filter((v, i) => i % 4 === 3);
-      for (let x = 0; x < 1; x += r(wood[2], wood[3])) {
-        const c = Math.min(N - 1, Math.round(x * N)),
-          h = r(wood[0], wood[1]) * Math.min(1, 0.3 + land[c] * 40) * (0.62 + 0.38 * Math.sin(x * 31 + ph[20]) * Math.sin(x * 12 + ph[21])),
-          t = r(0.0022, 0.0046) * N;
-        for (let i = Math.max(0, Math.ceil(c - t)); i < Math.min(N, c + t); i++) d[i * 4 + 3] = Math.max(d[i * 4 + 3], land[c] + h * (1 - Math.abs(i - c) / t));
-      }
-      return d;
-    }
-    hills(seed) {
-      const N = 1024,
-        d = new Float32Array(N * 4),
-        r = seeded(seed + 21),
-        ph = [...Array(24)].map(() => r(TAU));
-      const trees = [];
-      for (let x = 0; x < 1; x += r(0.004, 0.011)) trees.push([x, r(0.004, 0.014), r(0.0022, 0.0046)]);
-      for (let i = 0; i < N; i++) {
-        const x = i / N,
-          w = (k, f) => Math.sin(x * f + ph[k]),
-          rg = (k, f) => 1 - Math.abs(Math.sin(x * f + ph[k]));
-        d[i * 4] = 0.125 + 0.036 * w(0, 3.1) + 0.026 * rg(1, 5.3) + 0.012 * rg(2, 13) + 0.005 * w(3, 37);
-        d[i * 4 + 1] = 0.083 + 0.026 * w(4, 4.2) + 0.015 * rg(5, 8.1) + 0.006 * w(6, 23) + 0.002 * w(7, 71);
-        d[i * 4 + 2] = 0.046 + 0.018 * w(8, 5.6) + 0.007 * w(9, 13.7) + 0.0022 * w(10, 47) + 0.001 * w(11, 160);
-        let near = 0.01 + 0.017 * Math.max(0, w(12, 4.4)) + 0.004 * w(13, 17);
-        for (const [tx, th, tw] of trees) {
-          const q = Math.abs(x - tx) / tw;
-          if (q < 1) near = Math.max(near, 0.006 + 0.017 * Math.max(0, w(12, 4.4)) + th * (1 - q) * Math.min(1, 0.25 + 1.6 * Math.max(0, w(12, 4.4))));
-        }
-        d[i * 4 + 3] = near;
-      }
-      return d;
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, POINTS, 1, gl.RGBA, gl.FLOAT, d);
     }
     glyphs() {
       const ok = !document.fonts || !document.fonts.check || document.fonts.check('20px ' + FONT),
@@ -474,7 +493,6 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
       f('uDisc', L.disc);
       f('uStar', L.star);
       f('uPaint', s.paint || 0);
-      f('uShore', (s.shore || 0) * 0.137);
       for (const k of U3) if (u['c' + k]) gl.uniform3fv(u['c' + k], L['c' + k]);
       if (u.cHill) gl.uniform3fv(u.cHill, L.cHill);
       if (u.uN) gl.uniform1i(u.uN, 0);
@@ -482,10 +500,10 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
       if (u.uWave) gl.uniform1i(u.uWave, 2);
       if (u.uGlyph) gl.uniform1i(u.uGlyph, 3);
     }
-    /* s: {L, hy, e, phi, sx, time, wave:{w,h,data}|null, items, under, over} */
+    /* s: {L, hy, e, phi, sx, time, wave:{w,h,data}|null, items, under, over, parts: how much of each of the five shores} */
     render(s) {
       const gl = this.gl;
-      this.shore(s.shore || 0);
+      this.shore(s.parts || FIRST);
       this.glyphs();
       gl.activeTexture(gl.TEXTURE2);
       if (s.wave) {
@@ -571,6 +589,7 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
     }
   }
   Lake.rgb = rgb;
+  Lake.ridges = ridges;
   /* a lake on this canvas, or null if the device cannot draw one */
   Lake.on = (cv) => {
     if (Lake.off) return null;

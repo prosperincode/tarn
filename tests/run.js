@@ -6,6 +6,7 @@
    And outlook.js: what can still become of a position. And phases.js: closing and reopening the game in every phase.
    And undo.js: taking back by tap and by hold. And light.js: the light that waits when the board is lost, and the ring round undo.
    And ahead.js: the sums at each landing, that no number lies on another, and the aim near a diagonal.
+   And shores.js: five places on one lake, and the way from one to the next.
    And log.js: the play log, which holds what a player did.
    And workshop.js: the numbers by which path boards are chosen, and which boards are refused. */
 const fs = require('fs'),
@@ -76,6 +77,7 @@ require('./phases.js')(same);
 require('./undo.js')(same);
 require('./light.js')(same);
 require('./ahead.js')(same);
+require('./shores.js')(same);
 require('./log.js')(same);
 require('./workshop.js')(same);
 console.log(bad ? `${bad} of ${checks} checks FAILED` : `all ${checks} checks pass`);

@@ -121,7 +121,9 @@ class KeepsakePainter : LakePen() {
         frame.look = LakeFrame.LOOK_LOW
         frame.time = 14f
         frame.still = true
-        k.light.at(1f, frame.light)
+        frame.shores.fill(0f)
+        frame.shores[k.shore - 1] = 1f
+        k.light.at(1f, frame.shores, frame.light)
         val u = cairnSize(w, h, k.stones)
         val x = w * CAIRN_ACROSS
         val y = h * CAIRN_DOWN

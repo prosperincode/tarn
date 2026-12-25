@@ -31,6 +31,11 @@ module.exports = function load(store) {
   vm.createContext(box);
   return game().runInContext(box);
 };
+/* the lake from lake.js, for a tool or a test that wants its hills. `on` needs a canvas; see tests/shores.js for one without a screen */
+module.exports.lake = (seeded) =>
+  new Function('seeded', 'TAU', 'hexRgb', 'document', 'FONT', 'font', 'APP', fs.readFileSync(path.join(__dirname, '../game/js/lake.js'), 'utf8') + ';return Lake;')(
+    seeded, Math.PI * 2, (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), {}, '', () => '', {},
+  );
 /* read once: the tests open hundreds of pages */
 let script = null;
 const game = () => (script ||= new vm.Script(

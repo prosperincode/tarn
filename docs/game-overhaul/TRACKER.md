@@ -5,10 +5,10 @@
 | | |
 |---|---|
 | **Overall status** | IMPLEMENTING |
-| **Last changed** | 25 December 2026, end of the eighth session |
-| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, in commit `94833c6`. 008, in commit `7ff739d`. The play log mended, 009 closed, 010 and 011: in the commit "Complete the path with fifty boards". The trial of 012: in the commit after it |
-| **Next task** | Q-03, the owner. After a yes: 012 from step 3. After a no: take the trial out of `art.js`, `lake.js` and `view.js`, then 018 |
-| **Waiting for the owner** | **Q-03**: one lake, or five shores. The pictures are ready. Q-05 and Q-08 can be answered at any time. See `QUESTIONS.md` |
+| **Last changed** | 25 December 2026, end of the ninth session |
+| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, in commit `94833c6`. 008, in commit `7ff739d`. The play log mended, 009 closed, 010 and 011: in the commit "Complete the path with fifty boards". The trial of 012: in commit `f5d55a1`. 012: in the commit "Give each shore its own hills and light" |
+| **Next task** | 018, Wide screens |
+| **Waiting for the owner** | Nothing that holds up 018. Q-05 and Q-08 can be answered at any time. See `QUESTIONS.md` |
 
 ## Tasks
 
@@ -25,7 +25,7 @@
 | [009](implementation/009-five-person-test.md) | (closed: not wanted, Q-11) | none | COMPLETE | the owner, 25 December 2026 | | Web 9,538, Kotlin 80 | Changes to the play log: VERIFIED, fresh reviewer | | None |
 | [010](implementation/010-shores-two-and-three.md) | Shores two and three | 008 | COMPLETE | session of 25 December 2026, eighth | All 8 | Web 10,513, Kotlin 80; all twenty played in the web game, first and last of each shore on an emulator (API 35) | VERIFIED: a fresh reviewer found no "must" and two "should", both settled | | None |
 | [011](implementation/011-shores-four-and-five.md) | Shores four and five | 010 | COMPLETE | session of 25 December 2026, eighth | All 7 | Web 11,362, Kotlin 80; all twenty played in the web game, first and last of each shore on an emulator (API 35) | VERIFIED: a fresh reviewer found no "must" and two "should", both settled | | None |
-| [012](implementation/012-each-shore-its-own-place.md) | Each shore its own place | 011 | BLOCKED | session of 25 December 2026, eighth | 2 of 8 | Web 11,362 with the trial in place and switched off. Shore 1 equals the old code, value for value, in hills and light | none yet: the trial only | Q-03 | The owner looks at `reference/choices/4_one_lake_or_five_shores.html` and answers Q-03. Yes: steps 3 to 8. No: take the trial out |
+| [012](implementation/012-each-shore-its-own-place.md) | Each shore its own place | 011 | COMPLETE | session of 25 December 2026, ninth | All 8 | Web 12,012, Kotlin 82; shore 1 the same value for value; contrast of every mark on all 40 boards; browser and emulator (API 35). "No late frame" could not be shown on an emulator: in 019 | VERIFIED: no "must", two "should", both mended | | None |
 | [013](implementation/013-album-and-path-sheet.md) | Album and path sheet | 001, 003, 008 | READY | none | none | none | none | | See the order below |
 | [014](implementation/014-places-found.md) | Places found | 006, 008 | READY | none | none | none | none | | See the order below |
 | [015](implementation/015-touch-feedback.md) | Touch feedback | 004 | READY | none | none | none | none | | See the order below; Q-10 to complete |
@@ -37,7 +37,7 @@
 | [021](implementation/021-release-build.md) | Release build | 001 to 020, 022 | BLOCKED | none | none | none | none | Q-08 | Owner answers Q-08 and has tested the app |
 | [022](implementation/022-shore-chords.md) | Shore chords | 012, 016 | NOT_STARTED | none | none | none | none | | Wait for 016 |
 
-**Suggested order** when several are ready: 012. After it, or while it waits for Q-03: 018, 013, 014, 015, 016, 017. Then 022, 019, 020. Then the owner tests the whole app, and 021 makes it ready for the Play Store.
+**Suggested order** when several are ready: 018, 013, 014, 015, 016, 017. Then 022, 019, 020. Then the owner tests the whole app, and 021 makes it ready for the Play Store.
 
 ## What each status means
 
@@ -63,8 +63,8 @@
 
 | | Before the overhaul | Now |
 |---|---|---|
-| `node tests/run.js` | 1,253 checks pass | 11,362 pass, 1 to 3 min |
-| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 80 pass |
+| `node tests/run.js` | 1,253 checks pass | 12,012 pass, 1 to 3 min |
+| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 82 pass |
 | Path boards | 16, one a mirror of another | 50, all new |
 | New boards that begin with a taller pile | 0 of 16 | 43 of 50 |
 | Moves of the stored answers that go further than one place | 37% | 61% on the fifty |
@@ -105,6 +105,7 @@
 | 2026-12-25 | 011 | READY to COMPLETE | Ten boards with quartz and ten with the ring, played by script and looked at. The last old boards, their excuses and shore 9 are gone: the path has its 50 boards. Not checked: any real phone |
 | 2026-12-25 | 012 | NOT_STARTED to READY | 011 was the last thing it waited for |
 | 2026-12-25 | 012 | READY to BLOCKED | Steps 1 and 2 are done: a trial of five shores in the web game behind `LOOK.shore = 'five'`, and one page of pictures. It waits for Q-03 |
+| 2026-12-25 | 012 | BLOCKED to COMPLETE | The owner answered Q-03 with A, five shores. Hills, light, the change between them and the finished pictures, on the web and in the app. Not checked: any real phone, so also not "no late frame at the change of shore" |
 
 ## The first shore, played
 
@@ -199,3 +200,6 @@ By the same AI, in the same way. Nobody has felt them yet.
 | Path boards on the first shore, 2 and 9 | Board 2 gives no choice, and the big moment of board 9 comes first. Both do what the task asks | The owner, when playing 2 and 9 |
 | The smallest screens (320 x 568), a tall pile in the top row | A pile of ten can stand in front of the title "Tarn". No count and no pile is covered. Seen on the last board, before its last move | 018, which looks at the edges of the screen |
 | A count above a spire | Where a spire stands right in front of a taller pile, the count of the pile covers the tip of the spire (`p507`, `p410`). Both can be read | Nobody yet. A matter of taste |
+| The end line over the brightest water, all shores | The sun's path lies behind it. Over the brightest twentieth of the water it is 2.4 to 1 on the worst boards at first light. It was so before the five shores | 018, step 8, which decides about a shade behind the words. Measure the brightest water, not the average (R19) |
+| The app with less motion, "Next" | One frame shows the new board with the end line and its buttons still over it. Seen in a film of a slow emulator | 019, or 018 if it is seen again |
+| The flat web version | A change of shore that begins in play paints the whole background anew 36 times. Only without WebGL2 | Nobody, unless the flat version matters |

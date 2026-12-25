@@ -44,6 +44,18 @@ Blueprint section 6. D-012. The table in `art-direction.md`, proposal 2.
 - The flat version (no WebGL) takes the lean but not the hills.
 - Readability at the start of one board for each shore, the same places measured on today's lake and in the trial. The counts are the same within 0.1. Empty places, middle value, first light: Moss 3.6 to 3.4, Spires 3.9 to 4.0, Quartz 4.1 to 3.9, The ring 3.9 to 3.8. Moonrise: Moss 6.6 to 6.4, Spires 6.9 the same, Quartz 7.0 to 6.8, The ring 6.9 to 6.6. **Step 7 asks for no worse than today, so after a yes the lean of the water has to be a little less.** Measured in another way than the figures in `EVIDENCE.md`, so the two cannot be compared.
 
+**Done on 25 December 2026, after the owner's yes: steps 3 to 8**, on the web and in the app. What is now true is in `LOOK_MOTION_SOUND.md`, "Five shores". Where it differs from the steps or from the trial above:
+
+- The picture keeps five parts, one for each shore, that add up to 1. Hills and colours are the sum of the parts, and one shore alone goes through untouched. So an interrupted change goes on from what is on screen. `parts` in `view.js`, `shores` in `Stage.kt`.
+- A stone waits for the hills on every way to another shore, not only after Next.
+- The clouds are the same on every shore. In the trial they were not.
+- The hills are made once, on the drawing thread, before the first picture, all five.
+- A picture stores the number of its shore as the path has it, 2 to 5. Text in the app: `dawn:3 ...`.
+- The leans are the trial's with light taken away until nothing is harder to read (R19). `PLACES` is unchanged.
+- `picture.json` has the hills of all five, the leans and one finished picture for each.
+
+Of section 11: 1 to 3 and 5 are met. **4 was not shown.** On an emulator, `speed` build: ten changes of shore and then ten boards on the same shore had 170 late frames of 887 and 109 of 946. Taken in turn, three of each before the computer got busy again, they had 39 of 281 and 44 of 280. So there is no clear cost, but an emulator is always late now and then, and only a phone can show "none". That is in 019, step 2.
+
 ## 7. States
 
 Which shore is shown is a property of the board, never saved on its own.

@@ -25,7 +25,7 @@ Blueprint section 11. `mobile-performance.md`, proposals 1 to 4.
 ## 6. Steps
 
 1. Before using the owner's phone: ask, and check that nothing else is running on it. Install the `speed` build only.
-2. Take, with the same method as before: 5,000 frames or more over the two fullest boards, with drags, a rewind, changes of shore and `Outlook` at work; the time to open, cold, ten times, on a path board and on a saved daily.
+2. Take, with the same method as before: 5,000 frames or more over the two fullest boards, with drags, a rewind, changes of shore (012 could not show on an emulator that they cost no late frame) and `Outlook` at work; the time to open, cold, ten times, on a path board and on a saved daily.
 3. Ten minutes of play and ten of stillness: battery (`dumpsys batterystats` after a reset agreed with the owner), thermal state (`dumpsys thermalservice`), late frames in the last minute against the first.
 4. `Pacing`: the limit follows the display, 1.17 times its frame length (19.5 ms at 60 Hz, 9.8 ms at 120 Hz). A test for 60, 90 and 120 Hz. If the display itself slows down, do not count that as slowness of the picture.
 5. **Only if** ten still minutes cost more than 2.5% of the battery on the Note 10 Lite (a limit chosen for this plan, not taken from a rule) or raise a thermal warning: after 20 s without a touch, and with no flight, spring or ripple alive, ask for 30 frames a second. Full rate from the first touch on. If the change of rate can be seen, take it out again.

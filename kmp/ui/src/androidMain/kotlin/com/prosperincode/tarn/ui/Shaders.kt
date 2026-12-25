@@ -18,7 +18,7 @@ o=vec4(.5+.62*fbm(u,4.,1.),.5+.62*fbm(u,8.,7.),.5+.8*fbm(u,64.,3.),d);}"""
 
     const val SCENE = """#version 300 es
 precision highp float;
-uniform vec2 uR,uSun,uCam;uniform float uHy,uT,uE,uPx,uGlow,uDisc,uStar,uPaint,uShore;
+uniform vec2 uR,uSun,uCam;uniform float uHy,uT,uE,uPx,uGlow,uDisc,uStar,uPaint;
 uniform vec3 cSky0,cSky1,cSky2,cSun,cMist,cDeep,cMid,cKey,cAmb,cHill[4];
 uniform sampler2D uN,uRidge,uWave;
 
@@ -31,7 +31,7 @@ vec3 far(vec2 q,float px,float soft){
     c+=vec3(.8,.88,1.)*step(.8,z)*smoothstep(.055*(.5+z),0.,length(k-i-o))*uStar*(.55+.25*sin(uT*.5+z*90.))*smoothstep(.1,.5,h);}
   /* high in the reflection the clouds have faded out, and no hill is taller than .21, so neither is worked out there */
   if(soft<.5||h<1.1){
-  float a=texture(uN,vec2(q.x*.30+uT*.0010+uShore,h*1.05+.13)).r,b=texture(uN,vec2(q.x*.62-uT*.0006,h*3.4+.4)).g;
+  float a=texture(uN,vec2(q.x*.30+uT*.0010,h*1.05+.13)).r,b=texture(uN,vec2(q.x*.62-uT*.0006,h*3.4+.4)).g;
   float cl=smoothstep(.47,.80,a*.74+b*.32)*smoothstep(.02,.22,h);
   c=mix(c,mix(mix(cSky1,cSky0,.35),cSun,clamp(g*1.5+.12,0.,1.)),cl*mix(.62,.20,soft)*(1.-soft*smoothstep(.5,1.1,h)));}
   /* light is added the way film takes it: the brighter the sky already is, the less it gains */
@@ -95,7 +95,7 @@ void main(){
 
     const val SOLID_CORNERS = """#version 300 es
 precision highp float;
-uniform vec2 uR,uSun,uCam;uniform float uHy,uT,uE,uPx,uGlow,uDisc,uStar,uPaint,uShore;
+uniform vec2 uR,uSun,uCam;uniform float uHy,uT,uE,uPx,uGlow,uDisc,uStar,uPaint;
 uniform vec3 cSky0,cSky1,cSky2,cSun,cMist,cDeep,cMid,cKey,cAmb,cHill[4];
 uniform sampler2D uN,uRidge,uWave;
 layout(location=0) in vec4 a0;layout(location=1) in vec4 a1;layout(location=2) in vec4 a2;layout(location=3) in vec4 a3;
@@ -120,7 +120,7 @@ void main(){if(a1.y>.5&&(a1.y<1.5||a1.y>2.5))for(int i=0;i<10;i++)vF[i]=plane(i,
 
     const val SOLID = """#version 300 es
 precision highp float;
-uniform vec2 uR,uSun,uCam;uniform float uHy,uT,uE,uPx,uGlow,uDisc,uStar,uPaint,uShore;
+uniform vec2 uR,uSun,uCam;uniform float uHy,uT,uE,uPx,uGlow,uDisc,uStar,uPaint;
 uniform vec3 cSky0,cSky1,cSky2,cSun,cMist,cDeep,cMid,cKey,cAmb,cHill[4];
 uniform sampler2D uN,uRidge,uWave;
 
@@ -133,7 +133,7 @@ vec3 far(vec2 q,float px,float soft){
     c+=vec3(.8,.88,1.)*step(.8,z)*smoothstep(.055*(.5+z),0.,length(k-i-o))*uStar*(.55+.25*sin(uT*.5+z*90.))*smoothstep(.1,.5,h);}
   /* high in the reflection the clouds have faded out, and no hill is taller than .21, so neither is worked out there */
   if(soft<.5||h<1.1){
-  float a=texture(uN,vec2(q.x*.30+uT*.0010+uShore,h*1.05+.13)).r,b=texture(uN,vec2(q.x*.62-uT*.0006,h*3.4+.4)).g;
+  float a=texture(uN,vec2(q.x*.30+uT*.0010,h*1.05+.13)).r,b=texture(uN,vec2(q.x*.62-uT*.0006,h*3.4+.4)).g;
   float cl=smoothstep(.47,.80,a*.74+b*.32)*smoothstep(.02,.22,h);
   c=mix(c,mix(mix(cSky1,cSky0,.35),cSun,clamp(g*1.5+.12,0.,1.)),cl*mix(.62,.20,soft)*(1.-soft*smoothstep(.5,1.1,h)));}
   /* light is added the way film takes it: the brighter the sky already is, the less it gains */
@@ -232,7 +232,7 @@ void main(){
 
     const val MARK_CORNERS = """#version 300 es
 precision highp float;
-uniform vec2 uR,uSun,uCam;uniform float uHy,uT,uE,uPx,uGlow,uDisc,uStar,uPaint,uShore;
+uniform vec2 uR,uSun,uCam;uniform float uHy,uT,uE,uPx,uGlow,uDisc,uStar,uPaint;
 uniform vec3 cSky0,cSky1,cSky2,cSun,cMist,cDeep,cMid,cKey,cAmb,cHill[4];
 uniform sampler2D uN,uRidge,uWave;
 layout(location=0) in vec4 a0;layout(location=1) in vec4 a1;layout(location=2) in vec4 a2;out vec2 vP;flat out vec4 v0,v1,v2;
@@ -241,7 +241,7 @@ void main(){vec2 k=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;ve
 
     const val MARK = """#version 300 es
 precision highp float;
-uniform vec2 uR,uSun,uCam;uniform float uHy,uT,uE,uPx,uGlow,uDisc,uStar,uPaint,uShore;
+uniform vec2 uR,uSun,uCam;uniform float uHy,uT,uE,uPx,uGlow,uDisc,uStar,uPaint;
 uniform vec3 cSky0,cSky1,cSky2,cSun,cMist,cDeep,cMid,cKey,cAmb,cHill[4];
 uniform sampler2D uN,uRidge,uWave;
 uniform sampler2D uGlyph;in vec2 vP;flat in vec4 v0,v1,v2;out vec4 o;

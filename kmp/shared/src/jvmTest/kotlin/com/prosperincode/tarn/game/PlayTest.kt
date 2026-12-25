@@ -471,7 +471,51 @@ class PlayTest {
         s.finish(Kinds.rich)
         assertEquals(Light.DAWN, s.keepsake(Kinds.rich)!!.light, "the latest finish is the one that is kept")
         assertEquals(Light.MOON, s.keepsake("e3")!!.light, "and the others stay as they were")
+        /* and where: the second shore, the last, and the first for everything else */
+        for ((key, shore) in listOf(Kinds.shore(2) to 2, Kinds.last to 5, Kinds.at(0) to 1, "d20270104" to 1, "e3" to 1, "b2" to 1)) {
+            s.finish(key)
+            assertEquals(shore, s.shore, key)
+            assertEquals(shore, Session(store).keepsake(key)!!.shore, key)
+            assertEquals(if (shore == 1) "dawn" else "dawn:$shore", store.map.getValue("keep.$key").substringBefore(' '), key)
+        }
+        /* a picture from before there were five shores, and damaged ones: only the shore is lost */
+        assertEquals(1, Keepsake.read("moon 1:0:1000:0")!!.shore)
+        assertEquals(4, Keepsake.read("moon:4 1:0:1000:0")!!.shore)
+        for (odd in listOf("moon:0", "moon:6", "moon:", "moon:x", "moon:-2", "moon:2:3")) Keepsake.read("$odd 1:0:1000:0")!!.let {
+            assertEquals(1 to Light.MOON, it.shore to it.light, odd)
+            assertEquals(1, it.stones.size)
+        }
         for (bad in listOf("", "dawn", "dawn x", "dawn 1:0:1000", "dawn 1:9:1000:0", "dawn -1:0:1000:0", "dawn 1:0:0:0")) assertNull(Keepsake.read(bad), "'$bad'")
+    }
+
+    @Test
+    fun theLakeGoesFromOneShoreToTheNext() {
+        fun only(n: Int) = List(5) { if (it == n - 1) 1f else 0f }
+        val s = Session(MapStore()).apply { start(Kinds.shore(3)) }
+        val t = Stage(s).apply { resize(390f, 844f, 74f, 24f) }
+        assertEquals(only(3), t.shores.toList(), "a board that was left open is on its shore at once")
+        t.tick(1 / 60f)
+        t.start(Kinds.shore(4))
+        assertEquals(only(3), t.shores.toList(), "nothing jumps")
+        repeat(12) { t.tick(1 / 60f) }
+        val now = t.shores.toList()
+        assertTrue(now[2] in 0.1f..0.9f && abs(now.sum() - 1) < 1e-6f, "$now")
+        t.start(Kinds.shore(5))
+        assertEquals(now, t.shores.toList(), "another board on the way: it goes on from where it is")
+        repeat(25) {
+            t.tick(1 / 60f)
+            assertEquals(0f, t.rise, "no stone rises before the hills are there")
+        }
+        repeat(12) { t.tick(1 / 60f) }
+        assertEquals(only(5), t.shores.toList())
+        repeat(60) { t.tick(1 / 60f) }
+        assertEquals(1f, t.rise, "then they do")
+        t.start("d20270104")
+        repeat(37) { t.tick(1 / 60f) }
+        assertEquals(only(1), t.shores.toList(), "a daily board is on the first")
+        t.quiet = true
+        t.start(Kinds.shore(2))
+        assertEquals(only(2), t.shores.toList(), "with less motion it changes at once")
     }
 
     @Test

@@ -204,3 +204,13 @@ A trial script outside the project made 150 boards by the rules in the blueprint
 - **What works then:** build the board backwards from the finished cairn, so that it can surely be finished. Then change a few of the last cuts or move a spire, and keep what is no worse. The measure is how near each piece is to changing 10% of the positions, plus whether the cairn could stand somewhere else.
 - **Twelve stones with spire, quartz and ring:** still rare, about 40 in 35 minutes of one process. Ten piles instead of twelve make a spire matter more and keep the number of positions small (590 on the last board).
 - **"Is the ring worth asking for":** compare the chance of a random player to build a cairn at all with the chance to build it in the ring. On the last board 2.1% and 0.4%.
+
+## R19. How the light of the five shores was measured (task 012)
+
+25 December 2026, by script, in the web game. No outside source.
+
+- **How:** each board is drawn twice with everything in the same place, once with the light and hills of the first shore and once with its own. The picture is read back, and each mark is compared with the water round it. So a difference is the lean and nothing else.
+- **The trial was worse in places:** on Quartz the title went from 4.64 to 4.01 and the end line from 4.21 to 3.74, on Moss everything lost 1 to 3%.
+- **What helped was one rule:** choose the hue, then take light away until sky, mist and water are no brighter than on the first shore at any of the three moments in either light. The look hardly changed.
+- **An average hides glints.** Over the average of the water the end line on Quartz was better than before, over the brightest dots 1 to 2% worse, because its sun was 5% brighter and its path lies behind the words. The reviewer found it. A sun of the same brightness and another hue mended it.
+- **For 018:** the end line over the brightest twentieth of the water is 2.4 to 1 on the worst boards at first light, on every shore and also before 012. Measure it that way when the shade behind the words is decided.

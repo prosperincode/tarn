@@ -31,7 +31,7 @@ Blueprint sections 6, 7 and 12. D-013. `art-direction.md` proposal 4, `ui-ux.md`
 5. Touch: the board's box takes touches as now. Outside it nothing happens.
 6. Low windows (sideways, under 480 dp high): the board is limited by height already. Check that undo and the end buttons do not cover it. If they do, put them at the right side when the window is wider than high.
 7. Sheets keep their width of 520 dp, centred, with the lake to be seen beside them.
-8. **End line:** measure its contrast over the finished pictures of all path boards in both lights. If the lowest is under 4.5, put a soft dark shade behind the words, in the picture's own dark tone, no box and no edge. If it is 4.5 or more, change nothing and write the numbers down.
+8. **End line:** measure its contrast over the finished pictures of all path boards in both lights. If the lowest is under 4.5, put a soft dark shade behind the words, in the picture's own dark tone, no box and no edge. If it is 4.5 or more, change nothing and write the numbers down. (From 012: an average over the water hides the glints of the sun behind the words. See R19 for how to measure and for the first numbers.)
 9. On phones nothing may change: `picture.json` stays the same.
 
 ## 7. States

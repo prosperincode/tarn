@@ -102,6 +102,23 @@ Contrast against the water beside it, middle value across all pieces of that kin
 
 Single dark stones can still sit close to the water's brightness, as before. Their pale edge and reflection carry them. In greyscale and simulated colour blindness, piles, counts, spires, quartz, rings and reachable landings still differ by shape or number.
 
+### Readability on the five shores, 25 December 2026
+
+Every mark on all 40 boards of shores 2 to 5, once on its own shore and once, in the same place, on the first shore's lake: at the start, with one pile left, and on the finished picture. Both lights, 390 × 844, and at the start 320 × 568 too. On a computer, in the web game, by script. This is another way of measuring than the table above, so the two cannot be compared.
+
+**No mark is harder to read than on the first shore**, in the middle value or the lowest: empty places, rings, counts, sums, skip numbers, undo and its ring, the title, the end line and its buttons. At the start of a board, first shore's lake to own shore:
+
+| | Moss | Spires | Quartz | The ring |
+|---|---|---|---|---|
+| Empty place, first light | 3.75 to 3.84 | 3.55 to 3.65 | 3.74 to 3.99 | 3.83 to 3.88 |
+| Empty place, moonrise | 7.11 to 7.26 | 6.94 to 7.11 | 6.94 to 7.43 | 7.24 to 7.46 |
+| Title, first light | 4.64 to 4.74 | 4.64 to 4.79 | 4.64 to 4.72 | 4.64 to 4.71 |
+| End line, first light, over the average of the water behind it | 5.46 to 5.54 | 5.19 to 5.26 | 5.20 to 5.25 | 4.93 to 4.97 |
+
+- **The end line over the brightest water.** The sun's path lies behind the end line, and there it is far less clear, on every shore and also before: over the brightest twentieth of the water 2.4 to 1 on the worst boards at first light, over the brightest glint 1.7. The five shores do not make that worse, apart from the single brightest dot by the moon on a few boards of The ring, by half a percent. Making it better is part of 018.
+- **Pieces, which are not marks:** stones 1.79 to 1.84 (Moss), 1.95 to 1.96 (Spires), 2.01 to 2.01 (Quartz) and 1.78 to 1.79 (The ring) at first light. The dark spires lose 1% there: 1.80 to 1.78, 1.66 to 1.64, 2.92 to 2.89. On the smallest screen so do the stones on Quartz: 1.88 to 1.86.
+- **Time:** the five sets of hills together take 6 to 23 ms in Chromium on this computer, once.
+
 ### Flashing
 
 Every second frame of a whole board and its release, in both lights. The whole screen's brightness never moved by more than 0.6% of full white between two of them (2.0% before). The share of the screen going light-dark-light three times in one second was at most 2.3%, all of it ripples and moving stones (3.1% before). The common limit is 25%.

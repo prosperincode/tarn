@@ -3,8 +3,9 @@ package com.prosperincode.tarn.picture
 /**
  * The colours of the lake, from `LIGHTS` in art.js. A light is three moments: before the board is touched (0), nearly solved
  * (0.55), and the sun or moon up (1). Everything in the picture takes its colour from here, so it always agrees on the hour.
+ * Each shore of the path but the first leans a little to colours of its own.
  */
-enum class Light(val title: String, private vararg val moments: FloatArray) {
+enum class Light(val title: String, vararg moments: FloatArray) {
     DAWN(
         "First light",
         moment(0x4D6283, 0xA59FB8, 0xE6BDA8, 0xFFD3A4, 0xD8C0BF, 0x22384C, 0x7089A0, 0xC9B4BD, 0x93A5C2,
@@ -27,14 +28,22 @@ enum class Light(val title: String, private vararg val moments: FloatArray) {
     /** Its name in what is saved. */
     val id = name.lowercase()
 
-    /** Blends the moments either side of [hour], 0 to 1, into [out]. */
-    fun at(hour: Float, out: FloatArray) {
+    /* the three moments as they are on each shore */
+    private val places = Array(SHORES) { shore -> Array(moments.size) { moments[it].leaning(shore) } }
+
+    /** Blends the moments either side of [hour], 0 to 1, into [out]. [shores] says how much of each shore is in the picture, 1 in all. */
+    fun at(hour: Float, shores: FloatArray, out: FloatArray) {
         val p = hour.coerceIn(0f, 1f)
         val late = p >= NEARLY
-        val a = moments[if (late) 1 else 0]
-        val b = moments[if (late) 2 else 1]
         val t = if (late) (p - NEARLY) / (1 - NEARLY) else p / NEARLY
-        for (i in out.indices) out[i] = a[i] + (b[i] - a[i]) * t
+        out.fill(0f)
+        for (n in 0 until SHORES) {
+            val part = shores[n]
+            if (part <= 0f) continue
+            val a = places[n][if (late) 1 else 0]
+            val b = places[n][if (late) 2 else 1]
+            for (i in out.indices) out[i] += part * (a[i] + (b[i] - a[i]) * t)
+        }
     }
 
     companion object {
@@ -65,6 +74,25 @@ enum class Light(val title: String, private vararg val moments: FloatArray) {
         const val SIZE = 43
     }
 }
+
+/* how far each colour leans on shores 2 to 5, in steps of 255: `LEAN` in art.js, where the rules for these numbers are. The nine colours in
+   the order of Light, then the hills, far to near */
+internal val LEAN = arrayOf(
+    /* Moss: green in the shade and in the mist */
+    floatArrayOf(-6f, 0f, -5f, -8f, 0f, -7f, -5f, 0f, -2f, 0f, 0f, 0f, -9f, 1f, -5f, -7f, 0f, -7f, -8f, 0f, -8f, 0f, 0f, 0f, -3f, 3f, -3f,
+        -8f, 2f, -8f, -11f, 4f, -15f, -14f, 4f, -15f, -11f, 3f, -15f),
+    /* Spires: cool and clear */
+    floatArrayOf(-10f, -2f, 8f, -15f, -2f, 10f, -15f, -2f, 14f, -4f, 2f, 14f, -15f, -4f, 10f, 0f, 0f, 0f, -8f, 0f, 6f, 0f, 0f, 0f, -6f, 0f, 6f,
+        -14f, -4f, 8f, -14f, -5f, 6f, -10f, -5f, 4f, -6f, -4f, 2f),
+    /* Quartz: pale hills, a whiter sun, but no brighter one: its path lies behind the end line */
+    floatArrayOf(-1f, -1f, -5f, -5f, -1f, -3f, -12f, 0f, 3f, -5f, 1f, 13f, -10f, 0f, 1f, -1f, -1f, -1f, -3f, -1f, -3f, -6f, 1f, 9f, 0f, 0f, 0f,
+        14f, 15f, 12f, 14f, 15f, 12f, 12f, 14f, 10f, 8f, 10f, 8f),
+    /* The ring: the deepest gold */
+    floatArrayOf(6f, -2f, -10f, 11f, -4f, -15f, 8f, -3f, -15f, 7f, 1f, -8f, 9f, -3f, -15f, 0f, 0f, 0f, 5f, -1f, -9f, 6f, -2f, -12f, 0f, 0f, 0f,
+        11f, -3f, -15f, 12f, -3f, -12f, 10f, -3f, -10f, 6f, -3f, -8f),
+)
+
+private fun FloatArray.leaning(shore: Int) = if (shore == 0) this else copyOf().also { for (i in 0 until Light.GLOW) it[i] = (it[i] + LEAN[shore - 1][i] / 255).coerceIn(0f, 1f) }
 
 /* nine colours, four hills, then glow, disc, stars and the sun's height */
 private fun moment(vararg v: Number) = FloatArray(Light.SIZE).also { out ->

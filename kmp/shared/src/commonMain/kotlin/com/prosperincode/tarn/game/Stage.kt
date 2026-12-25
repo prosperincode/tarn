@@ -1,5 +1,6 @@
 package com.prosperincode.tarn.game
 
+import com.prosperincode.tarn.picture.SHORES
 import com.prosperincode.tarn.rules.Board.Companion.NONE
 import com.prosperincode.tarn.rules.Move
 import com.prosperincode.tarn.sound.Score
@@ -139,6 +140,14 @@ class Stage(val session: Session, senses: Senses = Silence, oracle: Oracle = Ora
     var come = 0f
         private set
 
+    /** How much of each shore is in the picture, 1 in all. On the way from one to another there is something of both. */
+    val shores = FloatArray(SHORES)
+    private val left = FloatArray(SHORES)
+
+    /** How far the picture has come from the shore it [left] to that of the open board, 0 to 1, and which one that is, from 0. */
+    private var walk = 1f
+    private var there = 0
+
     /** How far the picture is from the board, 0, to the finished cairn, 1. The hour, the eye and the cairn all follow this one number. */
     val evening: Float
         get() = max(if (phase == Phase.KEEP) 1f else if (phase == Phase.RELEASE) tilt else 0f, come * come * (3 - 2 * come))
@@ -209,11 +218,24 @@ class Stage(val session: Session, senses: Senses = Silence, oracle: Oracle = Ora
         idle = 0f
         rise = if (quiet || back) 1f else 0f
         ring = 0f
+        /* to the shore of this board. At once if nothing was on screen yet, or with less motion */
+        shores.copyInto(left)
+        there = session.shore - 1
+        walk = if (time > 0 && !quiet && shores[there] != 1f) 0f else 1f
+        ashore()
         hope.open(time)
         progress = goal()
         if (::at.isInitialized) resize(at.w, at.h, at.top, at.foot) else settlePiles(false)
         turn++
         if (!back) score.board()
+    }
+
+    private fun ashore() {
+        val q = walk * walk * (3 - 2 * walk)
+        for (n in shores.indices) {
+            val part = if (n == there) 1f else 0f
+            shores[n] = if (walk < 1) left[n] + (part - left[n]) * q else part
+        }
     }
 
     private fun goal(): Float = hope.lit(time) / max(1f, session.board.stones.count { it > 0 } - 1f)
@@ -494,8 +516,13 @@ class Stage(val session: Session, senses: Senses = Silence, oracle: Oracle = Ora
         fall(dt)
         water.tick(dt)
         progress += (goal() - progress) * min(1f, dt * 1.5f)
+        if (walk < 1) {
+            /* a thumb hurries it. No stone rises before it is there */
+            walk = min(1f, walk + dt / if (touching) 0.2f else 0.6f)
+            ashore()
+        }
         if (come > 0) come = max(0f, come - dt / if (touching) 0.35f else 1.1f)
-        else if (rise < 1) rise = min(1f, rise + dt / if (touching) 0.15f else 0.8f)
+        else if (walk >= 1 && rise < 1) rise = min(1f, rise + dt / if (touching) 0.15f else 0.8f)
         if (phase == Phase.RELEASE) release()
         rewind(dt)
         /* a finished board waits while undo is pressed, so whoever pressed it in time gets the move back */

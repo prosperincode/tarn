@@ -4,7 +4,10 @@ import com.prosperincode.tarn.picture.KeepsakePainter
 import com.prosperincode.tarn.picture.LakeFrame
 import com.prosperincode.tarn.picture.LakePainter
 import com.prosperincode.tarn.picture.Light
-import com.prosperincode.tarn.picture.hills
+import com.prosperincode.tarn.picture.HILLS
+import com.prosperincode.tarn.picture.LEAN
+import com.prosperincode.tarn.picture.SHORES
+import com.prosperincode.tarn.picture.hillsOf
 import com.prosperincode.tarn.rules.Outlook
 import com.prosperincode.tarn.rules.board
 import com.prosperincode.tarn.sound.Note
@@ -142,7 +145,9 @@ class MotionTest {
         for (want in drawn.list("kept").map { it.jsonObject }) {
             val light = Light.named(want.getValue("name").jsonPrimitive.content)
             val stones = want.list("stones").map { s -> s.floats().let { Stone(it[0].toInt(), Kind.entries[it[1].toInt()], it[2], it[3]) } }
-            val kept = Keepsake.read(Keepsake(light, stones).text)!!
+            val shore = want["shore"]?.jsonPrimitive?.int ?: 1
+            val kept = Keepsake.read(Keepsake(light, stones, shore).text)!!
+            assertEquals(shore, kept.shore)
             val frame = LakeFrame().also { KeepsakePainter().paint(kept, want.num("w"), want.num("h"), it) }
             compare("picture of ${stones.size}", frame, want)
         }
@@ -150,10 +155,22 @@ class MotionTest {
 
     @Test
     fun theHillsAreTheSame() {
-        val got = hills()
-        drawn.list("hills").forEachIndexed { i, v -> near("hills", v.jsonPrimitive.float, got[i], 2e-6f) { "point $i" } }
-        assertEquals(drawn.list("hills").size, got.size)
+        val want = drawn.list("hills").map { it.floats() }
+        assertEquals(SHORES, want.size)
+        assertEquals(SHORES, HILLS.size)
+        for ((n, hills) in want.withIndex()) {
+            hills.forEachIndexed { i, v -> near("hills", v, HILLS[n][i], 2e-6f) { "shore ${n + 1}, point $i" } }
+            assertEquals(hills.size, HILLS[n].size)
+        }
+        val room = FloatArray(HILLS[0].size)
+        assertTrue(hillsOf(floatArrayOf(0f, 0f, 1f, 0f, 0f), room) === HILLS[2], "one shore alone is not worked out again")
+        val half = hillsOf(floatArrayOf(0.25f, 0f, 0.75f, 0f, 0f), room)
+        for (i in half.indices) near("hills", want[0][i] * 0.25f + want[2][i] * 0.75f, half[i], 2e-6f) { "between, point $i" }
     }
+
+    /** The table is written twice, by hand. The pictures would forgive a step of 255, this does not. */
+    @Test
+    fun theLeansAreTheSame() = assertEquals(drawn.list("leans").map { it.floats().toList() }, LEAN.map { it.toList() })
 
     private fun compare(at: String, p: LakeFrame, want: JsonObject) {
         val (horizon, evening, look, sun, time) = want.getValue("view").floats()
@@ -162,6 +179,7 @@ class MotionTest {
         near("evening", evening, p.evening, 1e-3f) { at }
         near("look", look, p.look, 1e-3f) { at }
         assertEquals(sun, LakeFrame.SUN_ACROSS)
+        shores(at, want.getValue("shores").floats(), p.shores)
         /* the web game rounds its colours to whole steps of 255 */
         want.getValue("light").floats().forEachIndexed { i, v -> near("light", v, p.light[i], 0.005f) { "$at light $i" } }
         for ((k, marks) in listOf("shade" to p.shade, "under" to p.under, "over" to p.over)) {
@@ -177,7 +195,14 @@ class MotionTest {
         }
     }
 
+    private fun shores(at: String, want: List<Float>, got: FloatArray) {
+        assertEquals(want.size, got.size)
+        want.forEachIndexed { n, v -> near("shores", v, got[n], 1e-3f) { "$at shore ${n + 1}" } }
+    }
+
     private fun compare(at: String, stage: Stage, want: JsonObject) {
+        /* written down only on the way from one to another */
+        shores(at, want["shores"]?.floats() ?: List(SHORES) { if (it == stage.session.shore - 1) 1f else 0f }, stage.shores)
         assertEquals(want.getValue("phase").jsonPrimitive.content, stage.phase.name.lowercase(), at)
         near("rise", want.num("rise"), stage.rise, 1e-3f) { at }
         val (evening, hour) = want.getValue("mood").floats()

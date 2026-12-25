@@ -29,6 +29,7 @@ import com.prosperincode.tarn.picture.LakeFrame
 import com.prosperincode.tarn.picture.LakePen
 import com.prosperincode.tarn.picture.Light
 import com.prosperincode.tarn.picture.Numbers
+import com.prosperincode.tarn.picture.SHORES
 import com.prosperincode.tarn.rules.Board.Companion.NONE
 import kotlin.math.PI
 import kotlin.math.cos
@@ -58,7 +59,10 @@ internal class BoardPicture(private val stage: Stage, light: Light, private val 
     private val numbers = Numbers(stage, TALL, 0.2f)
     private val y0 = u * 0.1f
     private val pebbles = PlainStones(u, d)
-    private val evening = PlainEvening(light, at.w * d, at.h * d)
+    private val evening = PlainEvening(light, stage.session.shore, at.w * d, at.h * d)
+
+    /* the picture of the board before this one, on its way out. It keeps the light of its own shore */
+    private val before = PlainEvening(light, stage.shores.indices.maxBy { stage.shores[it] } + 1, at.w * d, at.h * d)
 
     /** How strongly everything but the finished cairn still shows. */
     private var fade = 1f
@@ -85,7 +89,7 @@ internal class BoardPicture(private val stage: Stage, light: Light, private val 
         val sim = stage.session.sim
         val e = stage.evening
         fade = 1 - (e * 3).coerceIn(0f, 1f)
-        with(evening) { draw(e) }
+        with(if (stage.come > 0) before else evening) { draw(e) }
         for (i in 0 until sim.size) if (stage.piles[i].stones.isEmpty() && i !in board.rock) hoop(x(i), y(i) + y0, u * 0.11f, 0.86f, false)
         if (board.ring != NONE) {
             hoop(x(board.ring), y(board.ring) + y0, u * 0.54f, 0.95f, false)
@@ -260,8 +264,8 @@ private class PlainStones(private val u: Float, private val d: Float) {
 }
 
 /** The finished picture's sky, sun and water in plain shapes, [w] by [h] pixels. */
-private class PlainEvening(light: Light, private val w: Float, private val h: Float) {
-    private val hues = FloatArray(Light.SIZE).also { light.at(1f, it) }
+private class PlainEvening(light: Light, shore: Int, private val w: Float, private val h: Float) {
+    private val hues = FloatArray(Light.SIZE).also { light.at(1f, FloatArray(SHORES) { n -> if (n == shore - 1) 1f else 0f }, it) }
     private fun hue(at: Int) = Color(hues[at], hues[at + 1], hues[at + 2])
     private val horizon = h * LakePen.SKY
     private val sky = Brush.verticalGradient(0f to hue(Light.SKY0), 0.58f to hue(Light.SKY1), 1f to hue(Light.SKY2), endY = horizon)
@@ -281,7 +285,7 @@ private class PlainEvening(light: Light, private val w: Float, private val h: Fl
 
 /** A finished picture in plain shapes, for a phone that cannot draw the lake. */
 internal class PlainPicture(keepsake: Keepsake, w: Float, h: Float, density: Float) {
-    private val evening = PlainEvening(keepsake.light, w, h)
+    private val evening = PlainEvening(keepsake.light, keepsake.shore, w, h)
     private val u = LakePen.cairnSize(w, h, keepsake.stones)
     private val pebbles = PlainStones(u, density * w / 540)
     private val stones = keepsake.stones

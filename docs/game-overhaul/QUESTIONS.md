@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Q-01 | BLOCKING | 005 | **Answered 24 December 2026: A** |
 | Q-02 | BLOCKING | 010, 011 | **Answered 25 December 2026: A, 50 boards** |
-| Q-03 | BLOCKING | 012, after its step 2 | Open |
+| Q-03 | | 012 | **Answered 25 December 2026: A, five shores** |
 | Q-04 | BLOCKING | 016, after its first part (and 022) | Open |
 | Q-05 | BLOCKING | 020 | Open |
 | Q-06 | NON_BLOCKING | 001 | Open. The default, A, is built. B would now be a small change |
@@ -37,7 +37,7 @@ A makes the game gentler and easier. C keeps it stern. **Answer (24 December 202
 
 The pictures are ready: open `reference/choices/4_one_lake_or_five_shores.html` in a browser. Two switches change between five shores and one lake, and between the two lights.
 
-**A. Five shores (recommended).** B. One lake for all, as you chose before: calmer, but fifty boards on one view. C. Five shores, but with something changed (say which shore and what). **Answer:**
+**A. Five shores (recommended).** B. One lake for all, as you chose before: calmer, but fifty boards on one view. C. Five shores, but with something changed (say which shore and what). **Answer: A, 25 December 2026.** Shore 1 stays as it is, and the others lean a little less on the water than in the pictures.
 
 ## Q-04. Can you listen for twenty minutes?
 

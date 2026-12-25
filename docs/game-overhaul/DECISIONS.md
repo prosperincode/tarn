@@ -17,7 +17,7 @@ To change one: add a new row in the change log at the bottom, change the entry, 
 | D-009 | The aim holds until the other axis is 1.2 times as long | Direction flickers near a diagonal | None | game-feel | `Thumb`, `view.js` | Planned |
 | D-010 | End lines are true. Made boards store how many resting places they have, or 0 for not known, which says "Resting places found: *n*" | F13 | Drop the line | player-engagement | Generator, `endLine`, `line()` | Planned |
 | D-011 | Found resting places carry a flat mark when a board is played again | Gives replay a purpose | A list in the sheet | gameplay | `LakePen`, `view.js` | Planned |
-| D-012 | Each shore has its own hills and a small lean in the hour | Variety within one lake | One look for all; one for each board | art-direction | `art.js`, `lake.js`, `Hills.kt`, `Light.kt`, `Keepsake` | **Needs the owner: Q-03** |
+| D-012 | Each shore has its own hills and a small lean in the hour | Variety within one lake | One look for all; one for each board | art-direction | `art.js`, `lake.js`, `Hills.kt`, `Light.kt`, `Keepsake` | Decided by the owner, 25 December 2026 (Q-03, A). Built in 012 |
 | D-013 | Mark the app as a game. On wide screens the lake fills the screen | F9, R1 | Rely on the portrait lock | ui-ux, mobile-performance | Manifest, `TarnApp`, `LakePainter` | Planned |
 | D-014 | Piles are items for a screen reader, with their moves as actions | F8 | A separate text mode | ui-ux | `TarnApp`, new file | Planned |
 | D-015 | Named touches made with Android's primitives, with fallbacks | F11, R2 | Longer one-shots | game-feel | `Senses`, `Score`, `Motor` | Planned |
@@ -81,3 +81,8 @@ When a task finds that something here is wrong: stop that part, write down what 
 | 2026-12-25 | D-004 | "Everything together" on the last board means spire, quartz and ring, without moss | With moss the last pile always stands on the moss, so a ring decides nothing. Rule 1 says every piece has to matter |
 | 2026-12-25 | None. Task 011 | "Keep the quartz free until the end" is held by a test as: the quartz pile moves once in the stored answer, and that is the last move | Nothing can land on quartz, so its pile makes the last move on every board. What a board can ask is how often it moves before that |
 | 2026-12-25 | D-018 | Commit and push at the end of each task, still on the current branch and never on a new one. The next prompt is given in the chat | The owner asked for it |
+| 2026-12-25 | D-012 | Five shores, on the web and in the app | The owner's answer to Q-03 |
+| 2026-12-25 | D-012 | A lean changes the hue and not the reading: sky, mist and water are never brighter than on the first shore, the sun never darker, and hardly brighter | All marks are light on darker water. This way no mark had to be changed. The numbers are in `EVIDENCE.md` |
+| 2026-12-25 | D-012 | The clouds are the same on every shore. In the pictures of the trial each shore had others | Clouds would have to jump or slide while one shore turns into another. The hills and the light carry the difference |
+| 2026-12-25 | D-012 | A stone waits until the hills have changed on every way to another shore, also from the sheet in the middle of a board, where stones used to rise at once. On the same shore nothing is different | Step 4 of the task. Found in review |
+| 2026-12-25 | None. Task 012 | The dial `shore` knows `'five'` and `'same'`. `'each'`, hills for every single board, is gone | It was turned down with D-012, and it would have needed hills made during play |

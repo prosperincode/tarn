@@ -3,9 +3,8 @@
 /* Three matters of taste, kept in one place so they are easy to change.
    dawn: how much of the sunrise happens while you play, 0 (none, as before) to 1. The rest is kept for the release
    paint: 0 is a natural lake, 1 a painted one
-   shore: 'same' is one lake for every board, 'each' gives every board its own hills, 'five' gives every shore of the path its own hills
-   and a small lean in the light. 'five' is a trial: the owner has not chosen it yet (Q-03, task 012) */
-const LOOK = { dawn: 0.55, paint: 0, shore: 'same' };
+   shore: 'five' gives every shore of the path its own hills and a small lean in the light, 'same' is one lake for every board */
+const LOOK = { dawn: 0.55, paint: 0, shore: 'five' };
 const TarnArt = (() => {
   /* A light is three moments: before the board is touched (0), the last pile but one (about 0.55), and the sun or moon up (1).
      light(name, p) blends between them, so the sky, the water and the stones always agree on the hour. */
@@ -48,24 +47,25 @@ const TarnArt = (() => {
       ],
     },
   };
-  /* the trial of five places on one lake. How far each colour leans on each shore, in steps of 255, the same at all three moments.
-     Never more than 15, which is 6%. The first shore is the lake as it is. hill is far to near */
+  /* five places on one lake. How far each colour leans on each shore, in steps of 255, the same at all three moments and in both lights.
+     Never more than 15, which is 6%. The first shore does not lean. hill is far to near. The marks are light on darker water, so the sky
+     and the water change their hue and never get brighter, and the sun never gets darker. tests/shores.js holds the numbers to that */
   const LEAN = [
     null,
-    /* Moss: green in the shade, a milky mist */
-    { sky0: [-3, 3, -2], sky1: [-5, 3, -4], sky2: [-3, 2, 0], mist: [-4, 6, 0], mid: [-4, 4, -4], deep: [-3, 4, -3], amb: [-3, 3, -3], hill: [[-6, 4, -6], [-8, 7, -12], [-10, 8, -15], [-6, 8, -15]] },
+    /* Moss: green in the shade and in the mist */
+    { sky0: [-6, 0, -5], sky1: [-8, 0, -7], sky2: [-5, 0, -2], mist: [-9, 1, -5], mid: [-8, 0, -8], deep: [-7, 0, -7], amb: [-3, 3, -3], hill: [[-8, 2, -8], [-11, 4, -15], [-14, 4, -15], [-11, 3, -15]] },
     /* Spires: cool and clear */
-    { sky0: [-10, -2, 8], sky1: [-15, -2, 10], sky2: [-15, -2, 14], sun: [-6, 0, 12], mist: [-15, -4, 10], mid: [-8, 0, 6], amb: [-6, 0, 6], hill: [[-14, -4, 8], [-14, -5, 6], [-10, -5, 4], [-6, -4, 2]] },
-    /* Quartz: pale */
-    { sky0: [14, 14, 10], sky1: [10, 14, 12], sky2: [0, 12, 15], sun: [0, 6, 14], mist: [4, 14, 15], mid: [6, 8, 6], key: [0, 6, 10], hill: [[14, 15, 12], [14, 15, 12], [12, 14, 10], [8, 10, 8]] },
+    { sky0: [-10, -2, 8], sky1: [-15, -2, 10], sky2: [-15, -2, 14], mist: [-15, -4, 10], mid: [-8, 0, 6], sun: [-4, 2, 14], amb: [-6, 0, 6], hill: [[-14, -4, 8], [-14, -5, 6], [-10, -5, 4], [-6, -4, 2]] },
+    /* Quartz: pale hills, a whiter sun, but no brighter one: its path lies behind the end line */
+    { sky0: [-1, -1, -5], sky1: [-5, -1, -3], sky2: [-12, 0, 3], mist: [-10, 0, 1], mid: [-3, -1, -3], deep: [-1, -1, -1], sun: [-5, 1, 13], key: [-6, 1, 9], hill: [[14, 15, 12], [14, 15, 12], [12, 14, 10], [8, 10, 8]] },
     /* The ring: the deepest gold */
-    { sky0: [6, -2, -10], sky1: [15, 0, -15], sky2: [8, -3, -15], sun: [0, -6, -15], mist: [10, -2, -15], mid: [6, 0, -8], key: [6, -2, -12], hill: [[12, -2, -14], [12, -3, -12], [10, -3, -10], [6, -3, -8]] },
+    { sky0: [6, -2, -10], sky1: [11, -4, -15], sky2: [8, -3, -15], mist: [9, -3, -15], mid: [5, -1, -9], sun: [7, 1, -8], key: [6, -2, -12], hill: [[11, -3, -15], [12, -3, -12], [10, -3, -10], [6, -3, -8]] },
   ];
   const lean = (hex, by) => (by ? mix('#' + hexRgb(hex).map((v, i) => clamp(v + by[i], 0, 255).toString(16).padStart(2, '0')).join(''), hex, 0) : hex);
   const places = new Map();
-  /* the three moments of a light as they are on this shore, 0 to 4 */
+  /* the three moments of a light as they are on this shore, 1 to 5 */
   function moments(name, shore) {
-    const by = LEAN[shore];
+    const by = LEAN[shore - 1];
     if (!by) return LIGHTS[name].at;
     const id = name + shore;
     if (!places.has(id))
@@ -80,9 +80,30 @@ const TarnArt = (() => {
     return places.get(id);
   }
   const lit = new Map();
-  function light(name, p, shore = 0) {
+  /* the light between two shores. parts says how much of each of the five is there, and they add up to 1 */
+  function between(name, p, parts) {
+    const some = parts.map((v, i) => [v, i + 1]).filter(([v]) => v > 0);
+    if (some.length < 2) return light(name, p, some.length ? some[0][1] : 1);
+    const at = some.map(([v, shore]) => [v, light(name, p, shore)]),
+      sum = (of) => '#' + [0, 1, 2].map((i) => Math.round(at.reduce((a, [v, L]) => a + v * hexRgb(of(L))[i], 0)).toString(16).padStart(2, '0')).join(''),
+      o = { ...at[0][1] };
+    for (const k of Object.keys(LIGHTS.dawn.at[0]))
+      if (k === 'hill') o.hill = o.hill.map((_, j) => sum((L) => L.hill[j]));
+      else if (typeof o[k] === 'string') o[k] = sum((L) => L[k]);
+    return finish(o);
+  }
+  /* the same colours as the lake takes them, 0 to 1 */
+  function finish(o) {
+    for (const k of Object.keys(LIGHTS.dawn.at[0])) if (typeof o[k] === 'string') o['c' + k[0].toUpperCase() + k.slice(1)] = hexRgb(o[k]).map((v) => v / 255);
+    o.cHill = o.hill.flatMap((c) => hexRgb(c).map((v) => v / 255));
+    o.near = mix(o.sky2, o.mid, 0.35);
+    return o;
+  }
+  /* shore: 1 to 5, or how much of each of the five */
+  function light(name, p, shore = 1) {
+    if (Array.isArray(shore)) return between(name, p, shore);
     p = Math.round(clamp(p, 0, 1) * 400) / 400;
-    const id = name + p + (LEAN[shore] ? '/' + shore : '');
+    const id = name + p + (LEAN[shore - 1] ? '/' + shore : '');
     if (lit.has(id)) return lit.get(id);
     const D = LIGHTS[name],
       i = p < 0.55 ? 0 : 1,
@@ -94,12 +115,8 @@ const TarnArt = (() => {
     for (const k in a)
       if (typeof a[k] === 'number') o[k] = lerp(a[k], b[k], t);
       else if (k === 'hill') o.hill = a.hill.map((c, j) => mix(c, b.hill[j], t));
-      else {
-        o[k] = mix(a[k], b[k], t);
-        o['c' + k[0].toUpperCase() + k.slice(1)] = hexRgb(o[k]).map((v) => v / 255);
-      }
-    o.cHill = o.hill.flatMap((c) => hexRgb(c).map((v) => v / 255));
-    o.near = mix(o.sky2, o.mid, 0.35);
+      else o[k] = mix(a[k], b[k], t);
+    finish(o);
     if (lit.size > 900) lit.clear();
     lit.set(id, o);
     return o;
@@ -478,6 +495,8 @@ const TarnArt = (() => {
   const keepSize = (W, H, list) => Math.min(W * 0.56, (H * 0.53) / Math.max(1.4, top(list, 1)));
   const FOOT = 0.735,
     SKY = 0.4;
+  /* a picture's own shore, as parts. One without a shore, or with a damaged one, is on the first */
+  const shoreOf = (d) => LEAN.map((_, i) => (i + 1 === ([2, 3, 4, 5].includes(d.shore) ? d.shore : 1) ? 1 : 0));
   /* the keepsake: the finished cairn, stones in the order this player gathered them */
   function keep(ctx, W, H, d) {
     const lake = Lake.still();
@@ -490,7 +509,7 @@ const TarnArt = (() => {
     pile(items, W * 0.46, y, list, u);
     lake.size(W, H, sc);
     lake.render({
-      L: light(d.light || 'dawn', 1, d.shore),
+      L: light(d.light || 'dawn', 1, shoreOf(d)),
       hy: H * SKY,
       e: 1,
       phi: CAM[1],
@@ -501,13 +520,13 @@ const TarnArt = (() => {
       under: [0, 1, 2].map((i) => [W * 0.46, y, u * (0.62 + i * 0.34), 0.2, 1 + W / 600, 0, 0, 0.3 - i * 0.09, [1, 0.96, 0.88]]),
       over: [],
       paint: LOOK.paint,
-      shore: d.shore || 0,
+      parts: shoreOf(d),
     });
     ctx.drawImage(lake.cv, 0, 0, W, H);
   }
   /* the flat version of the same picture, for a device without WebGL2 */
   function flat(ctx, W, H, d) {
-    const L = light(d.light || 'dawn', 1, d.shore),
+    const L = light(d.light || 'dawn', 1, shoreOf(d)),
       hy = H * SKY,
       list = d.stones,
       n = list.length;
