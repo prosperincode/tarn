@@ -70,10 +70,13 @@ class MotionTest {
             var now = 0
             /* the answers of the recording came so many frames after their questions */
             val answers = ArrayDeque<Pair<Int, () -> Unit>>()
+            /* the places where this cairn had rested before the recording */
+            val saved = HashMap<String, String>()
+            run["rested"]?.let { saved["done.$key"] = it.jsonArray.joinToString(" ") }
             val stage = Stage(Session(object : Store {
-                override fun get(key: String): String? = null
-                override fun put(key: String, value: String) = Unit
-                override fun keys(): Set<String> = emptySet()
+                override fun get(key: String): String? = saved[key]
+                override fun put(key: String, value: String) = saved.set(key, value)
+                override fun keys(): Set<String> = saved.keys
             }), ear) { from, answer -> answers += now + file.getValue("answer").jsonPrimitive.int to { answer(Outlook.canFinish(from)) } }
             stage.quiet = run.getValue("quiet").jsonPrimitive.boolean
             ear.heard.clear()

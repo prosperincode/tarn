@@ -179,3 +179,18 @@ A save with 200 finished boards (24 of the path, 66 days, 90 endless, 20 bonus),
 - **The web, Chromium, 390 x 844:** making a past day's board takes slices of 15.4 ms at most on a quiet computer, and the board stands 0.02 to 0.45 s after the tap. A picture takes about 3 ms. The very first one of a visit takes up to 1 s, because the lake for pictures is set up then. It was so before.
 - **Sizes, 320 wide:** tiles 50 x 63 dp or more. A day in a month is 42 x 50, because seven of 48 do not fit in 320. From 360 on they are 48 wide.
 - **Text at twice the size, 320 dp:** nothing is cut, and no day's number breaks.
+
+### Where the cairn has rested, 26 December 2026
+
+All 13 boards of the path with more than one resting place, with every pile's place marked, which is more than a player can ever see. Chromium, 375 x 812, both lights, at the start of the dawn, halfway and at its end: 78 pictures, by script. Each picture was taken with and without the marks, then with and without the rings of the empty places, then with and without the piles. The number is the contrast of the strongest twentieth of the dots that changed. Two boards have no empty place.
+
+| | First light | Moonrise |
+|---|---|---|
+| The mark | 1.63 to 1.96 | 1.85 to 2.01 |
+| Ring of an empty place | 3.02 to 5.52 | 6.99 to 9.68 |
+| Pile | 3.06 to 5.80 | 3.79 to 8.43 |
+
+- **On the same picture** the ring is at least 1.7 times as strong as the mark by first light and 3.7 times by the moon, and the pile at least 1.8 times.
+- **The flat web version:** the inside of a mark was 1.00 to 1.65 to 1 against the same water without it by the moon, so on some water only its edge was left. The stone is stronger there now, and stills show it. Not measured again at the final strength.
+- **On the emulator (API 35):** the lake in both lights, and the plain board, which a build made for it had to force. One mark after the first finish and "Again", two after the second, none on the finished picture.
+- **A reader who was told nothing** saw stills of boards with marks, in colour and in grey, 320 wide, and did not take a mark for a pile, a ring, a number or a place to land. That was an AI, not a person.

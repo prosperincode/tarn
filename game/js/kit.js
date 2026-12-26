@@ -186,6 +186,7 @@ class Show {
     this.lostAt = 0; /* how many moves had been made when it could first not be finished any more, or 0. Never saved */
     this.vain = false; /* the player went on after that, and has not come back to a board that can be finished */
     this.sent = []; /* when each move was made */
+    this.rested = []; /* the places marked on this board, see restedOn() */
     this.asked = 0; /* the position that is being looked at, by its number of moves, or 0 */
     this.work = null;
     this.ahead = null; /* the next board while it is made, or when it is there: key, work, spec */
@@ -281,6 +282,7 @@ class Show {
     this.undoing = null;
     this.spec = this.take(key, saved);
     this.key = key;
+    this.rested = this.restedOn();
     this.ahead = null;
     this.sim = new this.def.Sim(this.spec);
     this.hist = [];
@@ -318,6 +320,14 @@ class Show {
       if (key[0] === 'b') Store.set(this.def.saves + '.bonus', Math.max(this.opened, +key.slice(1)));
       this.save();
     }
+  }
+  /* the places where the cairn of this board has rested, to be marked when it is played again. Asked once, when it opens, so that none comes
+     while it is played. Where it can only rest in one place a mark would say nothing. A pile only lands on stones, so it never rests where
+     none stood at first: that comes from a damaged save. A film shows the board as it is for everybody, without them */
+  restedOn() {
+    const { c, ends } = this.spec,
+      { ways } = this.done[this.key] || {};
+    return this.clean || ends === 1 || !Array.isArray(ways) ? [] : [...c.keys()].filter((i) => c[i] && ways.includes(String(i)));
   }
   after(key) {
     if (key[0] === 'p') {
@@ -503,8 +513,9 @@ class Show {
     this.wonder();
   }
   record() {
-    const d = this.done[this.key] || { ways: [] },
+    const d = this.done[this.key] || {},
       w = this.sim.way();
+    if (!Array.isArray(d.ways)) d.ways = []; /* or a damaged save */
     d.fresh = !d.ways.includes(w);
     if (d.fresh) d.ways.push(w);
     d.keep = this.keepData();

@@ -14,6 +14,9 @@ const WALK = { time: 0.6, held: 0.2 };
 const VAST = { from: 700000, res: 1.3 };
 /* the soft dark behind the end line: how dark it is, how far up and down it goes, in px, and the part of the way that is all dark */
 const SHADE = { dark: 0.76, high: 90, core: 0.24 };
+/* where the cairn of this board has rested before, a small flat stone lies just under the water: how far to the left and in front of the middle
+   of the place, and how large, in cells. A pile stands on every such place when the board opens, so in the middle nobody would see it */
+const BED = { left: 0.3, down: 0.28, r: 0.18 };
 class Tarn extends Show {
   constructor(def, o) {
     super(def, o);
@@ -618,6 +621,7 @@ class Tarn extends Show {
     const pen = {
       ring: (x, y, r, a, q, w, glow = 0) => under.push([x, y, r, q, w, 0, glow, a, L.cSun, r < u * 0.2 ? 0.25 : 1]),
       disc: (x, y, r, a, q, c, hi) => (hi ? over : under).push([x, y, r, q, 0, 1, 0, a, c || L.cSun, hi ? 0 : 0.15]),
+      bed: (x, y, r, a, q, c) => under.push([x, y, r, q, 0, 1, 0, a, L[c], 1]),
       num: (x, y, n, size, a, c) => over.push([x, y, size / 1.32, 1, 0, 3, n, a, c || L.cSun, 0]),
     };
     if (fade > 0) this.water(pen, fade);
@@ -713,6 +717,13 @@ class Tarn extends Show {
   water(pen, fade) {
     const S = this.spec,
       u = this.u;
+    for (const i of this.rested) {
+      const a = this.at(i),
+        x = a[0] - u * BED.left,
+        y = a[1] + u * BED.down;
+      pen.bed(x, y + u * 0.02, u * (BED.r + 0.01), 0.65 * fade, 0.46, 'cDeep');
+      pen.bed(x, y, u * BED.r, 0.4 * fade, 0.44, 'cAmb');
+    }
     for (let i = 0; i < S.c.length; i++) {
       if ((S.rock || []).includes(i) || this.piles[i].st.length) continue;
       const a = this.at(i);
@@ -949,6 +960,8 @@ class Tarn extends Show {
           if (hi) late.push(f);
           else f();
         },
+        /* this water is plainer and as bright as the stone would be, so the stone is a little stronger here */
+        bed: (x, y, r, a, q, c) => pen.disc(x, y, r, c === 'cAmb' ? a * 1.4 : a, q, L[c]),
         num: (x, y, n, size, a, c) =>
           late.push(() => {
             ctx.globalAlpha = a;

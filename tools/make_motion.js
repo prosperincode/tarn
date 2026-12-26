@@ -68,11 +68,13 @@ function sketch(s) {
   });
 }
 
-function record(key, rate, script, { light = 'dawn', quiet = false, screen = PHONE } = {}) {
+/* rested: where the cairn of this board has rested before */
+function record(key, rate, script, { light = 'dawn', quiet = false, screen = PHONE, rested } = {}) {
   Quiet.matches = quiet;
   const g = game.create({});
   let seen = null;
   g.light = light;
+  if (rested) g.done[key] = { ways: rested.map(String) };
   g.glass = { lost: false, render: (s) => (seen = sketch(s)) };
   const pictures = [];
   g.top = screen.top;
@@ -168,7 +170,7 @@ function record(key, rate, script, { light = 'dawn', quiet = false, screen = PHO
   hear = () => {};
   Quiet.matches = false;
   const stones = home.map((st) => st.map((s) => [s.id, s.kind, r6(s.s), r6(s.dx)]));
-  return { key, board: OWN[key], rate, light, quiet, screen, events, end, stones, tall, sounds, frames, pictures };
+  return { key, board: OWN[key], rested, rate, light, quiet, screen, events, end, stones, tall, sounds, frames, pictures };
 }
 /* the last pile comes to rest, everything holds still, the release, and the finished picture for a while */
 const finish = (o, tail = 60) => {
@@ -322,6 +324,18 @@ const runs = [
     o.drag([13, 2]);
     o.run(60);
   }),
+  /* a board that was finished on two places. Both are marked. It is finished on a third, and only when it is
+     played again is that marked too */
+  record(kinds.many(6), 0, (o) => {
+    o.run(80);
+    o.sol.forEach((m) => o.drag(m));
+    finish(o);
+    o.act('again');
+    o.run(140);
+    o.drag(o.sol[0]);
+    o.act('restart');
+    o.run(40);
+  }, { light: 'moon', rested: kinds.elsewhere(kinds.many(6)) }),
 ];
 /* wider than a phone */
 const TABLET = { w: 1280, h: 800, top: 74, foot: 24 },

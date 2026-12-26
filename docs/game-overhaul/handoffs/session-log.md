@@ -2,6 +2,18 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 26 December 2026, twelfth session: 014, marks where the cairn has rested
+
+- **Did:** steps 1 to 4 and 6, on the web and in the app. When a board that was finished before is played again, a small flat stone just under the water lies at each place where its cairn has rested. Taken once, when the board opens. Not on boards with one resting place, not on the finished picture, not in films.
+- **Differs from the task, each in `DECISIONS.md`:** the mark lies at the foot of the pile and not in the middle of the place, where the pile would hide it; it is two discs; "rested here before" for a screen reader went to 017.
+- **Checks:** before: 14,912 and 100. After: `node tests/run.js` 15,020 pass, `:shared:jvmTest` 104 pass, 0 failed. New: `tests/rested.js` (108 checks), `RestedTest`, and a run on `p107` with two marks in `motion.json` and `picture.json`. Said beforehand and then compared: beside the new run only the pictures of `p101` after "Again" changed, by the marks alone. `wide.json` is the same to the byte.
+- **Seen:** in Chromium both lights, grey, 320 and 375 wide, the flat version. On an emulator of its own (API 35): one mark after the first finish and "Again", two after the second, none on the finished picture, the same after the app was closed in the middle, both lights, and the plain board in a build that forced it. Contrast on all 13 path boards that can have marks: in `EVIDENCE.md`.
+- **Review:** a fresh reader, no Must, three Should, all mended. In `reviews/phase-reviews.md`.
+- **Not checked:** any real phone, so also not whether the marks are too quiet or too clear in the hand; late frames; TalkBack; browsers other than Chromium; the iPhone part, not even compiled.
+- **Good to know:** the emulator went black for a while: the computer was at 97% load, and Android's own system interface had stopped. Tarn had not. Its disk is nearly full too: uninstall Tarn before installing a second build. Tests in `tests/rested.js` find the marks in what is drawn, by colour and place, and not in what the game says.
+- **Left on the machine:** nothing running, apart from Gradle's own daemon.
+- **Next:** 015.
+
 ## 26 December 2026, eleventh session: 013, an album that keeps everything
 
 - **Did:** all eight steps, on the web and in the app. The sheet shows two rows of days, endless and bonus boards; behind buttons lie a month to walk back through, to 1 January 2026, and lists of all endless and all bonus boards. Shores beyond the furthest one reached show only their name and open with a tap. Back is one step. A screen reader hears the shore, the place and what was found. On the web a board is made in small slices, no longer on the spot.

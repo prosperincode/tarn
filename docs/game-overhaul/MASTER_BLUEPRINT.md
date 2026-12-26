@@ -31,7 +31,7 @@ The rule and its five parts. Drag and tap. Rules ahead of animation. The look of
 | Count ahead | While a pile is held or picked, each landing shows the height the joined pile would have | D-008 |
 | Aim that holds | The other axis must be 1.2 times as long to take over | D-009 |
 | True end lines | The number of resting places is counted for made boards. If not known, only what was found is said | D-010 |
-| Places found | Earlier resting places carry a small flat mark on a board played again | D-011 |
+| Places found | Earlier resting places carry a small flat mark, at the foot of the pile there, on a board played again | D-011 |
 
 ## 4. Boards
 

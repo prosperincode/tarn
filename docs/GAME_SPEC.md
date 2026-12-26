@@ -88,6 +88,11 @@ A **move** is `[cell, direction]`. Directions: 0 right, 1 down, 2 left, 3 up.
   - It is worked out again each time a board is opened, and never saved.
 - **No move left:** the undo button warms and slowly pulses, in place of the ring. Nothing else happens.
 - **The first two boards of the path:** a ghost thumb shows the next stored move after 1.1 s without a touch, or 3.2 s once the player has started. It stops for good if the player leaves the stored answer.
+- **A board that was finished before** shows where its cairn has rested: a small flat stone just under the water, at the foot of the pile that stands there (see `LOOK_MOTION_SOUND.md`). So finding another place is a clear aim.
+  - The marks are taken once, when the board opens, and stay as they are until it opens again. A place that has just been found is marked the next time. Undo and restart leave them alone. A board opened again in the middle of its moves shows the same ones.
+  - A board with one resting place has none, because a mark there would say nothing. A board nobody has counted (`ends` is 0) has them. Path, daily, endless and bonus boards are alike in this.
+  - Nothing says how many places are left. The finished picture never shows a mark, and neither does a film (`#auto`, `#clean`).
+  - A cairn can only rest where a pile stood at the start, because a pile only ever lands on another. So a mark always has a pile beside it when the board opens.
 
 ### The end line
 

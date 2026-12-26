@@ -61,3 +61,9 @@ Both test commands. New run or picture in `make_motion.js` with two marks. Still
 ## 13. When done
 
 Update `GAME_SPEC.md` and `LOOK_MOTION_SOUND.md`. Follow "Ending a session".
+
+## 14. How it was built
+
+- **Step 2 differs.** The mark lies at the front left foot of the pile, 0.3 of a place to the left and 0.28 down, and is two discs. A cairn can only rest where a pile stood at the start, so in the middle of the place it would have been hidden. See "Change control" in `DECISIONS.md`.
+- **Step 5 moved to 017.** No pile is an item for a screen reader yet.
+- **Accepted when 1:** seen on the emulator and in the browser, and held by `tests/rested.js` and `RestedTest`. **2:** an AI reader who was told nothing, with stills 320 wide, in colour and grey. **3:** no picture of a board without marks changed in `picture.json`.

@@ -5,10 +5,10 @@
 | | |
 |---|---|
 | **Overall status** | IMPLEMENTING |
-| **Last changed** | 26 December 2026, end of the eleventh session |
-| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, in commit `94833c6`. 008, in commit `7ff739d`. The play log mended, 009 closed, 010 and 011: in the commit "Complete the path with fifty boards". The trial of 012: in commit `f5d55a1`. 012: in commit `7b706c6`. 018: in commit `39b1fda`. 013: in the commit "Keep every finished board and every day" |
-| **Next task** | 014, Places found |
-| **Waiting for the owner** | Nothing that holds up 014. Q-05, Q-08 and Q-13 can be answered at any time. See `QUESTIONS.md` |
+| **Last changed** | 26 December 2026, end of the twelfth session |
+| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, in commit `94833c6`. 008, in commit `7ff739d`. The play log mended, 009 closed, 010 and 011: in the commit "Complete the path with fifty boards". The trial of 012: in commit `f5d55a1`. 012: in commit `7b706c6`. 018: in commit `39b1fda`. 013: in commit `85f98cf`. 014: in the commit "Mark where the cairn has rested" |
+| **Next task** | 015, Touch feedback |
+| **Waiting for the owner** | Nothing that keeps 015 from being built. Q-10, five minutes with the phone, is needed to complete it. Q-05, Q-08 and Q-13 can be answered at any time. See `QUESTIONS.md` |
 
 ## Tasks
 
@@ -27,7 +27,7 @@
 | [011](implementation/011-shores-four-and-five.md) | Shores four and five | 010 | COMPLETE | session of 25 December 2026, eighth | All 7 | Web 11,362, Kotlin 80; all twenty played in the web game, first and last of each shore on an emulator (API 35) | VERIFIED: a fresh reviewer found no "must" and two "should", both settled | | None |
 | [012](implementation/012-each-shore-its-own-place.md) | Each shore its own place | 011 | COMPLETE | session of 25 December 2026, ninth | All 8 | Web 12,012, Kotlin 82; shore 1 the same value for value; contrast of every mark on all 40 boards; browser and emulator (API 35). "No late frame" could not be shown on an emulator: in 019 | VERIFIED: no "must", two "should", both mended | | None |
 | [013](implementation/013-album-and-path-sheet.md) | Album and path sheet | 001, 003, 008 | COMPLETE | session of 26 December 2026, eleventh | All 8 | Web 14,912, Kotlin 100; browser and emulators, phone (API 35) and tablet (API 36), 320 dp with text at twice the size, late frames in EVIDENCE | VERIFIED, fresh reviewer | | None |
-| [014](implementation/014-places-found.md) | Places found | 006, 008 | READY | none | none | none | none | | See the order below |
+| [014](implementation/014-places-found.md) | Places found | 006, 008 | COMPLETE | session of 26 December 2026, twelfth | All 6. Step 5, the screen reader, went to 017, which makes the items it needs | Web 15,020, Kotlin 104; browser and emulator (API 35), both lights, grey, 320 wide, contrast in EVIDENCE | VERIFIED, fresh reviewer | | None |
 | [015](implementation/015-touch-feedback.md) | Touch feedback | 004 | READY | none | none | none | none | | See the order below; Q-10 to complete |
 | [016](implementation/016-sound-by-ear.md) | Sound by ear | 004 | READY | none | none | none | none | | See the order below; Q-04 between its parts |
 | [017](implementation/017-play-without-seeing.md) | Play without seeing | 001, 005, 006 | READY | none | none | none | none | | See the order below |
@@ -37,7 +37,7 @@
 | [021](implementation/021-release-build.md) | Release build | 001 to 020, 022 | BLOCKED | none | none | none | none | Q-08 | Owner answers Q-08 and has tested the app |
 | [022](implementation/022-shore-chords.md) | Shore chords | 012, 016 | NOT_STARTED | none | none | none | none | | Wait for 016 |
 
-**Suggested order** when several are ready: 014, 015, 016, 017. Then 022, 019, 020. Then the owner tests the whole app, and 021 makes it ready for the Play Store.
+**Suggested order** when several are ready: 015, 016, 017. Then 022, 019, 020. Then the owner tests the whole app, and 021 makes it ready for the Play Store.
 
 ## What each status means
 
@@ -63,8 +63,8 @@
 
 | | Before the overhaul | Now |
 |---|---|---|
-| `node tests/run.js` | 1,253 checks pass | 14,912 pass, 1 to 5 min |
-| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 100 pass |
+| `node tests/run.js` | 1,253 checks pass | 15,020 pass, 1 to 5 min |
+| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 104 pass |
 | Path boards | 16, one a mirror of another | 50, all new |
 | New boards that begin with a taller pile | 0 of 16 | 43 of 50 |
 | Moves of the stored answers that go further than one place | 37% | 61% on the fifty |
@@ -110,6 +110,7 @@
 | 2026-12-26 | 018 | READY to COMPLETE | The lake fills any window, on the web and in the app, and the board stands in a box of at most 520 in the middle. The app is marked as a game. A soft shade lies behind the end line, on phones too: the only thing that changed there. Not checked: any real tablet, folding phone or phone, Android 17, a mouse in the app, browsers other than Chromium |
 | 2026-12-26 | 013 | READY to COMPLETE | Every finished board can be found again and every day from 1 January 2026 to today can be played, on the web and in the app: a month to walk back through, all endless and all bonus boards, and shores that fold beyond the furthest one reached. Not checked: any real phone, TalkBack's voice, browsers other than Chromium, the iPhone part (not even compiled) |
 | 2026-12-26 | 020 | Still BLOCKED | 013 was the last task it waited for. Now only the answer to Q-05 is missing |
+| 2026-12-26 | 014 | READY to COMPLETE | On a board played again a small flat stone under the water marks each place where its cairn has rested, on the web, in the app and in both plain versions. It lies at the foot of the pile, not in the middle of the place as planned, because there the pile would hide it. In the recorded data only a new run and the pictures after "Again" in one old run changed. "Rested here before" for a screen reader went to 017. Not checked: any real phone, how it looks in the hand, late frames, browsers other than Chromium, Android versions other than 15, the iPhone part (not compiled) |
 
 ## The first shore, played
 
@@ -189,7 +190,7 @@ By the same AI, in the same way. Nobody has felt them yet.
 | Where | What | For |
 |---|---|---|
 | The app, a mouse and a finger at once | The web is mended in 018: the first of the two has the board until it is let go. In the app the second one makes the first put its pile back. Nothing is lost. Read in the code, not tried | Nobody yet |
-| `BoardPicture.kt`, the plain board | No test covers it. It also measures each number the first time it is shown, now up to four in one frame. Only on phones that cannot draw the lake | 019, or whoever changes it next |
+| `BoardPicture.kt`, the plain board | No test covers it. The marks of 014 were looked at in a build that forced it. It also measures each number the first time it is shown, now up to four in one frame. Only on phones that cannot draw the lake | 019, or whoever changes it next |
 | A pile picked while a new board is still rising | Its rings, and now the sums, show at piles that are still under water. The rings always did. Nothing goes wrong | Nobody yet. A matter of taste |
 | `LakeSurface.android.kt`, `resolution()` | When frames are late and the lake lowers its sharpness, one frame shows it too large and out of place. Seen in a film of the emulator, not looked for on a phone. It was so before 003, and it breaks "nothing flashes" | 019, sooner if a phone shows it |
 | `TarnApp.kt`, class `Maker` | No test covers the waiting | Done in 013: it is in `shared/` now, and `AlbumTest` covers it |

@@ -42,6 +42,14 @@ class Session(
         private set
     private val hist = ArrayList<Move>()
 
+    /**
+     * The places where the cairn of this board has rested, to be marked when it is played again. Asked once, when it opens, so that none comes
+     * while it is played. Where it can only rest in one place a mark would say nothing. A pile only lands on stones, so it never rests where none
+     * stood at first: that comes from a damaged save.
+     */
+    var rested: List<Int> = emptyList()
+        private set
+
     /** Boards that are there already, the open one among them. */
     private val made = HashMap<String, Board>()
 
@@ -70,6 +78,7 @@ class Session(
     private fun start(key: String, replay: List<Move?>) {
         board = made.getOrPut(key) { requireNotNull(make(key)) { "no board $key" } }
         this.key = key
+        rested = if (board.ends == 1) emptyList() else ways(key).let { found -> board.stones.indices.filter { board.stones[it] > 0 && it in found } }
         if (key[0] == Kind.BONUS.code && number(key) > count(BONUS)) store.put(BONUS, number(key).toString())
         sim = Sim(board)
         hist.clear()

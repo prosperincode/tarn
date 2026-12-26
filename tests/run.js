@@ -8,6 +8,7 @@
    And ahead.js: the sums at each landing, that no number lies on another, and the aim near a diagonal.
    And shores.js: five places on one lake, and the way from one to the next.
    And wide.js: windows wider than a phone, and another size in every phase.
+   And rested.js: the marks where a cairn has rested before, on a board that is played again.
    And album.js: the boards sheet and what lies behind it, where every finished board can be found again.
    And log.js: the play log, which holds what a player did.
    And workshop.js: the numbers by which path boards are chosen, and which boards are refused. */
@@ -81,6 +82,7 @@ require('./light.js')(same);
 require('./ahead.js')(same);
 require('./shores.js')(same);
 require('./wide.js')(same);
+require('./rested.js')(same);
 require('./album.js')(same);
 require('./log.js')(same);
 require('./workshop.js')(same);

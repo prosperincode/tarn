@@ -51,6 +51,13 @@ class Layout(private val board: Board, val w: Float, val h: Float, val top: Floa
     fun x(cell: Int): Float = ox + cell % board.w * u
     fun y(cell: Int): Float = oy + cell / board.w * u * squash
 
+    /**
+     * Where the cairn has rested before, a small flat stone lies just under the water, with its middle here and [BED] in radius. A pile stands on
+     * every such place when the board opens, so in the middle nobody would see it. `BED` in view.js has the same.
+     */
+    fun bedX(cell: Int): Float = x(cell) - u * 0.3f
+    fun bedY(cell: Int): Float = y(cell) + u * 0.28f
+
     /** The pile nearest to a touch, within 0.66 of a cell, or -1. A tall pile can be taken anywhere along its height. */
     fun find(sim: Sim, px: Float, py: Float): Int {
         var best = -1
@@ -73,6 +80,9 @@ class Layout(private val board: Board, val w: Float, val h: Float, val top: Floa
     companion object {
         const val BOX = 520f
         const val ASIDE_OFF = 22f
+
+        /** In cells. */
+        const val BED = 0.18f
         private const val ASIDE_WIDE = 640f
         private const val ASIDE_HIGH = 640f
     }

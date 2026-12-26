@@ -484,3 +484,25 @@ Result, for the play log: VERIFIED.
 Of the 24 faults the tests caught 18, and one made them run for ever. The five others were put in again, together with two new ones, after the tests were added to: all caught.
 
 **Not looked at by the reviewer:** Kotlin while it runs, an emulator or a phone, TalkBack, late frames, other browsers, the flat version.
+
+## 014, 26 December 2026
+
+**By:** a fresh reviewer, read only. It put faults into a copy, drew boards with and without marks in a browser of its own and compared the dots, and read the Kotlin code. Before it, another reader who was told nothing looked at stills and said what they saw.
+
+**Verdict:** no Must. The change of place, from the middle to the foot of the pile, is right. `rested` is taken at the same moment in both games, and undo, a held undo and a restart leave it alone.
+
+| Finding | Grade | Settled |
+|---|---|---|
+| The flat web version: by the moon a mark was nearly gone, only its dark edge was left, like a faint ring | Should | Mended: the stone is 1.4 times as strong there. Seen in stills |
+| The test that a mark can be seen passed for the wrong reason: it took the best of three waters | Should | Mended: on each water the stone or its edge must show, at every hour and on every shore |
+| Films (`#auto`, `#clean`) showed the marks of whoever's save it was | Should | Mended: none there |
+| No test ran the flat drawing | Could | Mended: a test holds its discs |
+| Three faults were missed: a disc that does not fade (two), and one that is too small | Could | Mended |
+| On a damaged save the web game stopped at the last move. Older than this task | Could | Mended: it can be finished, and what was found counts |
+| In the last column a number that steps aside lies partly on a mark | Could | Left, with its reason in `DECISIONS.md` |
+| From the reader who was told nothing: marks changed sides from board to board | Could | Mended: always on the left |
+| From the same reader: with the pile gone a mark looks a little loose | Could | Left. It is still nearest to its own place, and a test holds that |
+
+After the tests were added to, seven faults were put in, the four the reviewer had missed a test for among them: all caught.
+
+**Not looked at by the reviewer:** Kotlin while it runs, an emulator, the whole of `tests/run.js`, the lake in grey, the release.

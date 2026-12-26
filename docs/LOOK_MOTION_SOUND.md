@@ -53,6 +53,8 @@ Counts are near-white on a dark disc. Empty places are a ring in the colour of t
 
 **Sums.** While a pile is held or picked, each place it can land shows the height of the joined pile where its count would be, in the same size, ink and disc. The sum is as strong as its ring: full for the one being aimed at, 0.68 for the others. It comes and goes with the ring and does not move or pulse. At 0.68 it is still at least 4.6 to 1 against its disc, in both lights.
 
+**Where the cairn has rested.** On a board that is played again, a small flat stone lies just under the water at each place where its cairn has come to rest, at the front left foot of the pile that stands there. Not in the middle of the place: a pile stands on every such place when the board opens and would hide it. Its middle is 0.3 of a cell to the left and 0.28 down. It is two discs: an edge in `cDeep`, 0.19 of a cell in radius, squashed to 0.46, at 0.65, lying 0.02 lower, and on it the stone in `cAmb`, 0.18, 0.44, at 0.4. It has no ring, no glow and no shadow, ripples bend it like the other marks, and it never moves or pulses. It goes with the other marks of the board in the release. It is always on the left, so it looks the same everywhere. It is weaker than any pile, ring or number: at most 2.0 to 1 against the water, where an empty place has at least 3.0 and a pile 3.1 (`EVIDENCE.md`). In the flat web version the stone is at 0.56, because the plainer water there is as bright as the stone would be. `BED` in `view.js` and `bedX`, `bedY` and `BED` in `Layout.kt` hold where it lies and how large it is.
+
 **No number lies on another.** A count or a sum stands in the water under its pile, 0.45 of a cell down. If a tall pile in front would cover it, or the number of a skip is there, it moves to the side (0.47 across, 0.12 down), and to the other side if that is taken too. The number of a skip never gives way, with one exception: aimed down the screen at a very tall pile, the last one sits lower on that pile, 0.4 of a cell under the number before it. Discs may meet at the rim, but no disc covers a figure. The count of a pile that is being pulled does not jump about: its side is chosen once for each aim, from where the pile rests and how far it can be pulled, and pulled down it stays under its pile and stops short of the first skip number. `label()`, `taken()`, `stepAt()` and `PULL` in `view.js`, `Numbers.kt` in the port.
 
 Interface: panel `#22323f`, text `#fbf3e8`, accent `#f7dcb9` with `#22323f` on it.
@@ -95,7 +97,7 @@ The simulation caps one frame at 0.05 s, so a stall never makes things jump.
 1. Sky, clouds, four rows of hills, and the water, which looks up the same sky and hills upside down through its own ripples. Then the sun's path and the mist
 2. Soft shadows on the water
 3. Reflections of every stone and spire, bent by the ripples and fading with depth
-4. Rings, empty places and touch marks
+4. The places where the cairn has rested, and over them rings, empty places and touch marks
 5. Spires and stones, back to front, each with a wet, darker band at the waterline
 6. Counts, sums and skip numbers
 

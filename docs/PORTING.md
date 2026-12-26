@@ -100,6 +100,7 @@ Ticked for the Android app, 24 December 2026. See `EVIDENCE.md`.
 - [x] While a pile is held or picked, every landing shows the height after the move, no number lies on another, and a thumb near a diagonal keeps its direction. `tests/ahead.js` checks it on the web, `AheadTest` in the port.
 - [x] Killing the app in the middle of a board brings back the same position. Killing it at any moment after the last move brings back the finished picture. `tests/phases.js` does this to the web game, `PlayTest` to the port. Opening it on a made board makes no board: `SavedBoardTest`.
 - [x] Every finished board can be found on the sheet or a page behind it, and every day from the first to today, but none after it. `tests/album.js` checks it on the web, `AlbumTest` in the port, with the calendar held to Java's.
+- [x] A finished board that is played again shows where its cairn has rested, and any other board looks as if there were no such marks. `tests/rested.js` checks it on the web, `RestedTest` and `MotionTest` in the port.
 - [x] Drag and tap both work. Reduced motion shortens the release.
 - [ ] No frame over 16.7 ms in a minute of play on the cheapest phone you own. Android, on a Note 10 Lite: about one frame in 700 is late.
 

@@ -25,7 +25,7 @@ Blueprint section 7. D-014. `ui-ux.md`, proposal 1. Research R5.
 ## 6. Steps
 
 1. Over the lake, one invisible item for each standing pile, placed from `Layout`, at least 48 dp each way or as large as the place allows, in reading order: rows from the back to the front, left to right.
-2. It says: "3 stones, row 2, column 4", then "mossy, stays where it is", "quartz on top, nothing can land on it", "in the ring". Spires and the empty ring place are items too, without actions.
+2. It says: "3 stones, row 2, column 4", then "mossy, stays where it is", "quartz on top, nothing can land on it", "in the ring", and, on a place that is marked, "rested here before" (moved here from 014; the places are `rested` in `Session`, taken when the board opens). Spires and the empty ring place are items too, without actions.
 3. Its custom actions are its legal moves: "Skip right to a pile of 2, making 5". A pile with none says "cannot move now". A plain activate on a pile does nothing but read its moves again.
 4. Playing an action uses the same way in as a tap: `Stage.send`. No second road into the rules.
 5. After a move, one polite spoken line: "5 stones, row 2, column 1." After the last: the end line. When undo gets its ring or its glow: the words from 005 or "No move is left".

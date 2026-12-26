@@ -1,7 +1,7 @@
 'use strict';
 /* Boards of the path by what they are, for recordings and tests. The path may change at any time: whoever needs the first board with moss
    asks for that, and never for a key. Give it what load.js returns. */
-module.exports = ({ game, rules: T }) => {
+module.exports = ({ game, rules: T, outlook }) => {
   const { path } = game;
   const find = (what, fits) => {
     const e = path.find((one) => fits(one.board));
@@ -41,6 +41,16 @@ module.exports = ({ game, rules: T }) => {
         const s = new T.Sim(b);
         return b.c.some((v, i) => v && s.land(i, 0) >= 0 && s.land(i, 1) >= 0);
       }),
+    /* the cairn can rest on so many places or more */
+    many: (n) => find(`board with ${n} resting places`, (b) => b.ends >= n),
+    /* the first and the last of these places that is not the one of the stored answer */
+    elsewhere: (key) => {
+      const b = path.find((e) => e.key === key).board,
+        s = new T.Sim(b);
+      b.sol.forEach((m) => s.apply(m));
+      const others = outlook.chart(b).ends.filter((i) => String(i) !== s.way());
+      return [others[0], others.at(-1)];
+    },
     stuck,
     /* the first that can be stuck after n moves */
     trap: (n) => find(`board that is stuck after ${n} moves`, (b) => stuck(b, n)),

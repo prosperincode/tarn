@@ -92,11 +92,20 @@ class LakePainter(private val stage: Stage, var light: Light) : LakePen() {
     private fun number(n: Int, x: Float, y: Float, size: Float, colour: Int, alpha: Float = 1f) =
         mark(f.over, x, y + 0.5f, size / 1.32f, 1f, 0f, NUMBER, n.toFloat(), alpha, INKS, colour, 0f)
 
-    /** Empty places, the resting ring, where a skip touched, and what the chosen pile could do. */
+    private fun bed(x: Float, y: Float, r: Float, squash: Float, alpha: Float, colour: Int) = mark(f.under, x, y, r, squash, 0f, DISC, 0f, alpha, colour, 1f)
+
+    /** Where the cairn has rested before, empty places, the resting ring, where a skip touched, and what the chosen pile could do. */
     private fun water() {
         val at = stage.at
         val board = stage.session.board
         val y0 = u * 0.1f
+        val rested = stage.session.rested
+        for (k in rested.indices) {
+            val x = at.bedX(rested[k])
+            val y = at.bedY(rested[k])
+            bed(x, y + u * 0.02f, u * (Layout.BED + 0.01f), 0.46f, 0.65f * fade, Light.DEEP)
+            bed(x, y, u * Layout.BED, 0.44f, 0.4f * fade, Light.AMB)
+        }
         for (i in stage.piles.indices) if (stage.piles[i].stones.isEmpty() && i !in board.rock) ring(at.x(i), at.y(i) + y0, u * 0.11f, 0.86f * fade, 1.9f)
         if (board.ring != NONE) {
             val x = at.x(board.ring)

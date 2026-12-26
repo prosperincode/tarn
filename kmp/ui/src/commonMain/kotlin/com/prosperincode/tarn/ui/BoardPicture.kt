@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
 import com.prosperincode.tarn.game.Flight
 import com.prosperincode.tarn.game.Keepsake
+import com.prosperincode.tarn.game.Layout
 import com.prosperincode.tarn.game.Stage.Hint
 import com.prosperincode.tarn.game.Kind
 import com.prosperincode.tarn.game.Pile
@@ -64,6 +65,11 @@ internal class BoardPicture(private val stage: Stage, light: Light, private val 
     /* the picture of the board before this one, on its way out. It keeps the light of its own shore */
     private val before = PlainEvening(light, stage.shores.indices.maxBy { stage.shores[it] } + 1, at.box * d, at.h * d, at.left * d)
 
+    /* a stone under the water, in the colour that the lake gives it, and the dark round it */
+    private val hues = FloatArray(Light.SIZE).also { light.at(0f, FloatArray(SHORES) { n -> if (n == 0) 1f else 0f }, it) }
+    private val bed = Color(hues[Light.AMB], hues[Light.AMB + 1], hues[Light.AMB + 2])
+    private val bedEdge = Color(hues[Light.DEEP], hues[Light.DEEP + 1], hues[Light.DEEP + 2])
+
     /** How strongly everything but the finished cairn still shows. */
     private var fade = 1f
     private val first = board.stones.count { it > 0 }
@@ -90,6 +96,13 @@ internal class BoardPicture(private val stage: Stage, light: Light, private val 
         val e = stage.evening
         fade = 1 - (e * 3).coerceIn(0f, 1f)
         with(if (stage.come > 0) before else evening) { draw(e) }
+        val rested = stage.session.rested
+        for (k in rested.indices) {
+            val x = at.bedX(rested[k]) * d
+            val y = at.bedY(rested[k]) * d
+            oval(bedEdge, x, y + u * 0.02f, u * (Layout.BED + 0.01f), 0.46f, 0.65f * fade)
+            oval(bed, x, y, u * Layout.BED, 0.44f, 0.4f * fade)
+        }
         for (i in 0 until sim.size) if (stage.piles[i].stones.isEmpty() && i !in board.rock) hoop(x(i), y(i) + y0, u * 0.11f, 0.86f, false)
         if (board.ring != NONE) {
             hoop(x(board.ring), y(board.ring) + y0, u * 0.54f, 0.95f, false)
