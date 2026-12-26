@@ -22,13 +22,14 @@
 
   function size() {
     const r = wrap.getBoundingClientRect();
-    W = Math.max(280, Math.min(Math.round(r.width), 520));
-    H = Math.max(420, Math.round(r.height));
+    /* the whole window. Below this there is no room for a board */
+    W = Math.max(280, Math.round(r.width));
+    H = Math.max(220, Math.round(r.height));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     /* a phone's screen is often a fraction of a pixel wider than a whole number, so the canvas is stretched to the true edge */
-    const w = (r.width <= 520 ? r.width : W) + 'px',
+    const w = r.width + 'px',
       h = r.height + 'px';
     cv.style.width = w;
     cv.style.height = h;
@@ -37,12 +38,14 @@
     const q = getComputedStyle($('bar'));
     inst.foot = parseFloat(q.paddingBottom) || 0;
     inst.top = mode ? 0 : $('bar').offsetHeight - inst.foot;
+    inst.resize(W, H);
     if (glass) {
       $('gl').style.width = w;
       $('gl').style.height = h;
-      glass.size(W, H, Math.min(window.devicePixelRatio || 1, inst.res));
+      glass.size(W, H, Math.min(window.devicePixelRatio || 1, inst.res), inst.box);
     }
-    inst.resize(W, H);
+    /* a new size empties the canvas, and nothing is drawn while a sheet is open */
+    if (!sheetWrap.hidden) paint();
   }
   /* routes: nothing plays, #film plays itself, #clean is yours to play with no interface */
   function nav(h) {
@@ -208,6 +211,10 @@
       log();
     }
   });
+  function paint() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    inst.draw(ctx);
+  }
   function frame(t) {
     requestAnimationFrame(frame);
     if (APP.maxFps && t - last < 1000 / APP.maxFps - 3) return;
@@ -218,15 +225,19 @@
     if (dt <= 0) return;
     if (inst.pacing) inst.pacing(dt);
     inst.update(dt);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    inst.draw(ctx);
+    paint();
   }
   const pos = (e) => {
     const r = cv.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
   };
+  /* one finger or mouse plays at a time: the first that comes down on the board or a button is the only one that is heard until it goes.
+     One that rests beside the board is none */
+  let hand = null;
+  const mine = (e) => inst && hand === e.pointerId;
   cv.addEventListener('pointerdown', (e) => {
     Sfx.unlock();
+    if (hand !== null && hand !== e.pointerId) return;
     try {
       cv.setPointerCapture(e.pointerId);
     } catch (x) {
@@ -244,22 +255,30 @@
       }
       return;
     }
-    if (inst && e.isPrimary !== false) inst.down(...p);
+    if (inst && inst.near(...p)) {
+      hand = e.pointerId;
+      inst.down(...p);
+    }
   });
   cv.addEventListener('pointermove', (e) => {
-    if (inst && e.isPrimary !== false) {
+    if (mine(e)) {
       const L = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
       if (L.length > 1) for (const q of L) inst.move(...pos(q));
       else inst.move(...pos(e));
     }
   });
   const end = (e) => {
-    if (inst && e.isPrimary !== false) inst.up(...pos(e));
+    if (mine(e)) inst.up(...pos(e));
+    if (hand === e.pointerId) hand = null;
+  };
+  const gone = (e) => {
+    if (mine(e)) inst.cancel();
+    if (hand === e.pointerId) hand = null;
   };
   cv.addEventListener('pointerup', end);
-  cv.addEventListener('pointercancel', (e) => {
-    if (inst && e.isPrimary !== false) inst.cancel();
-  });
+  cv.addEventListener('pointercancel', gone);
+  /* after a pointerup this comes too, and finds nothing left to do */
+  cv.addEventListener('lostpointercapture', gone);
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {

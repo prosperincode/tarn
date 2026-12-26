@@ -2,6 +2,18 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 26 December 2026, tenth session: 018, wide screens
+
+- **Did:** all nine steps. The lake fills any window, on the web and in the app, and the board stands in a box of at most 520 in the middle. The app is marked as a game and keeps its portrait lock. On phones one thing is new: a soft dark behind the end line, which could hardly be read over the brightest water.
+- **Differs from the task, each in `DECISIONS.md`:** when the lake is drawn coarser, how wide the ripples fade, from which height the end line stands aside.
+- **Checks:** before: 12,012 and 82. After: `node tests/run.js` 13,805 pass, `:shared:jvmTest` 87 pass, 0 failed. New: `tests/wide.js`, 1,793 checks, and `data/wide.json`. `motion.json` and `picture.json` the same to the byte. The end line on all 50 boards, both lights, nine sizes: 5.06 or more over the brightest twentieth of the water, 4.63 over the brightest dot. Emulators of its own: a tablet (API 36) and a phone (API 35).
+- **Seen, and worth knowing:** a game with a portrait lock that stands on a tablet held sideways gets black fields beside it, from Android. Q-13 asks the owner about it.
+- **Review:** a fresh reader, no Must, five Should, four mended and one left with its reason. In `reviews/phase-reviews.md`.
+- **Not checked:** any real tablet, folding phone or phone; Android 17; late frames on a real tablet; TalkBack; a mouse in the app; a window's edge dragged by hand (sizes were set by command); browsers other than Chromium.
+- **Good to know:** `adb emu event send` plays two fingers at once on an emulator where `sendevent` is refused. `adb shell am compat enable OVERRIDE_ANY_ORIENTATION_TO_USER com.prosperincode.tarn` does what "Full screen" does in Android's settings, and `wm size` changes the window in the middle of a board. In Git Bash, give Node paths as `C:/...` when `MSYS_NO_PATHCONV` is set.
+- **Left on the machine:** nothing running, apart from Gradle's own daemon.
+- **Next:** 013.
+
 ## 25 December 2026, ninth session: 012, steps 3 to 8
 
 - **Did:** the owner answered Q-03: five shores. Each shore of the path has its own hills and its own lean in the light, on the web and in the app. One turns into the other in 0.6 s, under water, before a stone rises. A finished picture remembers its shore. Shore 1, the daily, endless and bonus boards are as before.

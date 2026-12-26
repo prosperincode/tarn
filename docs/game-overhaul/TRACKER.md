@@ -5,10 +5,10 @@
 | | |
 |---|---|
 | **Overall status** | IMPLEMENTING |
-| **Last changed** | 25 December 2026, end of the ninth session |
-| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, in commit `94833c6`. 008, in commit `7ff739d`. The play log mended, 009 closed, 010 and 011: in the commit "Complete the path with fifty boards". The trial of 012: in commit `f5d55a1`. 012: in the commit "Give each shore its own hills and light" |
-| **Next task** | 018, Wide screens |
-| **Waiting for the owner** | Nothing that holds up 018. Q-05 and Q-08 can be answered at any time. See `QUESTIONS.md` |
+| **Last changed** | 26 December 2026, end of the tenth session |
+| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, in commit `94833c6`. 008, in commit `7ff739d`. The play log mended, 009 closed, 010 and 011: in the commit "Complete the path with fifty boards". The trial of 012: in commit `f5d55a1`. 012: in commit `7b706c6`. 018: in the commit "Fill wide windows with the lake" |
+| **Next task** | 013, Album and path sheet |
+| **Waiting for the owner** | Nothing that holds up 013. Q-05, Q-08 and Q-13 can be answered at any time. See `QUESTIONS.md` |
 
 ## Tasks
 
@@ -31,13 +31,13 @@
 | [015](implementation/015-touch-feedback.md) | Touch feedback | 004 | READY | none | none | none | none | | See the order below; Q-10 to complete |
 | [016](implementation/016-sound-by-ear.md) | Sound by ear | 004 | READY | none | none | none | none | | See the order below; Q-04 between its parts |
 | [017](implementation/017-play-without-seeing.md) | Play without seeing | 001, 005, 006 | READY | none | none | none | none | | See the order below |
-| [018](implementation/018-wide-screens.md) | Wide screens | 001 | READY | none | none | none | none | | See the order below |
+| [018](implementation/018-wide-screens.md) | Wide screens | 001 | COMPLETE | session of 26 December 2026, tenth | All 9 | Web 13,805, Kotlin 87; browser; tablet emulator (API 36) and phone emulator (API 35); end line on all 50 boards | VERIFIED: a fresh reviewer found no "must" and five "should", four mended, one left with its reason | | None. Q-13 may change the lock |
 | [019](implementation/019-speed-heat-battery.md) | Speed, heat, battery | 005, 011, 012, 015, 018 | NOT_STARTED | none | none | none | none | | Wait; needs a phone |
 | [020](implementation/020-free-version.md) | Free version | 013 | BLOCKED | none | none | none | none | Q-05 | Owner answers Q-05 |
 | [021](implementation/021-release-build.md) | Release build | 001 to 020, 022 | BLOCKED | none | none | none | none | Q-08 | Owner answers Q-08 and has tested the app |
 | [022](implementation/022-shore-chords.md) | Shore chords | 012, 016 | NOT_STARTED | none | none | none | none | | Wait for 016 |
 
-**Suggested order** when several are ready: 018, 013, 014, 015, 016, 017. Then 022, 019, 020. Then the owner tests the whole app, and 021 makes it ready for the Play Store.
+**Suggested order** when several are ready: 013, 014, 015, 016, 017. Then 022, 019, 020. Then the owner tests the whole app, and 021 makes it ready for the Play Store.
 
 ## What each status means
 
@@ -63,8 +63,8 @@
 
 | | Before the overhaul | Now |
 |---|---|---|
-| `node tests/run.js` | 1,253 checks pass | 12,012 pass, 1 to 3 min |
-| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 82 pass |
+| `node tests/run.js` | 1,253 checks pass | 13,805 pass, 1 to 3 min |
+| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 87 pass |
 | Path boards | 16, one a mirror of another | 50, all new |
 | New boards that begin with a taller pile | 0 of 16 | 43 of 50 |
 | Moves of the stored answers that go further than one place | 37% | 61% on the fifty |
@@ -75,6 +75,7 @@
 | Lost board, all but the last move made: how far the light goes | as far as on a good board | it stays where the last good move left it |
 | "No" that comes after 0.5 s, web, 256 positions a frame | not there | 0.3% of moves (limit 1%) |
 | Numbers lying on each other, all stored boards, 716,072 pictures at 320 x 568 | 5,103 | 0 |
+| End line over the brightest twentieth of the water, worst of 50 boards and nine window sizes | 1.2 to 1 (1.8 on phones) | 5.06 (5.74 on phones) |
 | Late frames, Note 10 Lite | 8 in 5,474 | same |
 
 ## Change log
@@ -106,6 +107,7 @@
 | 2026-12-25 | 012 | NOT_STARTED to READY | 011 was the last thing it waited for |
 | 2026-12-25 | 012 | READY to BLOCKED | Steps 1 and 2 are done: a trial of five shores in the web game behind `LOOK.shore = 'five'`, and one page of pictures. It waits for Q-03 |
 | 2026-12-25 | 012 | BLOCKED to COMPLETE | The owner answered Q-03 with A, five shores. Hills, light, the change between them and the finished pictures, on the web and in the app. Not checked: any real phone, so also not "no late frame at the change of shore" |
+| 2026-12-26 | 018 | READY to COMPLETE | The lake fills any window, on the web and in the app, and the board stands in a box of at most 520 in the middle. The app is marked as a game. A soft shade lies behind the end line, on phones too: the only thing that changed there. Not checked: any real tablet, folding phone or phone, Android 17, a mouse in the app, browsers other than Chromium |
 
 ## The first shore, played
 
@@ -184,7 +186,7 @@ By the same AI, in the same way. Nobody has felt them yet.
 
 | Where | What | For |
 |---|---|---|
-| Both games, a mouse and a finger at once | The browser calls both "primary", and the app takes the first touch of each. So a mouse button let go can end a hold that a finger began. Nothing is lost: the rewind stops early | 018, which looks at larger screens with a mouse |
+| The app, a mouse and a finger at once | The web is mended in 018: the first of the two has the board until it is let go. In the app the second one makes the first put its pile back. Nothing is lost. Read in the code, not tried | Nobody yet |
 | `BoardPicture.kt`, the plain board | No test covers it. It also measures each number the first time it is shown, now up to four in one frame. Only on phones that cannot draw the lake | 019, or whoever changes it next |
 | A pile picked while a new board is still rising | Its rings, and now the sums, show at piles that are still under water. The rings always did. Nothing goes wrong | Nobody yet. A matter of taste |
 | `LakeSurface.android.kt`, `resolution()` | When frames are late and the lake lowers its sharpness, one frame shows it too large and out of place. Seen in a film of the emulator, not looked for on a phone. It was so before 003, and it breaks "nothing flashes" | 019, sooner if a phone shows it |
@@ -198,8 +200,10 @@ By the same AI, in the same way. Nobody has felt them yet.
 | The web, site data cleared while the game is open | The game writes its board, its moves and its log down again as the page closes, so nothing is cleared. A second tab with Tarn does the same when it closes | Nobody yet |
 | The web, a page that comes back out of the browser's memory | It is loaded anew, so it needs its server at that moment. Chrome keeps such pages in memory even with `no-store` | Whoever puts the web game on a server |
 | Path boards on the first shore, 2 and 9 | Board 2 gives no choice, and the big moment of board 9 comes first. Both do what the task asks | The owner, when playing 2 and 9 |
-| The smallest screens (320 x 568), a tall pile in the top row | A pile of ten can stand in front of the title "Tarn". No count and no pile is covered. Seen on the last board, before its last move | 018, which looks at the edges of the screen |
+| The smallest screens (320 x 568), a tall pile in the top row | A pile of ten can stand in front of the title "Tarn". No count and no pile is covered. Seen on the last board, before its last move | Left in 018, because on a phone nothing was to change. A matter of taste |
 | A count above a spire | Where a spire stands right in front of a taller pile, the count of the pile covers the tip of the spire (`p507`, `p410`). Both can be read | Nobody yet. A matter of taste |
-| The end line over the brightest water, all shores | The sun's path lies behind it. Over the brightest twentieth of the water it is 2.4 to 1 on the worst boards at first light. It was so before the five shores | 018, step 8, which decides about a shade behind the words. Measure the brightest water, not the average (R19) |
-| The app with less motion, "Next" | One frame shows the new board with the end line and its buttons still over it. Seen in a film of a slow emulator | 019, or 018 if it is seen again |
+| The app with less motion, "Next" | One frame shows the new board with the end line and its buttons still over it. Seen in a film of a slow emulator | 019. Not seen again in 018, and not looked for |
 | The flat web version | A change of shore that begins in play paints the whole background anew 36 times. Only without WebGL2 | Nobody, unless the flat version matters |
+| Very low windows, such as a phone on its side | Places are small there: 26 dp wide at 915 x 412, 17 at 800 x 360. Playable, not comfortable. The app is upright on phones, so only a browser or a split screen gets there | Nobody yet |
+| A window of more than 2,600 dp | The hills go on level beyond the second box on each side. No Android device is that wide | Nobody |
+| The shade behind the end line at first light | On a phone it looks like deeper water. In wide or low windows it can be seen as a dark place on the bright water. Lighter, and the words fall under 4.5 over the brightest glints | The owner, when looking at finished pictures |

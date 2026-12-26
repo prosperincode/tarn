@@ -59,10 +59,10 @@ internal class BoardPicture(private val stage: Stage, light: Light, private val 
     private val numbers = Numbers(stage, TALL, 0.2f)
     private val y0 = u * 0.1f
     private val pebbles = PlainStones(u, d)
-    private val evening = PlainEvening(light, stage.session.shore, at.w * d, at.h * d)
+    private val evening = PlainEvening(light, stage.session.shore, at.box * d, at.h * d, at.left * d)
 
     /* the picture of the board before this one, on its way out. It keeps the light of its own shore */
-    private val before = PlainEvening(light, stage.shores.indices.maxBy { stage.shores[it] } + 1, at.w * d, at.h * d)
+    private val before = PlainEvening(light, stage.shores.indices.maxBy { stage.shores[it] } + 1, at.box * d, at.h * d, at.left * d)
 
     /** How strongly everything but the finished cairn still shows. */
     private var fade = 1f
@@ -146,8 +146,8 @@ internal class BoardPicture(private val stage: Stage, light: Light, private val 
         val lean = p.lean * u * 0.05f
         if (stage.finished) {
             val e = stage.evening
-            val size = lerp(1f, LakePen.cairnSize(at.w, at.h, p.stones) / at.u, e)
-            translate((at.w * d * LakePen.CAIRN_ACROSS - x) * e, (at.h * d * LakePen.CAIRN_DOWN - y) * e) {
+            val size = lerp(1f, LakePen.cairnSize(at.box, at.h, p.stones) / at.u, e)
+            translate(((at.left + at.box * LakePen.CAIRN_ACROSS) * d - x) * e, (at.h * d * LakePen.CAIRN_DOWN - y) * e) {
                 scale(size, Offset(x, y)) { with(pebbles) { pile(p.stones, x, y, up, lean, gap, 0f) } }
             }
             return
@@ -263,23 +263,25 @@ private class PlainStones(private val u: Float, private val d: Float) {
     }
 }
 
-/** The finished picture's sky, sun and water in plain shapes, [w] by [h] pixels. */
-private class PlainEvening(light: Light, shore: Int, private val w: Float, private val h: Float) {
+/** The finished picture's sky, sun and water in plain shapes, [w] by [h] pixels, and so far beside it on each [side]. */
+private class PlainEvening(light: Light, shore: Int, w: Float, private val h: Float, private val side: Float = 0f) {
+    private val round = w * 0.055f
+    private val wide = w + side * 2
     private val hues = FloatArray(Light.SIZE).also { light.at(1f, FloatArray(SHORES) { n -> if (n == shore - 1) 1f else 0f }, it) }
     private fun hue(at: Int) = Color(hues[at], hues[at + 1], hues[at + 2])
     private val horizon = h * LakePen.SKY
     private val sky = Brush.verticalGradient(0f to hue(Light.SKY0), 0.58f to hue(Light.SKY1), 1f to hue(Light.SKY2), endY = horizon)
     private val water = Brush.verticalGradient(0f to hue(Light.MIST), 0.3f to hue(Light.MID), 1f to hue(Light.DEEP), startY = horizon, endY = h)
-    private val sun = Offset(w * LakeFrame.SUN_ACROSS, horizon - w * hues[Light.SUN_HEIGHT])
+    private val sun = Offset(side + w * LakeFrame.SUN_ACROSS, horizon - w * hues[Light.SUN_HEIGHT])
     private val glow = Brush.radialGradient(listOf(hue(Light.SUN), hue(Light.SUN).copy(alpha = 0f)), sun, w * 0.5f)
     private val disc = hue(Light.SUN)
 
     fun DrawScope.draw(alpha: Float) {
         if (alpha <= 0) return
-        drawRect(sky, Offset.Zero, Size(w, horizon), alpha)
-        drawRect(glow, Offset.Zero, Size(w, horizon), alpha * 0.8f)
-        drawCircle(disc, w * 0.055f, sun, alpha)
-        drawRect(water, Offset(0f, horizon), Size(w, h - horizon), alpha)
+        drawRect(sky, Offset.Zero, Size(wide, horizon), alpha)
+        drawRect(glow, Offset.Zero, Size(wide, horizon), alpha * 0.8f)
+        drawCircle(disc, round, sun, alpha)
+        drawRect(water, Offset(0f, horizon), Size(wide, h - horizon), alpha)
     }
 }
 

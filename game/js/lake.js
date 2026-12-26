@@ -8,7 +8,14 @@ const Lake = (() => {
 precision highp float;
 uniform vec2 uR,uSun,uCam;uniform float uHy,uT,uE,uPx,uGlow,uDisc,uStar,uPaint;
 uniform vec3 cSky0,cSky1,cSky2,cSun,cMist,cDeep,cMid,cKey,cAmb,cHill[4];
+/* the lake is as wide as the window, but everything in it has the size it has in the board's box: where the box begins, how wide it is, and how
+   many boxes wide the hills go on to each side of it, 0 on a phone */
+uniform vec3 uBox;
 uniform sampler2D uN,uRidge,uWave;
+float across(float x){return (x-uBox.x)/uBox.y;}
+/* the ripples live in the box. The more of the lake there is beside it, the earlier they fade out before its edge, or the edge could be seen */
+vec2 rip(vec2 p){float x=across(p.x);vec2 r=texture(uWave,vec2(x,(p.y-uHy)/(uR.y-uHy))).rg;
+  return uBox.z>0.?r*smoothstep(0.,min(.24,uBox.x/uBox.y*2.),min(x,1.-x)):r;}
 `;
   const VS_FULL = `#version 300 es
 void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}`;
@@ -25,7 +32,7 @@ void main(){vec2 u=gl_FragCoord.xy/512.;vec2 c=u*48.,i=floor(c);float d=9.;
 for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y);d=min(d,length(g+h2(i+g,48.,9.)-(c-i)));}
 o=vec4(.5+.62*fbm(u,4.,1.),.5+.62*fbm(u,8.,7.),.5+.8*fbm(u,64.,3.),d);}`;
 
-  /* what stands above the water line. q.x: 0..1 across, q.y: height above the horizon in screen widths */
+  /* what stands above the water line. q.x: 0..1 across the box, q.y: height above the horizon in widths of the box */
   const FAR = `
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 far(vec2 q,float px,float soft){
@@ -43,7 +50,7 @@ vec3 far(vec2 q,float px,float soft){
   c+=(1.-c)*cSun*(g*.52+g2*.62);
   float R=.050;c=mix(c,max(c,mix(cSun,vec3(1.,.985,.95),.6)),smoothstep(R+px+.004*soft,R-px-.004*soft,r)*uDisc);
   if(q.y>.21+px)return c;
-  vec4 H=texture(uRidge,vec2(q.x,.5));
+  float k=clamp(floor(q.x),-uBox.z,uBox.z);vec4 H=texture(uRidge,vec2(q.x-k,(k+2.5)/5.));
   for(int i=0;i<4;i++){float d=H[i]-q.y,m=smoothstep(-px*.7,px*.7,d);if(m<=0.)continue;
     float w=clamp(d/max(H[i],.01),0.,1.),fi=float(i);
     vec3 k=mix(cHill[i],cMist,(.62-fi*.12)*w*w+.05);
@@ -53,11 +60,10 @@ vec3 far(vec2 q,float px,float soft){
   return c;}
 float veil(float x,float d){float a=texture(uN,vec2(x*.42+uT*.0032,d*.55+uT*.0006)).r,b=texture(uN,vec2(x*.85-uT*.0021,d*1.3+.3)).g;
   return smoothstep(.30,.86,a*.62+b*.44);}
-vec2 breeze(vec2 p){float t=max((p.y-uHy)/(uR.y-uHy),0.),z=1./(t+.10);vec2 w=vec2((p.x/uR.x-.5)*z*.55+.5,z*.62);
+vec2 breeze(vec2 p){float t=max((p.y-uHy)/(uR.y-uHy),0.),z=1./(t+.10);vec2 w=vec2((across(p.x)-.5)*z*.55+.5,z*.62);
   vec4 a=texture(uN,w*vec2(.55,.8)+uT*vec2(.004,.010)),b=texture(uN,w.yx*vec2(.9,1.3)+uT*vec2(-.008,.005));
   float patchy=smoothstep(.35,.75,texture(uN,w*.12+uT*.0016).g);
   return (vec2(a.r+b.g,a.g+b.r)-1.)*(.35+.65*patchy);}
-vec2 rip(vec2 p){return texture(uWave,vec2(p.x/uR.x,(p.y-uHy)/(uR.y-uHy))).rg;}
 vec3 dith(vec3 c){return c+(hash(gl_FragCoord.xy)-.5)/200.;}
 `;
   const FS_SCENE =
@@ -66,27 +72,27 @@ vec3 dith(vec3 c){return c+(hash(gl_FragCoord.xy)-.5)/200.;}
     `out vec4 o;
 void main(){
   vec2 p=vec2(gl_FragCoord.x,0.)*uPx;p.y=uR.y-gl_FragCoord.y*uPx;
-  if(uPaint>0.){vec4 j=texture(uN,p/uR.x*1.7);p+=(vec2(j.r,j.g)-.5)*uR.x*.055*uPaint;p+=(texture(uN,p/uR.x*5.).gr-.5)*uR.x*.022*uPaint;}
-  float W=uR.x,d=p.y-uHy,px=uPx/W;vec3 c;
-  if(d<0.){c=far(vec2(p.x/W,-d/W),px,0.);}
+  if(uPaint>0.){vec4 j=texture(uN,p/uBox.y*1.7);p+=(vec2(j.r,j.g)-.5)*uBox.y*.055*uPaint;p+=(texture(uN,p/uBox.y*5.).gr-.5)*uBox.y*.022*uPaint;}
+  float W=uBox.y,x=across(p.x),d=p.y-uHy,px=uPx/W;vec3 c;
+  if(d<0.){c=far(vec2(x,-d/W),px,0.);}
   else{
     float t=d/(uR.y-uHy);
     vec2 b=breeze(p),r=rip(p),n=b*mix(.55,.30,t)+r;
     float dw=d/W;
-    vec2 q=vec2(p.x/W+b.x*.030*(.3+t)+r.x*.060,dw+(b.y*.13+r.y*.42)*(.12+dw));
+    vec2 q=vec2(x+b.x*.030*(.3+t)+r.x*.060,dw+(b.y*.13+r.y*.42)*(.12+dw));
     vec3 sky=far(vec2(q.x,max(q.y,.0015)),px+.004+t*.01,1.);
     float F=mix(mix(.34,.62,uE),.97,exp(-t*mix(3.6,2.2,uE)));
     F=clamp(F+r.y*.30+b.y*.05,.08,1.);
     vec3 body=mix(cMid,cDeep,smoothstep(.0,.85,t));
         c=mix(body,sky,F);
     /* ripples: the side that faces the light catches it, the back of the wave shows the deep */
-    float s=r.y*.9+r.x*.45*clamp((uSun.x-p.x/W)*3.,-1.,1.);
+    float s=r.y*.9+r.x*.45*clamp((uSun.x-x)*3.,-1.,1.);
     c+=cSun*clamp(s,0.,.6)*.44*(.55+.45*uGlow);c*=1.-clamp(-s,0.,.6)*.62;
     /* the sun's path: slow, separate glints that never blink */
-    float dx=(p.x/W-uSun.x)+n.x*.10,wd=.045+.13*t;
+    float dx=(x-uSun.x)+n.x*.10,wd=.045+.13*t;
     float path=exp(-dx*dx/(wd*wd))*(1.-smoothstep(.08,.62,t)*mix(1.,.55,uE));
     if(path>.0005){
-    float z=1./(t+.07);vec2 w=vec2((p.x/W-uSun.x)*z*1.5,z*2.1);
+    float z=1./(t+.07);vec2 w=vec2((x-uSun.x)*z*1.5,z*2.1);
     float g=texture(uN,w*vec2(.5,1.7)+vec2(uT*.006,uT*.011)).g*texture(uN,w*vec2(.8,2.3)+vec2(-uT*.007,uT*.004)).r;
     g=smoothstep(.27,.44,g+s*.22-t*.05);
     c+=(1.-c*.7)*cSun*g*path*mix(mix(1.,.5,smoothstep(.1,.35,t)),1.,uE)*(.12+.66*uGlow);}
@@ -94,9 +100,9 @@ void main(){
   }
   /* mist lies on the far water and hides the seam */
   float hm=abs(d)/W,m=exp(-hm*hm*mix(130.,60.,uE)*(d<0.?2.6:1.));
-  if(m>.0005)m*=.22+.70*veil(p.x/W,d/W);
+  if(m>.0005)m*=.22+.70*veil(x,d/W);
   m=max(m,exp(-hm*hm*9000.)*.72);
-  c=mix(c,mix(cMist,cSun,.22*uGlow*exp(-abs(p.x/W-uSun.x)*4.)),m*.86);
+  c=mix(c,mix(cMist,cSun,.22*uGlow*exp(-abs(x-uSun.x)*4.)),m*.86);
   c=mix(c,cSky0*.62,.62*(1.-smoothstep(0.,.23,p.y/W))*(1.-.35*uE));
   vec2 v=p/uR-.5;c*=1.-dot(v,v)*(.20+.26*uE);
   if(uPaint>0.){float pg=texture(uN,gl_FragCoord.xy*uPx/90.).b;c*=1.+(pg-.5)*.16*uPaint;}
@@ -177,7 +183,7 @@ void main(){
   float wet=smoothstep(.20,.09,up+(t1.r-.5)*.16);
   if(!quartz){float lu=dot(c,vec3(.3,.6,.1));c=mix(c,mix(vec3(lu),c,1.35)*.56,wet);}gl=mix(gl,.8,wet);
   /* one low sun behind the hills, the open sky above, the lake below */
-  vec3 L=normalize(vec3((uSun.x-v0.x/uR.x)*.8+.16,mix(.86,.42,uE),mix(-.42,-.62,uE)));
+  vec3 L=normalize(vec3((uSun.x-across(v0.x))*.8+.16,mix(.86,.42,uE),mix(-.42,-.62,uE)));
   float nl=dot(N,L),lit=smoothstep(-.35,1.,nl);
   float occ=1.;if(mod(v2.a,2.)>.5)occ*=mix(.40,1.,smoothstep(-1.,-.15,P.y/v1.x));
   if(v2.a>1.5)occ*=mix(1.,.50,smoothstep(.50,.92,P.y/v1.x)*smoothstep(1.0,.5,length(P.xz)));
@@ -193,7 +199,7 @@ void main(){
     k+=mix(cSky2,cSun,.6)*(smoothstep(clamp(fwidth(edge)*2.,.05,.3),.0,edge)*(.20+.55*smoothstep(-.1,.6,N.y-N.z*.6))+smoothstep(1.,1.75,up)*.16);}
   float al=cov*v3.y;
   if(m>.5){float F=mix(.50,.80,uE);k=mix(k,mix(cMid,cDeep,.4),.26);al*=F*exp(-dist/a*mix(.42,.16,uE))*smoothstep(0.,.05,up);
-    float z=texture(uN,vec2(vP.x/uR.x*1.3,vP.y/uR.x*7.+uT*.01)).g;al*=.80+.34*z;}
+    float z=texture(uN,vec2(across(vP.x)*1.3,vP.y/uBox.y*7.+uT*.01)).g;al*=.80+.34*z;}
   else{
     k+=cSun*v3.z*.16*(.4+lit);
     if(up<0.){float dp=-up;k=mix(k,mix(cMid,cDeep,.6),clamp(.42+dp*2.,0.,1.));al*=exp(-dp*5.5);}
@@ -211,7 +217,7 @@ void main(){vec2 k=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;ve
     HEAD +
     `uniform sampler2D uGlyph;in vec2 vP;flat in vec4 v0,v1,v2;out vec4 o;
 /* v0: x, y, radius, squash. v1: width, type, value, alpha. v2: colour, bend with the ripples */
-void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(p.y-uHy)/(uR.y-uHy))).rg;p+=r*7.*v2.a;}
+void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy)p+=rip(p)*7.*v2.a;
   vec2 d=p-v0.xy;float ty=v1.y;vec3 c=v2.rgb;float al;
   if(ty>2.5){vec2 u=d/v0.z*.5+.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)discard;float n=v1.z;u=(vec2(mod(n,8.),floor(n/8.))+u)/vec2(8.,4.);al=texture(uGlyph,u).a;}
   else{vec2 e=vec2(1.,1./v0.w);float r=length(d*e),g=length(d*e*e)/max(r,1e-3),s=(r-v0.z)/max(g,1e-3);
@@ -274,39 +280,63 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
   ];
   /* points across the screen at which the hills are worked out */
   const POINTS = 1024,
+    CLEAR = 0.005 /* a tree beside the board stands this far from the edge of its box, so none is cut in two */,
+    SIDES = 2 /* boxes on each side that have hills of their own. Further out the last point goes on */,
     FIRST = [1, 0, 0, 0, 0];
-  function place({ seed, wood, hills }) {
+  /* beside the board the three far ridges are now and then lower, each in places of its own, or the same tops would come back at even steps.
+     x: where, with 0 and 1 the edges of the board's box. Between them nothing changes */
+  const lower = (x, ridge) => {
+    const out = Math.max(-x, x - 1);
+    return out > 0 ? 1 - 0.55 * swell(out / 0.3) * (0.5 + 0.5 * Math.sin(x * (6.1 + ridge * 1.7) + ridge * 2.3)) : 1;
+  };
+  /* k: 0 for the hills over the board, or how many boxes to the right or to the left of them */
+  function place({ seed, wood, hills }, k = 0) {
     const N = POINTS,
       d = new Float32Array(N * 4),
       r = seeded(seed),
       ph = [...Array(24)].map(() => r(TAU)),
-      wave = (x) => [(k, f) => Math.sin(x * f + ph[k]), (k, f) => 1 - Math.abs(Math.sin(x * f + ph[k]))];
-    for (let i = 0; i < N; i++) d.set(hills(i / N, ...wave(i / N)).map((v) => Math.min(0.205, Math.max(0.002, v))), i * 4);
+      four = (x) => hills(x, (n, f) => Math.sin(x * f + ph[n]), (n, f) => 1 - Math.abs(Math.sin(x * f + ph[n]))).map((v, n) => Math.min(0.205, Math.max(0.002, n < 3 ? v * lower(x, n) : v)));
+    for (let i = 0; i < N; i++) d.set(four(i / N + k), i * 4);
     /* trees stand on the nearest hill, and are lower where it is low */
     const land = d.filter((v, i) => i % 4 === 3);
-    for (let x = 0; x < 1; x += r(wood[2], wood[3])) {
+    /* x: where in its own box. far: how many points further that box is */
+    const tree = (r, x, far, land) => {
       const c = Math.min(N - 1, Math.round(x * N)),
-        h = r(wood[0], wood[1]) * Math.min(1, 0.3 + land[c] * 40) * (0.62 + 0.38 * Math.sin(x * 31 + ph[20]) * Math.sin(x * 12 + ph[21])),
-        t = r(0.0022, 0.0046) * N;
-      for (let i = Math.max(0, Math.ceil(c - t)); i < Math.min(N, c + t); i++) d[i * 4 + 3] = Math.max(d[i * 4 + 3], land[c] + h * (1 - Math.abs(i - c) / t));
+        foot = land(c),
+        X = x + k - far / N,
+        h = r(wood[0], wood[1]) * Math.min(1, 0.3 + foot * 40) * (0.62 + 0.38 * Math.sin(X * 31 + ph[20]) * Math.sin(X * 12 + ph[21])),
+        t = r(0.0022, 0.0046) * N,
+        m = c - far;
+      for (let i = Math.max(0, Math.ceil(m - t)); i < Math.min(N, m + t); i++) d[i * 4 + 3] = Math.max(d[i * 4 + 3], foot + h * (1 - Math.abs(i - m) / t));
+    };
+    /* the trees at the edge of the middle reach into the box beside it. A box further out has none in common with it */
+    const middle = k ? (c) => Math.fround(four(c / N)[3]) : (c) => land[c];
+    if (Math.abs(k) < 2) for (let x = 0; x < 1; x += r(wood[2], wood[3])) tree(r, x, k * N, middle);
+    if (k) {
+      const o = seeded(seed + 100 * (k + 5));
+      for (let x = CLEAR; x < 1 - CLEAR; x += o(wood[2], wood[3])) tree(o, x, 0, (c) => land[c]);
     }
     return d;
   }
   /* the first shore: four ridges, and the nearest carries a line of trees */
-  function open() {
+  function open(k = 0) {
     const N = POINTS,
       d = new Float32Array(N * 4),
       r = seeded(21),
       ph = [...Array(24)].map(() => r(TAU));
     const trees = [];
-    for (let x = 0; x < 1; x += r(0.004, 0.011)) trees.push([x, r(0.004, 0.014), r(0.0022, 0.0046)]);
+    if (Math.abs(k) < 2) for (let x = 0; x < 1; x += r(0.004, 0.011)) trees.push([x, r(0.004, 0.014), r(0.0022, 0.0046)]);
+    if (k) {
+      const o = seeded(21 + 100 * (k + 5));
+      for (let x = CLEAR; x < 1 - CLEAR; x += o(0.004, 0.011)) trees.push([x + k, o(0.004, 0.014), o(0.0022, 0.0046)]);
+    }
     for (let i = 0; i < N; i++) {
-      const x = i / N,
+      const x = i / N + k,
         w = (k, f) => Math.sin(x * f + ph[k]),
         rg = (k, f) => 1 - Math.abs(Math.sin(x * f + ph[k]));
-      d[i * 4] = 0.125 + 0.036 * w(0, 3.1) + 0.026 * rg(1, 5.3) + 0.012 * rg(2, 13) + 0.005 * w(3, 37);
-      d[i * 4 + 1] = 0.083 + 0.026 * w(4, 4.2) + 0.015 * rg(5, 8.1) + 0.006 * w(6, 23) + 0.002 * w(7, 71);
-      d[i * 4 + 2] = 0.046 + 0.018 * w(8, 5.6) + 0.007 * w(9, 13.7) + 0.0022 * w(10, 47) + 0.001 * w(11, 160);
+      d[i * 4] = (0.125 + 0.036 * w(0, 3.1) + 0.026 * rg(1, 5.3) + 0.012 * rg(2, 13) + 0.005 * w(3, 37)) * lower(x, 0);
+      d[i * 4 + 1] = (0.083 + 0.026 * w(4, 4.2) + 0.015 * rg(5, 8.1) + 0.006 * w(6, 23) + 0.002 * w(7, 71)) * lower(x, 1);
+      d[i * 4 + 2] = (0.046 + 0.018 * w(8, 5.6) + 0.007 * w(9, 13.7) + 0.0022 * w(10, 47) + 0.001 * w(11, 160)) * lower(x, 2);
       const land = Math.max(0, w(12, 4.4));
       let near = 0.01 + 0.017 * land + 0.004 * w(13, 17);
       for (const [tx, th, tw] of trees) {
@@ -319,12 +349,16 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
   }
   /* the hills of all five shores, worked out once, before anything is played */
   let made = null;
-  const ridges = () => (made ||= [open(), ...PLACES.slice(1).map(place)]);
+  const ridges = () => (made ||= [open(), ...PLACES.slice(1).map((p) => place(p))]);
+  /* the hills beside the board, k boxes to the right or to the left. Only a wide window asks for them */
+  const more = new Map(),
+    beside = (k) => more.get(k) || more.set(k, [open(k), ...PLACES.slice(1).map((p) => place(p, k))]).get(k);
   class Lake {
     constructor(cv) {
       this.cv = cv;
       this.lost = false;
       this.scale = 2;
+      this.sides = 0;
       const gl = (this.gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }));
       if (!gl) throw new Error('no webgl2');
       cv.addEventListener('webglcontextlost', (e) => {
@@ -406,7 +440,8 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
       gl.deleteProgram(np);
       gl.generateMipmap(gl.TEXTURE_2D);
       this.tRidge = this.tex(1, gl.CLAMP_TO_EDGE, gl.LINEAR);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, POINTS, 1, 0, gl.RGBA, gl.FLOAT, null);
+      /* a row for each box, the board's own in the middle */
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, POINTS, SIDES * 2 + 1, 0, gl.RGBA, gl.FLOAT, null);
       this.shoreIs = null;
       this.tWave = this.tex(2, gl.CLAMP_TO_EDGE, gl.LINEAR);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, 1, 1, 0, gl.RG, gl.FLOAT, new Float32Array(2));
@@ -435,18 +470,20 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
       if (this.shoreIs && parts.every((v, i) => v === this.shoreIs[i])) return;
       this.shoreIs = [...parts];
       const gl = this.gl,
-        all = ridges(),
         one = parts.indexOf(1);
-      let d = all[one];
-      if (!d) {
-        d = this.blend ||= new Float32Array(POINTS * 4);
-        d.fill(0);
-        parts.forEach((v, n) => {
-          if (v > 0) for (let i = 0; i < d.length; i++) d[i] += v * all[n][i];
-        });
-      }
       gl.activeTexture(gl.TEXTURE1);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, POINTS, 1, gl.RGBA, gl.FLOAT, d);
+      for (let k = -this.sides; k <= this.sides; k++) {
+        const all = k ? beside(k) : ridges();
+        let d = all[one];
+        if (!d) {
+          d = this.blend ||= new Float32Array(POINTS * 4);
+          d.fill(0);
+          parts.forEach((v, n) => {
+            if (v > 0) for (let i = 0; i < d.length; i++) d[i] += v * all[n][i];
+          });
+        }
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, SIDES + k, POINTS, 1, gl.RGBA, gl.FLOAT, d);
+      }
     }
     glyphs() {
       const ok = !document.fonts || !document.fonts.check || document.fonts.check('20px ' + FONT),
@@ -467,11 +504,20 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
       gl.activeTexture(gl.TEXTURE3);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
     }
-    size(W, H, scale) {
+    /* box: how wide the board's box is. It stands in the middle, and without one it is the whole picture */
+    size(W, H, scale, box = W) {
       const w = Math.round(W * scale),
         h = Math.round(H * scale);
       this.W = W;
       this.H = H;
+      this.box = box;
+      this.left = (W - box) / 2;
+      const sides = Math.min(SIDES, Math.ceil(this.left / box));
+      if (sides !== this.sides) {
+        this.sides = sides;
+        this.shoreIs = null;
+        for (let k = 1; k <= sides; k++) beside(k), beside(-k);
+      }
       this.scale = scale;
       if (this.cv.width !== w) this.cv.width = w;
       if (this.cv.height !== h) this.cv.height = h;
@@ -483,6 +529,7 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
         f = (k, v) => u[k] && gl.uniform1f(u[k], v);
       gl.useProgram(p);
       gl.uniform2f(u.uR, this.W, this.H);
+      if (u.uBox) gl.uniform3f(u.uBox, this.left, this.box, this.sides);
       if (u.uSun) gl.uniform2f(u.uSun, s.sx, L.sunY);
       if (u.uCam) gl.uniform2f(u.uCam, Math.cos(s.phi), Math.sin(s.phi));
       f('uHy', s.hy);
@@ -590,6 +637,7 @@ void main(){vec2 p=vP;if(v2.a>0.&&vP.y>uHy){vec2 r=texture(uWave,vec2(p.x/uR.x,(
   }
   Lake.rgb = rgb;
   Lake.ridges = ridges;
+  Lake.beside = beside;
   /* a lake on this canvas, or null if the device cannot draw one */
   Lake.on = (cv) => {
     if (Lake.off) return null;

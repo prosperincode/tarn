@@ -38,6 +38,7 @@ I ran every step but the last here, and the project was created with the game in
 | `data/golden.json` | Every step of every board, for checking a port |
 | `data/motion.json` | How everything moves in the web game, recorded frame by frame from the first touch to the end of the release, with the light, the water, and every sound and vibration, for checking a port |
 | `data/picture.json` | What the web game asks the lake to draw at 390 moments, and for three finished pictures, for checking a port |
+| `data/wide.json` | The same as these two for windows wider than a phone and for a window that changes its size, with the hills beside the board, for checking a port |
 | `data/outlook.json` | Whether 300 positions can still be finished, and where the cairn can rest on every stored board, for checking a port |
 | `docs/GAME_SPEC.md` | Rules, boards, touch, saving, every line of text |
 | `docs/LOOK_MOTION_SOUND.md` | Colours, layout, timings, drawing order, sound and vibration |
@@ -49,7 +50,7 @@ I ran every step but the last here, and the project was created with the game in
 | `fonts/` | Marcellus and Instrument Sans as TTF, with their licences |
 | `assets/` | Placeholder icon and splash, drawn by the game |
 | `tests/` | `node tests/run.js` checks the rules, that the path and the made boards are worth playing and tell the truth at the end, what can still be finished, that closing the game never loses a board or its ending, undo by tap and by hold, that the light never rises on a lost board, the sums and the aim while a pile is held, the five shores and the way from one to another, the play log, and the numbers by which path boards are chosen. `reference_port.py` is the rules in a second language |
-| `tools/` | `workshop.js` turns an idea in `tools/ideas/` into a sheet of 12 path boards to choose from, and `measure.js` holds what a board is judged by. `keys.js` keeps a key with its board for ever. `kinds.js` finds a board of the path by what it is, for tests and recordings. `make_data.js` writes `data/levels.json` and the same list for Kotlin, `data/boards.json` and `data/golden.json` again; run it first, then the next two. `make_motion.js` records `data/motion.json` and `data/picture.json` again. `make_outlook.js` records `data/outlook.json` again. `make_shaders.js` copies the shaders from `lake.js` into the Android app. `make_sounds.js` copies the list in `sounds.json` into it |
+| `tools/` | `workshop.js` turns an idea in `tools/ideas/` into a sheet of 12 path boards to choose from, and `measure.js` holds what a board is judged by. `keys.js` keeps a key with its board for ever. `kinds.js` finds a board of the path by what it is, for tests and recordings. `make_data.js` writes `data/levels.json` and the same list for Kotlin, `data/boards.json` and `data/golden.json` again; run it first, then the next two. `make_motion.js` records `data/motion.json`, `data/picture.json` and `data/wide.json` again. `make_outlook.js` records `data/outlook.json` again. `make_shaders.js` copies the shaders from `lake.js` into the Android app. `make_sounds.js` copies the list in `sounds.json` into it |
 
 ## Licences
 

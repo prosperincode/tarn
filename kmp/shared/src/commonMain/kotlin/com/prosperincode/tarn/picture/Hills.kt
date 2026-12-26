@@ -10,52 +10,87 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
 
-/** How many points across the screen the hills are worked out at. */
+/** How many points across the board's box the hills are worked out at. */
 const val HILL_POINTS = 1024
 
 /** The shores of the path, each with its own hills and its own lean in the [Light]. */
 const val SHORES = 5
 
 /**
- * The hills of all five shores, worked out once by whoever asks first: the height of four ridges at each point, far to near, in screen
- * widths. The same as `ridges()` in lake.js. Ask before anything is played, and not on the main thread.
+ * The hills of all five shores, worked out once by whoever asks first: the height of four ridges at each point, far to near, in widths of
+ * the board's box. The same as `ridges()` in lake.js. Ask before anything is played, and not on the main thread.
  */
-val HILLS: List<FloatArray> by lazy { listOf(openWater()) + PLACES.map(::place) }
+val HILLS: List<FloatArray> by lazy { shores(0) }
 
-/** The hills when there is so much of each shore in the picture, 1 in all. [out] is used only on the way from one to another. */
-fun hillsOf(shores: FloatArray, out: FloatArray): FloatArray {
-    for (n in 0 until SHORES) if (shores[n] == 1f) return HILLS[n]
+/** So many boxes on each side of the board's have hills of their own. Further out the last point goes on. */
+const val SIDES = 2
+
+private val more = (1..SIDES).flatMap { listOf(-it, it) }.associateWith { lazy { shores(it) } }
+
+/**
+ * The hills [k] boxes to the right of the board's, or to the left if it is less than 0, and [HILLS] for 0. The same as `beside()` in lake.js.
+ * Only a wide window asks for them. They are worked out once, and not on the main thread.
+ */
+fun hillsBeside(k: Int): List<FloatArray> = if (k == 0) HILLS else more.getValue(k).value
+
+private fun shores(k: Int) = listOf(openWater(k)) + PLACES.map { place(it, k) }
+
+/** The hills when there is so much of each shore in the picture, 1 in all, [k] boxes beside the board's. [out] is used only on the way from one to another. */
+fun hillsOf(shores: FloatArray, out: FloatArray, k: Int = 0): FloatArray {
+    val all = hillsBeside(k)
+    for (n in 0 until SHORES) if (shores[n] == 1f) return all[n]
     out.fill(0f)
     for (n in 0 until SHORES) {
         val part = shores[n]
         if (part <= 0f) continue
-        val hills = HILLS[n]
+        val hills = all[n]
         for (i in out.indices) out[i] += part * hills[i]
     }
     return out
 }
 
+/* a tree beside the board stands this far from the edge of its box, so none is cut in two */
+private const val CLEAR = 0.005
+
+/* the trees of a box beside the board */
+private fun other(seed: Long, k: Int) = Rng(seed + 100L * (k + 5))
+
+/**
+ * Beside the board the three far ridges are now and then lower, each in places of its own, or the same tops would come back at even steps.
+ * [x]: where, with 0 and 1 the edges of the board's box. Between them nothing changes.
+ */
+private fun lower(x: Double, ridge: Int): Double {
+    val out = max(-x, x - 1)
+    if (out <= 0) return 1.0
+    val q = min(1.0, out / 0.3)
+    return 1 - 0.55 * (q * q * (3 - 2 * q)) * (0.5 + 0.5 * sin(x * (6.1 + ridge * 1.7) + ridge * 2.3))
+}
+
 /* the first shore. The nearest ridge carries a line of trees */
-private fun openWater(): FloatArray {
+private fun openWater(k: Int): FloatArray {
     val r = Rng(21)
-    fun rnd(a: Double, b: Double) = a + r.next() * (b - a)
     val phase = DoubleArray(24) { r.next() * 2 * PI }
     class Tree(val x: Double, val tall: Double, val wide: Double)
 
     val trees = ArrayList<Tree>()
-    var at = 0.0
-    while (at < 1) {
-        trees += Tree(at, rnd(0.004, 0.014), rnd(0.0022, 0.0046))
-        at += rnd(0.004, 0.011)
+    fun wood(r: Rng, from: Double, far: Int) {
+        fun rnd(a: Double, b: Double) = a + r.next() * (b - a)
+        var at = from
+        while (at < 1 - from) {
+            trees += Tree(at + far, rnd(0.004, 0.014), rnd(0.0022, 0.0046))
+            at += rnd(0.004, 0.011)
+        }
     }
+    if (abs(k) < 2) wood(r, 0.0, 0)
+    if (k != 0) wood(other(21, k), CLEAR, k)
     val out = FloatArray(HILL_POINTS * 4)
     for (i in 0 until HILL_POINTS) {
-        val x = i.toDouble() / HILL_POINTS
-        fun wave(k: Int, f: Double) = sin(x * f + phase[k])
-        fun ridge(k: Int, f: Double) = 1 - abs(sin(x * f + phase[k]))
-        out[i * 4] = (0.125 + 0.036 * wave(0, 3.1) + 0.026 * ridge(1, 5.3) + 0.012 * ridge(2, 13.0) + 0.005 * wave(3, 37.0)).toFloat()
-        out[i * 4 + 1] = (0.083 + 0.026 * wave(4, 4.2) + 0.015 * ridge(5, 8.1) + 0.006 * wave(6, 23.0) + 0.002 * wave(7, 71.0)).toFloat()
-        out[i * 4 + 2] = (0.046 + 0.018 * wave(8, 5.6) + 0.007 * wave(9, 13.7) + 0.0022 * wave(10, 47.0) + 0.001 * wave(11, 160.0)).toFloat()
+        val x = i.toDouble() / HILL_POINTS + k
+        fun wave(n: Int, f: Double) = sin(x * f + phase[n])
+        fun ridge(n: Int, f: Double) = 1 - abs(sin(x * f + phase[n]))
+        out[i * 4] = ((0.125 + 0.036 * wave(0, 3.1) + 0.026 * ridge(1, 5.3) + 0.012 * ridge(2, 13.0) + 0.005 * wave(3, 37.0)) * lower(x, 0)).toFloat()
+        out[i * 4 + 1] = ((0.083 + 0.026 * wave(4, 4.2) + 0.015 * ridge(5, 8.1) + 0.006 * wave(6, 23.0) + 0.002 * wave(7, 71.0)) * lower(x, 1)).toFloat()
+        out[i * 4 + 2] = ((0.046 + 0.018 * wave(8, 5.6) + 0.007 * wave(9, 13.7) + 0.0022 * wave(10, 47.0) + 0.001 * wave(11, 160.0)) * lower(x, 2)).toFloat()
         val land = max(0.0, wave(12, 4.4))
         var near = 0.01 + 0.017 * land + 0.004 * wave(13, 17.0)
         for (t in trees) {
@@ -114,31 +149,49 @@ private val PLACES = listOf(
     },
 )
 
-private fun place(p: Place): FloatArray {
+private fun place(p: Place, k: Int): FloatArray {
     val rng = Rng(p.seed)
-    fun rnd(a: Double, b: Double) = a + rng.next() * (b - a)
     val phase = DoubleArray(24) { rng.next() * 2 * PI }
     val waves = Waves(phase)
     val four = DoubleArray(4)
     val out = FloatArray(HILL_POINTS * 4)
-    for (i in 0 until HILL_POINTS) {
-        waves.x = i.toDouble() / HILL_POINTS
+    fun at(x: Double) {
+        waves.x = x
         p.hills(waves, four)
-        for (k in 0..3) out[i * 4 + k] = four[k].coerceIn(0.002, 0.205).toFloat()
+        for (n in 0..3) four[n] = (if (n < 3) four[n] * lower(x, n) else four[n]).coerceIn(0.002, 0.205)
+    }
+    for (i in 0 until HILL_POINTS) {
+        at(i.toDouble() / HILL_POINTS + k)
+        for (n in 0..3) out[i * 4 + n] = four[n].toFloat()
     }
     /* trees stand on the nearest hill, and are lower where it is low */
     val land = FloatArray(HILL_POINTS) { out[it * 4 + 3] }
-    var x = 0.0
-    while (x < 1) {
-        val c = min(HILL_POINTS - 1, floor(x * HILL_POINTS + 0.5).toInt())
-        val tall = rnd(p.wood[0], p.wood[1]) * min(1.0, 0.3 + land[c] * 40.0) * (0.62 + 0.38 * sin(x * 31 + phase[20]) * sin(x * 12 + phase[21]))
-        val wide = rnd(0.0022, 0.0046) * HILL_POINTS
-        var i = max(0, ceil(c - wide).toInt())
-        while (i < HILL_POINTS && i < c + wide) {
-            out[i * 4 + 3] = max(out[i * 4 + 3], (land[c] + tall * (1 - abs(i - c) / wide)).toFloat())
-            i++
+
+    /* trees from [from] to 1 - [from] in a box that is so many points further on */
+    fun trees(rng: Rng, from: Double, far: Int, land: (Int) -> Float) {
+        fun rnd(a: Double, b: Double) = a + rng.next() * (b - a)
+        var x = from
+        while (x < 1 - from) {
+            val c = min(HILL_POINTS - 1, floor(x * HILL_POINTS + 0.5).toInt())
+            val foot = land(c)
+            val there = x + k - far.toDouble() / HILL_POINTS
+            val tall = rnd(p.wood[0], p.wood[1]) * min(1.0, 0.3 + foot * 40.0) * (0.62 + 0.38 * sin(there * 31 + phase[20]) * sin(there * 12 + phase[21]))
+            val wide = rnd(0.0022, 0.0046) * HILL_POINTS
+            val m = c - far
+            var i = max(0, ceil(m - wide).toInt())
+            while (i < HILL_POINTS && i < m + wide) {
+                out[i * 4 + 3] = max(out[i * 4 + 3], (foot + tall * (1 - abs(i - m) / wide)).toFloat())
+                i++
+            }
+            x += rnd(p.wood[2], p.wood[3])
         }
-        x += rnd(p.wood[2], p.wood[3])
     }
+    if (k == 0) trees(rng, 0.0, 0) { land[it] }
+    /* the trees at the edge of the board's box reach into the one beside it. A box further out has none in common with it */
+    if (abs(k) == 1) trees(rng, 0.0, k * HILL_POINTS) {
+        at(it.toDouble() / HILL_POINTS)
+        four[3].toFloat()
+    }
+    if (k != 0) trees(other(p.seed, k), CLEAR, 0) { land[it] }
     return out
 }

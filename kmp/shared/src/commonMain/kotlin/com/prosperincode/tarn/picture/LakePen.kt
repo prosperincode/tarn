@@ -116,6 +116,8 @@ class KeepsakePainter : LakePen() {
         frame.clear()
         frame.w = w
         frame.h = h
+        frame.left = 0f
+        frame.box = w
         frame.horizon = h * SKY
         frame.evening = 1f
         frame.look = LakeFrame.LOOK_LOW

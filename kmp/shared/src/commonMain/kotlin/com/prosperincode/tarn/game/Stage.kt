@@ -194,9 +194,13 @@ class Stage(val session: Session, senses: Senses = Silence, oracle: Oracle = Ora
 
     /* ---------- the board ---------- */
 
-    /** The screen's size, in dp. */
+    /**
+     * The window's size, in dp. Another size in the middle of anything loses nothing: moves are counted when the thumb lets go, so every pile
+     * stands where they have brought it.
+     */
     fun resize(w: Float, h: Float, top: Float, foot: Float) {
         undoing = false
+        if (::at.isInitialized && (w != at.w || h != at.h)) touching = false
         thumb.clear()
         flights.clear()
         marks.clear()
@@ -350,7 +354,7 @@ class Stage(val session: Session, senses: Senses = Silence, oracle: Oracle = Ora
     /* ---------- touch ---------- */
 
     fun down(x: Float, y: Float) {
-        if (undoing) return
+        if (undoing || !at.inside(x)) return
         idle = 0f
         if (phase == Phase.RELEASE && phaseTime > SKIP_AFTER) phaseTime = max(phaseTime, length)
         if (phase != Phase.PLAY || session.solved) return

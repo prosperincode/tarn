@@ -1,5 +1,8 @@
 package com.prosperincode.tarn.picture
 
+import kotlin.math.ceil
+import kotlin.math.min
+
 /**
  * Everything the graphics chip needs for one picture of the lake, as plain numbers. It is filled on the game's thread and drawn
  * on another, and used again and again so nothing is made while playing. Positions are in dp.
@@ -9,6 +12,15 @@ class LakeFrame {
         internal set
     var h = 0f
         internal set
+
+    /** Where the board's box begins and how wide it is. Everything on the lake has its size by the box, and beside it the lake goes on. */
+    var left = 0f
+        internal set
+    var box = 0f
+        internal set
+
+    /** How many boxes wide the hills go on to each side, 0 on a phone. */
+    val sides get() = if (left > 0) min(SIDES, ceil(left / box).toInt()) else 0
     var horizon = 0f
         internal set
     var time = 0f

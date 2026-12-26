@@ -8,10 +8,22 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Where everything stands, in dp. The same sums as `layout()` in view.js.
+ * Where everything stands, in dp. The same sums as `layout()` in view.js. The window is [w] by [h]. The board and all that belongs to it stands in
+ * a box in the middle, never wider than [BOX], and the lake fills the window.
  * [top] is the height of the bar with the phone's status strip, [foot] the phone's own strip at the bottom.
  */
 class Layout(private val board: Board, val w: Float, val h: Float, val top: Float, val foot: Float) {
+    /** How wide the board's box is, and where it begins. On a phone it is the whole window. */
+    val box: Float = min(w, BOX)
+    val left: Float = (w - box) / 2
+
+    /** The end line and its buttons have no room under the finished cairn, and stand beside it. */
+    val aside: Boolean = w > h && w >= ASIDE_WIDE && h - foot < ASIDE_HIGH
+
+    /** How wide the buttons under the end line are together. Beside the cairn they end [ASIDE_OFF] from the window's edge, and otherwise stand in the middle. */
+    val endWide: Float = min(330f, if (aside) w / 2 - 90 else w - 44)
+    val endMiddle: Float = if (aside) w - ASIDE_OFF - endWide / 2 else w / 2
+
     /** The horizon. */
     val horizon: Float
 
@@ -25,10 +37,10 @@ class Layout(private val board: Board, val w: Float, val h: Float, val top: Floa
 
     init {
         val lake = h - top - foot
-        val room = lake - lake * 0.135f - 150
+        val room = max(20f, lake - lake * 0.135f - 150)
         horizon = top + lake * 0.135f
         u = minOf(
-            minOf(w / (board.w + 0.62f), lake * 0.6f / (board.h * 0.8f + 0.4f), 104f),
+            minOf(box / (board.w + 0.62f), lake * 0.6f / (board.h * 0.8f + 0.4f), 104f),
             room / (0.8f * max(1, board.h - 1) + 0.6f),
         )
         squash = (room / (max(1f, board.h - 0.4f) * u)).coerceIn(0.78f, 1.08f)
@@ -53,5 +65,15 @@ class Layout(private val board: Board, val w: Float, val h: Float, val top: Floa
             }
         }
         return best
+    }
+
+    /** A touch beside the box is not meant for the board. */
+    fun inside(px: Float): Boolean = px >= left && px <= left + box
+
+    companion object {
+        const val BOX = 520f
+        const val ASIDE_OFF = 22f
+        private const val ASIDE_WIDE = 640f
+        private const val ASIDE_HIGH = 640f
     }
 }

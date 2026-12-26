@@ -47,7 +47,7 @@ Translating the code is quick now. Matching the feel is not, because someone has
 - Capacitor 9 needs Node 24 for its command-line tool, and its Android template starts at Android 8 (API 26).
 - `native.js` is the only file that knows about Capacitor. It handles vibration and the back button. I tested it against a stand-in, not a phone.
 - If a 120 Hz phone runs warm or uneven, set `maxFps: 60` in `game/js/app.js`.
-- Lock it to portrait: `android:screenOrientation="portrait"` on the activity in `AndroidManifest.xml`, and the orientation list in Xcode.
+- Lock it to portrait: `android:screenOrientation="portrait"` on the activity in `AndroidManifest.xml`, and the orientation list in Xcode. On screens 600 dp and wider Android heeds that only for a game: `android:appCategory="game"` on `<application>`.
 - The application ID `com.prosperincode.tarn` is a placeholder. Change it before the first upload; Play does not let you change it later.
 
 ## Kotlin Multiplatform
@@ -95,6 +95,7 @@ Ticked for the Android app, 24 December 2026. See `EVIDENCE.md`.
 - [x] Every daily, endless and bonus board in `boards.json` is solved by its `sol`. If you ported the generator, it makes the same boards. `tests/boards.js` holds them to the rules of quality, `OutlookTest` and `GoldenTest` in the port.
 - [x] Side by side with `reference/film_one_board_30fps.mp4`, the moves, the pause and the release take the same time.
 - [x] The stills match in both lights, on a small phone (320 wide) and a tall one.
+- [x] In a wide window the lake is one picture, and another window size in any phase of a board loses nothing. `tests/wide.js` checks it on the web, `MotionTest` (from `wide.json`) and `PlayTest` in the port.
 - [x] Undo after every kind of move, 50 times in a row, leaves the board as it was. Holding undo does the same, and stops the moment it is let go.
 - [x] The light holds once a board is lost, and going on brings the ring round undo. `tests/light.js` checks it on the web, `LightTest` in the port. Working it out never makes a frame wait.
 - [x] While a pile is held or picked, every landing shows the height after the move, no number lies on another, and a thumb near a diagonal keeps its direction. `tests/ahead.js` checks it on the web, `AheadTest` in the port.

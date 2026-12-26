@@ -16,6 +16,7 @@
 | Q-10 | BLOCKING | Completing 015 | Open |
 | Q-11 | | 009 | **Answered 25 December 2026: no, never** |
 | Q-12 | | 009 | Fell away with Q-11 |
+| Q-13 | NON_BLOCKING | 021 | Open, default in use |
 
 ## Q-01. May the light tell the player that a board is lost?
 
@@ -80,3 +81,7 @@ Five minutes with the phone. Until then task 015 can be built but not completed.
 ## Q-12. Hiding two buttons for that test
 
 Fell away with Q-11.
+
+## Q-13. May Tarn turn sideways on a tablet?
+
+**Default: A. No.** It stays an upright game everywhere. On a tablet held sideways Android then shows it upright in the middle, with black at both sides, and the player can choose "Full screen" in Android's settings. B: on tablets and open folding phones it turns with the screen, and the lake fills it at once. It is built and tested for that; only the lock would have to go on large screens, a few lines. Phones stay upright either way. **Answer:**

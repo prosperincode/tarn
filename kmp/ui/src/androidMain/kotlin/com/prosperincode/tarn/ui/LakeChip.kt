@@ -12,6 +12,7 @@ import com.prosperincode.tarn.picture.HILL_POINTS
 import com.prosperincode.tarn.picture.LakeFrame
 import com.prosperincode.tarn.picture.Light
 import com.prosperincode.tarn.picture.SHORES
+import com.prosperincode.tarn.picture.SIDES
 import com.prosperincode.tarn.picture.hillsOf
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -24,6 +25,7 @@ internal class LakeChip(private val face: Typeface) {
     private class Program(val id: Int) {
         private fun at(name: String) = glGetUniformLocation(id, name)
         val size = at("uR")
+        val box = at("uBox")
         val sun = at("uSun")
         val look = at("uCam")
         val horizon = at("uHy")
@@ -63,6 +65,7 @@ internal class LakeChip(private val face: Typeface) {
 
     /* the hills the chip has, by how much of each shore is in them, and room for those on the way from one shore to another */
     private val shores = FloatArray(SHORES)
+    private var sides = 0
     private val between = FloatArray(HILL_POINTS * 4)
     private val ridges = floats(HILL_POINTS * 4)
 
@@ -90,7 +93,8 @@ internal class LakeChip(private val face: Typeface) {
         mark = Program(made[3])
 
         texture(1, GL_CLAMP_TO_EDGE, GL_LINEAR)
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, HILL_POINTS, 1, 0, GL_RGBA, GL_FLOAT, null)
+        /* a row for each box, the board's own in the middle */
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, HILL_POINTS, SIDES * 2 + 1, 0, GL_RGBA, GL_FLOAT, null)
         /* all five are worked out here, before the first picture */
         shores.fill(0f)
         check(HILLS.size == SHORES)
@@ -178,14 +182,17 @@ internal class LakeChip(private val face: Typeface) {
         glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, m.count)
     }
 
-    /* only while they change. Nothing is made for it */
+    /* only while they change. Nothing is made for it. Those beside the board are worked out the first time a window is wide, if nobody has done it before */
     private fun hills(f: LakeFrame) {
-        if (f.shores.contentEquals(shores)) return
+        if (f.sides == sides && f.shores.contentEquals(shores)) return
+        sides = f.sides
         f.shores.copyInto(shores)
-        ridges.clear()
-        ridges.put(hillsOf(shores, between)).flip()
         glActiveTexture(GL_TEXTURE1)
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, HILL_POINTS, 1, GL_RGBA, GL_FLOAT, ridges)
+        for (k in -sides..sides) {
+            ridges.clear()
+            ridges.put(hillsOf(shores, between, k)).flip()
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, SIDES + k, HILL_POINTS, 1, GL_RGBA, GL_FLOAT, ridges)
+        }
     }
 
     private fun water(f: LakeFrame) {
@@ -206,6 +213,7 @@ internal class LakeChip(private val face: Typeface) {
         val l = f.light
         glUseProgram(p.id)
         glUniform2f(p.size, f.w, f.h)
+        glUniform3f(p.box, f.left, f.box, f.sides.toFloat())
         glUniform2f(p.sun, LakeFrame.SUN_ACROSS, l[Light.SUN_HEIGHT])
         glUniform2f(p.look, cos(f.look), sin(f.look))
         glUniform1f(p.horizon, f.horizon)

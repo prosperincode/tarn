@@ -438,3 +438,24 @@ Result, for the play log: VERIFIED.
 | The flat version paints its background anew in each frame of a change that begins in play, 36 times | Could | Left. Coming back from a finished picture it has always done so |
 
 **Not looked at by the reviewer:** an emulator or a phone, Kotlin while it runs, late frames, the flat and the plain version on a screen, how the change looks in motion.
+
+## 018, 26 December 2026
+
+**By:** a fresh reviewer, read only. It broke the code on purpose in a copy, drove the web game in a browser of its own with real touches, and looked at the author's pictures of the app.
+
+**Verdict:** no Must. Every wide still looks like one picture: no band, seam, repeated hill or broken horizon. Board, waves, hills and shade agree on the web and in Kotlin. `motion.json` and `picture.json` come out the same to the byte.
+
+| Finding | Grade | Settled |
+|---|---|---|
+| A finger that rests beside the board blocked the board, on the web and in the app. That is how many people hold a tablet | Should | Mended in both. Tried with two real fingers in Chromium and on a tablet emulator: the move counts while the other finger rests |
+| Another window size while a sheet is open: on the web the lake beside it went black, in the app it would have been stretched | Should | Mended in both: drawn once more. Seen in Chromium and on the emulator, three sizes |
+| The shade behind the end line could be seen as a dark oval at first light | Should | Mended as far as it goes: it now fades over 68 px instead of 29, and on a phone reaches past both edges. The darkness is the same, so are the numbers. In wide and low windows it can still be seen on bright water. The owner's eye decides |
+| No test noticed when the shade, or the hills beside the board in the app, were taken out | Should | Mended: `tests/wide.js` works out the contrast over water as bright as the letters, on five shores in both lights, and `MotionTest` counts the hills at nine widths. Three faults put in on purpose were caught |
+| `shell.js` has no test | Should | Left, as for the sheets: it needs a browser. `CLAUDE.md` says so now, and 013 works on it |
+| Wider than high but under 640 wide, the end line covers the foot of the cairn | Could | Left: no room beside it. In `DECISIONS.md` |
+| The number for how finely the lake is drawn could be saved under the wrong name, if the window grew at that very moment | Could | Mended: name and number are one object |
+| Beyond 2,600 wide the hills go on level | Could | Left. In "Noticed" |
+| One new piece of work on a thread of lowest priority after the first picture, on phones too: the hills beside the board | Could | Left. It runs once, 9 to 21 ms for each box on an emulator. Not timed on a phone: 019 |
+| `Layout.endMiddle` is used by a test only | Could | Left. The app comes to the same place by aligning |
+
+**Not looked at by the reviewer:** an emulator or a phone of its own, real folding, speed on a tablet, other browsers, the flat version on a screen, sound, TalkBack, a mouse or keyboard in the app.

@@ -9,12 +9,12 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * The lake's surface: a plain wave equation on a grid 112 columns wide, stepped 60 times a second whatever the screen does.
+ * The lake's surface in the board's box: a plain wave equation on a grid 112 columns wide, stepped 60 times a second whatever the screen does.
  * Waves break around spires and fade before the edge.
  */
 class Water(private val at: Layout, rock: List<Int>, before: Water? = null) {
     val columns = 112
-    private val gx = at.w / columns
+    private val gx = at.box / columns
     private val gy = gx * 0.62f
     val rows = ceil((at.h - at.horizon) / gy).toInt() + 1
     val height = FloatArray(columns * rows)
@@ -44,7 +44,7 @@ class Water(private val at: Layout, rock: List<Int>, before: Water? = null) {
         }
         val r = at.u * 0.25f
         for (cell in rock) {
-            val cx = at.x(cell) / gx
+            val cx = (at.x(cell) - at.left) / gx
             val cy = (at.y(cell) + at.u * 0.1f - at.horizon) / gy
             for (y in ceil(cy - r * 0.5f / gy).toInt()..floor(cy + r * 0.5f / gy).toInt())
                 for (x in ceil(cx - r / gx).toInt()..floor(cx + r / gx).toInt()) {
@@ -57,7 +57,7 @@ class Water(private val at: Layout, rock: List<Int>, before: Water? = null) {
 
     /** Something touches the water at a place on the board, with [force]. */
     fun drop(x: Float, y: Float, force: Float) {
-        val cx = x / gx
+        val cx = (x - at.left) / gx
         val cy = (y + at.u * 0.1f - at.horizon) / gy
         val g = at.u * 0.115f
         val sx = max(1f, g / gx)

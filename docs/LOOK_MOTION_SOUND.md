@@ -4,11 +4,22 @@ Compare against `reference/`. All sizes are in CSS pixels, which equal Android d
 
 ## Layout
 
-The lake fills the whole screen, up to 520 wide. The bar has no background: the title and buttons sit on the sky, which is darker at the top so they stay readable. Drawing is done at up to twice that resolution. If frames run late it steps down to 1.6, 1.3 and then 1, and remembers the choice.
+The lake fills the whole window. The board stands in a box in the middle, as wide as the window but never wider than 520, and everything on the lake has its size by that box. So on a phone nothing is beside it, and in a wider window the board, its hills and its sun look exactly as on a phone 520 wide. The bar, the sheets and the finished cairn keep to the box too. See "Wide windows". The bar has no background: the title and buttons sit on the sky, which is darker at the top so they stay readable. Drawing is done at up to twice that resolution. If frames run late it steps down to 1.6, 1.3 and then 1, and remembers the choice. A window of more than 700,000 square px, such as a tablet's, begins at 1.3 and has a memory of its own.
 
 `u` is the cell width: `min(W / (w + 0.62), H * 0.6 / (h * 0.8 + 0.4), 104)`, then limited again by the room between the horizon and the undo button. Rows are squashed by `sq` (0.78 to 1.08) so the lake looks seen from above. The horizon sits near the top during play and drops to 40% of the height in the release. There is no line between sky and water: mist covers the join.
 
-The undo button is a circle of radius 25, centred 46 above the bottom edge in the middle. Its touch area is 60 × 60. The three end buttons are 52 high, starting 98 above the bottom edge.
+The undo button is a circle of radius 25, centred 46 above the bottom edge in the middle. Its touch area is 60 × 60. The three end buttons are 52 high, starting 98 above the bottom edge. In a window that is wider than high, at least 640 wide and with less than 640 of usable height, the end line and its buttons stand at the right, beside the cairn, 22 from the edge and at the same height.
+
+**The end line has a shade.** The sun's path lies behind the words, and over its brightest glints they could hardly be read. So the picture's own dark (`deep`) lies over the water there at 0.76: an ellipse that is all dark behind the letters and fades out round them, without an edge. It reaches 90 up and down, 0.24 of that all dark, and as far to the sides as the words ask, which on a phone is past both edges: it looks like deeper water. In the app it grows with the phone's text size. It fades in with the words, and a saved picture does not have it. The numbers are in `EVIDENCE.md`.
+
+### Wide windows
+
+- **Hills beside the board:** two more boxes on each side, from the same sums, so they join without a seam. There the three far ridges are now and then lower, up to 0.55 of their height and each in its own places, or the same tops would come back at even steps. The nearest has trees of its own. Beyond 2,600 wide the last point goes on. A phone never draws them.
+- **Ripples** live in the box, on the same 112 columns. If there is lake beside it they fade out over up to 24% of the box at each side. Two cells were too few: the edge could be seen.
+- **Touch:** beside the box nothing answers, and a hand that rests there is not in the way of the one that plays. A thumb that began on the board may end anywhere.
+- **A sheet** is as wide as the box. The lake stands still beside it, and is drawn once more if the window gets another size.
+- **Another size in the middle of something** loses nothing. A move counts when the thumb lets go, so a pile in the air is put down where it was going, a held pile goes back to its place, and a held undo ends. Every other phase goes on.
+- **A mouse and a finger together:** on the web the first one has the board until it is let go. In the app Android decides: the second one makes the first put its pile back.
 
 Fonts: Marcellus for the title, end line and numbers. Instrument Sans for the sheets.
 
@@ -99,7 +110,7 @@ The undo button, its ring, hint thumb and end buttons are on the `#cv` canvas ab
 Measured on a Galaxy Note 10 Lite (see `EVIDENCE.md`). The script part of a frame takes about 2 ms, half of it the ripples.
 
 - Make nothing new while playing. Allocating the water for each board cost a late frame every time, so the arrays are kept.
-- The hills of all five shores are worked out once, before the first picture. While one shore turns into another, only the 1024 numbers that say how high the hills are go to the graphics chip, from arrays that are kept.
+- The hills of all five shores are worked out once, before the first picture. Those beside the board are worked out when a window is wide for the first time; the app does it on a thread of its own after the first picture, so that unfolding a phone does not wait for them. While one shore turns into another, only the 1024 numbers that say how high the hills are go to the graphics chip, from arrays that are kept.
 - Stones are lit live. Painting them once and keeping bitmaps, as before, costs about 1.4 ms a stone every time the light moves, which with a changing dawn means a dropped frame.
 - 72, 112 and 176 columns of water were compared. 72 looks lumpy; 176 looks the same as 112 and takes about 1.5 times the script time.
 

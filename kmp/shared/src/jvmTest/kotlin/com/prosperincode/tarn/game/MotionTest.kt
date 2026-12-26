@@ -7,7 +7,9 @@ import com.prosperincode.tarn.picture.Light
 import com.prosperincode.tarn.picture.HILLS
 import com.prosperincode.tarn.picture.LEAN
 import com.prosperincode.tarn.picture.SHORES
+import com.prosperincode.tarn.picture.hillsBeside
 import com.prosperincode.tarn.picture.hillsOf
+import com.prosperincode.tarn.rules.Kinds
 import com.prosperincode.tarn.rules.Outlook
 import com.prosperincode.tarn.rules.board
 import com.prosperincode.tarn.sound.Note
@@ -24,6 +26,9 @@ class MotionTest {
     private fun read(name: String) = Json.parseToJsonElement(File(System.getProperty("tarn.data"), name).readText()).jsonObject
     private val file = read("motion.json")
     private val drawn = read("picture.json")
+
+    /** The same for windows wider than a phone, and one that changes its size. */
+    private val wide = read("wide.json")
     private val rates = listOf<(Int) -> Float>({ 1 / 59.94f }, { 1 / 119.9f }, { listOf(1 / 59.94f, 1 / 90.3f, 1 / 59.94f, 0.05f)[it % 4] })
     private var worst = HashMap<String, Float>()
 
@@ -39,6 +44,23 @@ class MotionTest {
 
     @Test
     fun everythingMovesAsInTheWebGame() {
+        val heard = replay(file) { drawn.list("runs")[it].jsonObject }
+        assertEquals(setOf("stone", "drop", "pure", "click", "refuse", "drone", "hush", "buzz", "deep", "chord"), heard, "the recording has every sound of play")
+    }
+
+    @Test
+    fun aWideWindowIsTheSame() {
+        replay(wide) { wide.list("runs")[it].jsonObject }
+        for (end in wide.list("ends")) {
+            val (w, h, foot, middle, width) = end.floats()
+            val at = Layout(Kinds.board(Kinds.at(0)), w, h, 74f, foot)
+            near("end line", middle, at.endMiddle, 1e-3f) { "$w by $h" }
+            near("end line", width, at.endWide, 1e-3f) { "$w by $h" }
+        }
+    }
+
+    /** Gives back every kind of sound that was heard. */
+    private fun replay(file: JsonObject, sketched: (Int) -> JsonObject): Set<String> {
         var frames = 0
         var pictures = 0
         val heard = HashMap<String, Int>()
@@ -73,7 +95,7 @@ class MotionTest {
             val rate = rates[run.num("rate").toInt()]
             val events = run.list("events").map { it.jsonArray }
             val want = run.list("frames").map { it.jsonObject }.associateBy { it.num("f").toInt() }
-            val sketches = drawn.list("runs")[nth].jsonObject.list("pictures").map { it.jsonObject }.associateBy { it.num("f").toInt() }
+            val sketches = sketched(nth).list("pictures").map { it.jsonObject }.associateBy { it.num("f").toInt() }
             val painter = LakePainter(stage, Light.valueOf(run.getValue("light").jsonPrimitive.content.uppercase()))
             val picture = LakeFrame()
             var e = 0
@@ -92,6 +114,7 @@ class MotionTest {
                         "restart" -> stage.restart()
                         "next" -> stage.next()
                         "again" -> stage.again()
+                        "resize" -> a.drop(2).map { it.jsonPrimitive.float }.let { (w, h, top, foot) -> stage.resize(w, h, top, foot) }
                         else -> error("new event ${a[1]}")
                     }
                 }
@@ -114,9 +137,9 @@ class MotionTest {
             assertEquals(sounds.size, ear.heard.size, "$key sounds")
             ear.heard.forEach { heard.merge(it[1].toString(), 1, Int::plus) }
         }
-        assertEquals(setOf("stone", "drop", "pure", "click", "refuse", "drone", "hush", "buzz", "deep", "chord"), heard.keys, "the recording has every sound of play")
         println("compared $heard")
         println("compared $frames frames and $pictures pictures, furthest apart: $worst")
+        return heard.keys
     }
 
     /** Writes down what the stage asks for, in the words of tools/make_motion.js. */
@@ -168,6 +191,43 @@ class MotionTest {
         for (i in half.indices) near("hills", want[0][i] * 0.25f + want[2][i] * 0.75f, half[i], 2e-6f) { "between, point $i" }
     }
 
+    @Test
+    fun theHillsBesideTheBoardAreTheSame() {
+        val want = wide.list("beside")
+        val sides = listOf(-2, -1, 1, 2)
+        assertEquals(sides.size, want.size)
+        for ((k, all) in sides.zip(want)) {
+            assertEquals(SHORES, all.jsonArray.size)
+            for ((n, hills) in all.jsonArray.withIndex()) {
+                val got = hillsBeside(k)[n]
+                assertEquals(got.size / 16, hills.jsonArray.size)
+                /* four ridges at every sixteenth point */
+                hills.floats().forEachIndexed { i, v -> near("hills beside", v, got[i / 4 * 64 + i % 4], 2e-6f) { "$k boxes on, shore ${n + 1}, point ${i / 4 * 16}" } }
+            }
+        }
+        val room = FloatArray(HILLS[0].size)
+        assertTrue(hillsOf(floatArrayOf(0f, 1f, 0f, 0f, 0f), room, 1) === hillsBeside(1)[1])
+        val half = hillsOf(floatArrayOf(0.5f, 0.5f, 0f, 0f, 0f), room, -1)
+        for (i in half.indices) near("hills beside", (hillsBeside(-1)[0][i] + hillsBeside(-1)[1][i]) / 2, half[i], 2e-6f) { "between, point $i" }
+    }
+
+    /** So many boxes of hills stand on each side, as in the web game. */
+    @Test
+    fun theHillsGoOnAsFarAsTheWindow() {
+        val stage = Stage(Session(object : Store {
+            override fun get(key: String): String? = null
+            override fun put(key: String, value: String) = Unit
+            override fun keys(): Set<String> = emptySet()
+        }), Ear())
+        val frame = LakeFrame()
+        val painter = LakePainter(stage, Light.DAWN)
+        for ((w, sides) in listOf(320f to 0, 390f to 0, 520f to 0, 540f to 1, 673f to 1, 1280f to 1, 1561f to 2, 2560f to 2, 5120f to 2)) {
+            stage.resize(w, 800f, 74f, 24f)
+            painter.paint(frame)
+            assertEquals(Triple(minOf(w, 520f), (w - minOf(w, 520f)) / 2, sides), Triple(frame.box, frame.left, frame.sides), "$w wide")
+        }
+    }
+
     /** The table is written twice, by hand. The pictures would forgive a step of 255, this does not. */
     @Test
     fun theLeansAreTheSame() = assertEquals(drawn.list("leans").map { it.floats().toList() }, LEAN.map { it.toList() })
@@ -179,6 +239,10 @@ class MotionTest {
         near("evening", evening, p.evening, 1e-3f) { at }
         near("look", look, p.look, 1e-3f) { at }
         assertEquals(sun, LakeFrame.SUN_ACROSS)
+        /* written down only when the window is wider than the board's box */
+        val (left, box) = want["box"]?.floats() ?: listOf(0f, p.w)
+        near("box", left, p.left, 1e-3f) { at }
+        near("box", box, p.box, 1e-3f) { at }
         shores(at, want.getValue("shores").floats(), p.shores)
         /* the web game rounds its colours to whole steps of 255 */
         want.getValue("light").floats().forEachIndexed { i, v -> near("light", v, p.light[i], 0.005f) { "$at light $i" } }

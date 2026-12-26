@@ -27,7 +27,10 @@ private class MapStore(val map: MutableMap<String, String> = HashMap()) : Store 
 
 class PlayTest {
     private val dirs = listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1)
-    private val screens = listOf(320f to 568f, 390f to 844f, 411f to 914f, 520f to 1000f)
+    private val screens = listOf(320f to 568f, 390f to 844f, 411f to 914f, 520f to 1000f, 673f to 841f, 841f to 673f, 1280f to 800f, 960f to 480f)
+
+    /** Windows a phone or a tablet can turn, fold or be dragged into. */
+    private val sizes = listOf(390f to 844f, 673f to 841f, 841f to 673f, 800f to 1280f, 1280f to 800f, 640f to 800f, 960f to 480f, 1920f to 900f, 360f to 640f, 411f to 890f)
 
     private fun drag(t: Stage, m: Move, far: Float = 52f) {
         val x = t.at.x(m.cell)
@@ -169,13 +172,13 @@ class PlayTest {
             val r = Rng(key.length * 7L + s.board.sol.size)
             repeat(4000) {
                 when (r.int(0, 15)) {
-                    0, 1, 2 -> t.down(r.int(0, 360).toFloat(), r.int(0, 740).toFloat())
+                    0, 1, 2 -> t.down(t.at.w * r.int(0, 360) / 360, t.at.h * r.int(0, 740) / 740)
                     3, 4 -> s.sim.moves().let { m -> if (m.isNotEmpty()) drag(t, r.pick(m)) }
-                    5, 6 -> t.move(r.int(0, 360).toFloat(), r.int(0, 740).toFloat())
+                    5, 6 -> t.move(t.at.w * r.int(0, 360) / 360, t.at.h * r.int(0, 740) / 740)
                     7 -> t.up()
                     8 -> t.undo()
                     9 -> if (r.int(0, 8) == 0) t.restart()
-                    10 -> if (r.int(0, 20) == 0) t.cancel() else if (r.int(0, 40) == 0) t.resize(411f, 890f, 74f, 24f)
+                    10 -> if (r.int(0, 20) == 0) t.cancel() else if (r.int(0, 40) == 0) r.pick(sizes).let { (w, h) -> t.resize(w, h, 74f, 24f) }
                     11, 12 -> t.undoDown()
                     13 -> if (r.int(0, 2) == 0) t.undoUp() else if (r.int(0, 8) == 0) t.undoCancel()
                     else -> repeat(r.int(1, 30)) { t.tick(r.int(1, 90) / 1000f) }
@@ -187,6 +190,68 @@ class PlayTest {
                 assertEquals(dealt(t), stones(t), "$key, step $it")
             }
         }
+    }
+
+    /** Ten other sizes, one after the other, in every phase of a board. */
+    @Test
+    fun anotherSizeLosesNothing() {
+        val frame = 1 / 60f
+        val phases = linkedMapOf<String, Stage.() -> Unit>(
+            "the stones come up" to { repeat(5) { tick(frame) } },
+            "a pile is held" to { repeat(90) { tick(frame) }; down(at.x(session.board.sol[0].cell), at.y(session.board.sol[0].cell)); repeat(8) { tick(frame) } },
+            "a pile is aimed" to { session.board.sol[0].let { m -> down(at.x(m.cell), at.y(m.cell)); move(at.x(m.cell) + dirs[m.dir].first * 50, at.y(m.cell) + dirs[m.dir].second * 50) }; tick(frame) },
+            "a pile is chosen" to { tap(this, session.board.sol[0].cell); repeat(20) { tick(frame) } },
+            "a pile is in the air" to { drag(this, session.board.sol[0]); repeat(12) { tick(frame) } },
+            "undo is held" to { session.board.sol.take(4).forEach { drag(this, it); repeat(60) { tick(frame) } }; undoDown(); repeat(30) { tick(frame) } },
+            "the last pile is in the air" to { session.board.sol.forEach { drag(this, it) }; repeat(5) { tick(frame) } },
+            "the release" to { session.board.sol.forEach { drag(this, it) }; until { phase == Phase.RELEASE }; repeat(40) { tick(frame) } },
+            "the finished picture" to { session.board.sol.forEach { drag(this, it) }; until { phase == Phase.KEEP }; repeat(90) { tick(frame) } },
+            "the way to the next board" to { session.board.sol.forEach { drag(this, it) }; until { phase == Phase.KEEP }; repeat(90) { tick(frame) }; next(); repeat(20) { tick(frame) } },
+        )
+        for (key in listOf(Kinds.moss, Kinds.rich, "e9")) for ((name, reach) in phases) {
+            val store = MapStore()
+            val t = Stage(Session(store)).sized().apply { start(key); reach() }
+            val moves = t.session.moves.toList()
+            val open = t.session.key
+            for ((w, h) in sizes) {
+                val before = t.phase
+                t.resize(w, h, 74f, 24f)
+                val what = "$key, $name, $w by $h"
+                assertEquals(Triple(open, moves, before), Triple(t.session.key, t.session.moves.toList(), t.phase), what)
+                assertEquals(dealt(t), stones(t), what)
+                t.tick(frame)
+                /* whoever still has a thumb there holds nothing any more */
+                t.move(t.at.w / 2, t.at.h / 2)
+                t.undoUp()
+                t.up()
+                assertEquals(moves, t.session.moves.toList(), what)
+                for (cell in 0 until t.session.sim.size) assertTrue(t.at.x(cell) in t.at.left..t.at.left + t.at.box, what)
+            }
+            assertEquals(moves, Session(store).moves, "$key, $name: and it is saved")
+            if (t.phase == Phase.PLAY && !t.session.solved) {
+                while (t.session.moves.isNotEmpty()) t.undo()
+                t.session.board.sol.forEach { drag(t, it) }
+            }
+            t.until { phase == Phase.KEEP }
+            assertTrue(t.session.solved, "$key, $name: it can still be finished")
+        }
+    }
+
+    @Test
+    fun besideTheBoardNothingAnswers() {
+        val t = Stage(Session(MapStore())).apply { start(Kinds.moss); resize(1280f, 800f, 74f, 24f) }
+        assertEquals(380f to 520f, t.at.left to t.at.box)
+        repeat(120) { t.tick(1 / 60f) }
+        val m = t.session.board.sol[0]
+        for (x in listOf(3f, 379f, 901f, 1277f)) {
+            t.down(x, t.at.y(m.cell))
+            t.move(x + 60, t.at.y(m.cell))
+            t.up()
+            assertEquals(Triple(0, 0f, Board.NONE), Triple(t.session.moves.size, t.water.live, t.thumb.picked), "at $x")
+        }
+        /* a thumb that began on the board may end anywhere */
+        drag(t, m, 700f)
+        assertEquals(1, t.session.moves.size)
     }
 
     /** The stones the moves ask for, and those on the lake, with the ones in the air counted where they will land. */

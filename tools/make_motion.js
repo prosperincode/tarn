@@ -3,7 +3,8 @@
    Records how the web game moves, frame by frame, into data/motion.json, and now and then everything it hands to the lake
    to be drawn, into data/picture.json. The Kotlin port replays the same touches and must
    move the same way. data/motion.json also has every sound and vibration, with the frame it came in. The release, the finished
-   picture and the way back to the next board are in both. Run it again after changing any timing, spring, wave or sound in
+   picture and the way back to the next board are in both. data/wide.json is the same for windows wider than a phone, and for a window
+   that changes its size, with the hills beside the board. Run it again after changing any timing, spring, wave or sound in
    view.js or kit.js, or any size or colour in art.js. */
 const fs = require('fs'),
   path = require('path');
@@ -99,6 +100,11 @@ function record(key, rate, script, { light = 'dawn', quiet = false, screen = PHO
     restart: () => g.restart(),
     next: () => g.button('next'),
     again: () => g.button('again'),
+    resize: (w, h, top, foot) => {
+      g.top = top;
+      g.foot = foot;
+      g.resize(w, h);
+    },
   };
   const act = (name, ...a) => {
     a = a.map(r4);
@@ -116,7 +122,8 @@ function record(key, rate, script, { light = 'dawn', quiet = false, screen = PHO
         /* the beads of water fly at random, so they cannot be compared */
         g.beads = [];
         g.paintLake();
-        pictures.push({ f, ...seen });
+        /* where the board's box begins and how wide it is, if the window is wider */
+        pictures.push({ f, ...(g.left > 0 ? { box: [g.left, g.box] } : {}), ...seen });
       }
       if (f % 3) continue;
       const ht = [];
@@ -316,6 +323,52 @@ const runs = [
     o.run(60);
   }),
 ];
+/* wider than a phone */
+const TABLET = { w: 1280, h: 800, top: 74, foot: 24 },
+  wide = [
+    /* a tablet on its side: spires, quartz and a ring, the release, the finished picture and the next board */
+    record(kinds.rich(9), 0, (o) => {
+      o.run(60);
+      /* beside the board nothing answers */
+      o.act('down', 100, 500);
+      o.act('up');
+      o.sol.forEach((m, i) => o.drag(m, i % 2 ? 40 : 6));
+      finish(o);
+      o.act('next');
+      o.run(100);
+    }, { screen: TABLET }),
+    /* a phone that unfolds, turns and folds again: between moves, with a pile held, in the release and on the finished picture */
+    record(kinds.moss(), 1, (o) => {
+      const [first, second, ...rest] = o.sol,
+        size = (w, h, wait = 40) => {
+          o.act('resize', w, h, 74, 24);
+          o.run(wait);
+        };
+      o.run(60);
+      o.drag(first, 80);
+      size(673, 841);
+      o.drag(second, 80);
+      o.act('down', ...o.g.at(rest[0][0]));
+      o.run(12);
+      size(841, 673);
+      rest.forEach((m, i) => o.drag(m, i < rest.length - 1 ? 60 : 1));
+      until(o, 'release', 1.2);
+      size(800, 1280);
+      finish(o);
+      size(390, 844);
+      size(960, 480);
+      o.act('next');
+      o.run(80);
+    }, { light: 'moon' }),
+  ];
+/* where the end line and its buttons stand: window, top, foot, the middle of them and how wide the buttons are */
+const ends = [[320, 568], [390, 844], [673, 841], [841, 673], [800, 1280], [1280, 800], [1280, 663], [1280, 665], [700, 690], [640, 360], [639, 360], [800, 360], [915, 412], [1000, 480]].map(([w, h]) => {
+  const g = game.create({});
+  g.foot = 24;
+  g.W = w;
+  g.H = h;
+  return [w, h, 24, ...g.end].map(r4);
+});
 /* the finished picture and the small one in the album, as handed to the hidden lake that draws them */
 const picture = (light, stones, w, h, shore) => {
   let seen = null;
@@ -337,9 +390,13 @@ const save = (name, data) => {
   console.log(name, Math.round(fs.statSync(out).size / 1024) + ' KB');
 };
 /* the hills of all five shores, as lake.js works them out */
-const hills = load.lake(seeded).ridges().map((d) => Array.from(d, r6));
+const lake = load.lake(seeded),
+  hills = lake.ridges().map((d) => Array.from(d, r6));
 save('motion.json', { answer: ANSWER, runs: runs.map(({ pictures, ...r }) => r) });
+/* those beside the board: two boxes to the left, one, one to the right, two. Of each shore every sixteenth point */
+const beside = [-2, -1, 1, 2].map((k) => lake.beside(k).map((d) => Array.from(d.filter((v, i) => (i >> 2) % 16 === 0), r6)));
+save('wide.json', { answer: ANSWER, runs: wide, beside, ends });
 /* how far the colours of shores 2 to 5 lean, in the order of Light.kt */
 const leans = game.art.LEAN.slice(1).map((l) => [...['sky0', 'sky1', 'sky2', 'sun', 'mist', 'deep', 'mid', 'key', 'amb'].map((k) => l[k] || [0, 0, 0]), ...l.hill].flat());
 save('picture.json', { runs: runs.map(({ key, pictures }) => ({ key, pictures })), kept, hills, leans });
-console.log(runs.map((r) => `${r.key}: ${r.end} frames, ${r.pictures.length} pictures, ${r.sounds.length} sounds and vibrations, ends in ${r.frames.at(-1).phase}`).join('\n'));
+console.log([...runs, ...wide].map((r) => `${r.key}: ${r.end} frames, ${r.pictures.length} pictures, ${r.sounds.length} sounds and vibrations, ends in ${r.frames.at(-1).phase}`).join('\n'));

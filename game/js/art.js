@@ -274,14 +274,14 @@ const TarnArt = (() => {
     return o;
   }
   const hillY = (x, k, s) => Math.sin(x * 2.1 + s) * 0.5 + Math.sin(x * 4.7 + s * 2.3) * 0.26 + Math.sin(x * 9.1 + s * 5) * 0.1 + k;
-  /* far shore, mist and sun. hy = horizon in px, up = 0..1 how far the sun has risen */
-  function far(ctx, W, H, hy, L, up, sx = 0.62) {
+  /* far shore, mist and sun. hy = horizon in px, up = 0..1 how far the sun has risen, side = how far it goes on beyond 0 and W */
+  function far(ctx, W, H, hy, L, up, side = 0, sx = 0.62) {
     let g = ctx.createLinearGradient(0, Math.min(0, hy - H * 0.42), 0, hy);
     g.addColorStop(0, L.sky0);
     g.addColorStop(0.58, L.sky1);
     g.addColorStop(1, L.sky2);
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, Math.max(0, hy + 1));
+    ctx.fillRect(-side, 0, W + side * 2, Math.max(0, hy + 1));
     const S = W * 0.055,
       sy = hy - H * (0.035 + 0.075 * up),
       X = W * sx;
@@ -290,10 +290,10 @@ const TarnArt = (() => {
     g.addColorStop(0.12, rgba(L.sun, 0.45 * (0.35 + 0.65 * up)));
     g.addColorStop(1, rgba(L.sun, 0));
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, Math.max(0, hy));
+    ctx.fillRect(-side, 0, W + side * 2, Math.max(0, hy));
     ctx.save();
     ctx.beginPath();
-    ctx.rect(0, 0, W, Math.max(0, hy));
+    ctx.rect(-side, 0, W + side * 2, Math.max(0, hy));
     ctx.clip();
     ctx.fillStyle = L.sun;
     ctx.globalAlpha = 0.25 + 0.75 * up;
@@ -305,9 +305,9 @@ const TarnArt = (() => {
       const a = H * (0.11 - i * 0.034),
         s = 1.7 + i * 2.4;
       ctx.beginPath();
-      ctx.moveTo(0, hy + 2);
-      for (let x = 0; x <= W; x += 6) ctx.lineTo(x, hy - a * (0.55 + 0.45 * hillY(x / W, 0, s)));
-      ctx.lineTo(W, hy + 2);
+      ctx.moveTo(-side, hy + 2);
+      for (let x = -side; x <= W + side; x += 6) ctx.lineTo(x, hy - a * (0.55 + 0.45 * hillY(x / W, 0, s)));
+      ctx.lineTo(W + side, hy + 2);
       ctx.closePath();
       g = ctx.createLinearGradient(0, hy - a, 0, hy);
       g.addColorStop(0, col);
@@ -318,17 +318,17 @@ const TarnArt = (() => {
     ctx.restore();
   }
   /* the water under it: hills upside down, a path of light, then the deep */
-  function water(ctx, W, H, hy, L, up, time, sx = 0.62) {
+  function water(ctx, W, H, hy, L, up, time, side = 0, sx = 0.62) {
     let g = ctx.createLinearGradient(0, hy, 0, H);
     g.addColorStop(0, L.near);
     g.addColorStop(0.2, mix(L.near, L.mid, 0.72));
     g.addColorStop(0.5, L.mid);
     g.addColorStop(1, L.deep);
     ctx.fillStyle = g;
-    ctx.fillRect(0, hy, W, H - hy);
+    ctx.fillRect(-side, hy, W + side * 2, H - hy);
     ctx.save();
     ctx.beginPath();
-    ctx.rect(0, hy, W, H - hy);
+    ctx.rect(-side, hy, W + side * 2, H - hy);
     ctx.clip();
     L.hill.slice(0, 3).forEach((col, i) => {
       const a = H * (0.095 - i * 0.024),
@@ -336,9 +336,9 @@ const TarnArt = (() => {
       ctx.globalAlpha = 0.26;
       ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.moveTo(0, hy);
-      for (let x = 0; x <= W; x += 6) ctx.lineTo(x, hy + a * (0.55 + 0.45 * hillY(x / W, 0, s)) + Math.sin(x * 0.09 + time * 0.8) * 1.2);
-      ctx.lineTo(W, hy);
+      ctx.moveTo(-side, hy);
+      for (let x = -side; x <= W + side; x += 6) ctx.lineTo(x, hy + a * (0.55 + 0.45 * hillY(x / W, 0, s)) + Math.sin(x * 0.09 + time * 0.8) * 1.2);
+      ctx.lineTo(W + side, hy);
       ctx.closePath();
       ctx.fill();
     });
@@ -361,14 +361,15 @@ const TarnArt = (() => {
     ctx.globalAlpha = 1;
     ctx.restore();
   }
-  function mist(ctx, W, H, hy, L, a, time) {
-    const h = H * 0.13;
+  function mist(ctx, W, H, hy, L, a, time, side = 0) {
+    const h = H * 0.13,
+      long = 1 + side / (W * 0.8);
     for (let i = 0; i < 3; i++) {
       const y = hy + (i - 1) * h * 0.22,
         x = W * (0.5 + 0.35 * Math.sin(time * 0.05 + i * 2.2));
       ctx.save();
       ctx.translate(x, y);
-      ctx.scale(1, 0.13 + i * 0.03);
+      ctx.scale(long, 0.13 + i * 0.03);
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, W * 0.8);
       g.addColorStop(0, rgba(L.mist, 0.75 * a));
       g.addColorStop(1, rgba(L.mist, 0));
@@ -376,6 +377,15 @@ const TarnArt = (() => {
       ctx.fillRect(-W, -W, W * 2, W * 2);
       ctx.restore();
     }
+  }
+  /* the corners are darker once the eye is down at the lake */
+  function dusk(ctx, W, H, a, side = 0) {
+    const r = W * 0.3 + side,
+      g = ctx.createRadialGradient(W * 0.5, H * 0.45, r, W * 0.5, H * 0.5, side ? Math.max(H * 0.75, r * 1.6) : H * 0.75);
+    g.addColorStop(0, 'rgba(10,18,30,0)');
+    g.addColorStop(1, `rgba(10,18,30,${a})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(-side, 0, W + side * 2, H);
   }
   /* a stack: list of {id, kind, s}; q = lean, returns the top */
   function stack(ctx, x, y, list, u, L, o = {}) {
@@ -525,7 +535,7 @@ const TarnArt = (() => {
     ctx.drawImage(lake.cv, 0, 0, W, H);
   }
   /* the flat version of the same picture, for a device without WebGL2 */
-  function flat(ctx, W, H, d) {
+  function flat(ctx, W, H, d, side = 0) {
     const L = light(d.light || 'dawn', 1, shoreOf(d)),
       hy = H * SKY,
       list = d.stones,
@@ -535,17 +545,13 @@ const TarnArt = (() => {
     const u = Math.min(W * 0.56, (H * 0.56) / Math.max(1.6, tall)),
       x = W * 0.46,
       y = H * FOOT;
-    far(ctx, W, H, hy, L, 1);
-    water(ctx, W, H, hy, L, 1, 1.3);
-    mist(ctx, W, H, hy, L, 0.8, 2);
+    far(ctx, W, H, hy, L, 1, side);
+    water(ctx, W, H, hy, L, 1, 1.3, side);
+    mist(ctx, W, H, hy, L, 0.8, 2, side);
     stack(ctx, x, y, list, u, L, { mirror: 0.5, time: 1, dpr: 2 });
     for (let i = 0; i < 4; i++) rings(ctx, x, y + u * 0.13, u * (0.56 + i * 0.3), 0.5 - i * 0.12, L, 0.36, 1 + W / 500);
     stack(ctx, x, y, list, u, L, { dpr: 2 });
-    const g = ctx.createRadialGradient(W * 0.5, H * 0.45, W * 0.3, W * 0.5, H * 0.5, H * 0.75);
-    g.addColorStop(0, 'rgba(10,18,30,0)');
-    g.addColorStop(1, 'rgba(10,18,30,0.34)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
+    dusk(ctx, W, H, 0.34, side);
   }
-  return { LIGHTS, LEAN, CAM, SKY, FOOT, light, stone, far, water, mist, stack, rings, keep, flat, pile, top, keepSize, mix };
+  return { LIGHTS, LEAN, CAM, SKY, FOOT, light, stone, far, water, mist, dusk, stack, rings, keep, flat, pile, top, keepSize, mix };
 })();

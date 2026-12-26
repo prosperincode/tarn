@@ -6,6 +6,9 @@ package com.prosperincode.tarn.picture
  *
  * The steps and limits are those of `pacing()` in view.js. That one decides once, on the first board, which is the easiest to draw.
  * This one keeps watching, because a later board or a warm phone can need more.
+ *
+ * A window with many more dots than a phone's, such as a tablet's, begins coarser and keeps a number of its own, so a phone that is unfolded and
+ * folded again is as sharp as before.
  */
 class Pacing(start: Float) {
     var dots = start
@@ -40,5 +43,12 @@ class Pacing(start: Float) {
         from = dots
         dots = if (dots > 1.6f) 1.6f else if (dots > 1.3f) 1.3f else 1f
         return true
+    }
+
+    companion object {
+        /** What a phone starts with, and what a window of more than [VAST] square dp does. */
+        const val DOTS = 2f
+        const val VAST_DOTS = 1.3f
+        const val VAST = 700_000f
     }
 }

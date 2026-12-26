@@ -10,6 +10,10 @@ const PULL = { part: 0.32, far: 70 };
 /* seconds in which the hills and the light of one shore turn into those of another. A thumb on the lake hurries them, as it hurries the
    eye on its way back up. No stone rises before they are there */
 const WALK = { time: 0.6, held: 0.2 };
+/* a window of more than so many square px, such as a tablet's, is drawn with fewer dots to the px from the start */
+const VAST = { from: 700000, res: 1.3 };
+/* the soft dark behind the end line: how dark it is, how far up and down it goes, in px, and the part of the way that is all dark */
+const SHADE = { dark: 0.76, high: 90, core: 0.24 };
 class Tarn extends Show {
   constructor(def, o) {
     super(def, o);
@@ -27,6 +31,7 @@ class Tarn extends Show {
     this.walk = null; /* on the way from one to another: { from, there, t } */
     this.glass = null; /* the lake from lake.js, if this device can draw one */
     this.lists = { shade: [], items: [], under: [], over: [] };
+    this.vast = false; /* the window has many more dots than a phone's */
     this.res = Store.get('res', 2);
     this.slow = { n: 0, t: 0, was: 0 };
   }
@@ -50,20 +55,36 @@ class Tarn extends Show {
       this.walk = null;
     }
   }
+  resize(W, H) {
+    const other = W !== this.W || H !== this.H;
+    /* how finely a large window is drawn is found out and kept for itself, so a phone that is unfolded and folded again is as sharp as before */
+    if (W * H > VAST.from !== this.vast) {
+      this.vast = !this.vast;
+      this.res = Store.get(this.vast ? 'wide' : 'res', this.vast ? VAST.res : 2);
+      this.slow = { n: 0, t: 0, was: 0 };
+    }
+    super.resize(W, H);
+    /* every pile stands where the moves have brought it. They are counted when the thumb lets go, so nothing in the air is lost */
+    if (other && this.home) {
+      this.marks = [];
+      this.beads = [];
+      this.sync(true);
+    }
+  }
   /* how far the board has come, 0 to 1. The dawn follows it, and undo takes it back. Once the board is lost it stays where it was */
   goal() {
     return this.homes ? this.lit() / Math.max(1, this.homes.length - 1) : 0;
   }
   layout() {
-    const W = this.W,
+    const W = this.box,
       H = this.H - this.top - this.foot,
       s = this.spec;
     this.hy = this.top + H * 0.135;
     this.u = Math.min(W / (s.w + 0.62), (H * 0.6) / (s.h * 0.8 + 0.4), 104);
-    const room = H - H * 0.135 - 150;
+    const room = Math.max(20, H - H * 0.135 - 150);
     this.u = Math.min(this.u, room / (0.8 * Math.max(1, s.h - 1) + 0.6));
     this.sq = clamp(room / (Math.max(1, s.h - 0.4) * this.u), 0.78, 1.08);
-    this.ox = W / 2 - ((s.w - 1) * this.u) / 2;
+    this.ox = this.W / 2 - ((s.w - 1) * this.u) / 2;
     this.oy = this.hy + (H * 0.865 - 78) / 2 - ((s.h - 1) * this.u * this.sq) / 2 + Math.min(this.u * 0.2, 14);
     this.gx = W / this.gw;
     this.gy = this.gx * 0.62;
@@ -94,7 +115,7 @@ class Tarn extends Show {
     for (const r of s.rock || []) {
       const a = this.at(r),
         R = this.u * 0.25,
-        cx = a[0] / this.gx,
+        cx = (a[0] - this.left) / this.gx,
         cy = (a[1] + this.u * 0.1 - this.hy) / this.gy;
       for (let y = Math.ceil(cy - (R * 0.5) / this.gy); y <= cy + (R * 0.5) / this.gy; y++)
         for (let x = Math.ceil(cx - R / this.gx); x <= cx + R / this.gx; x++)
@@ -191,7 +212,7 @@ class Tarn extends Show {
     }
   }
   drop(x, y, a) {
-    const cx = x / this.gx,
+    const cx = (x - this.left) / this.gx,
       cy = (y + this.u * 0.1 - this.hy) / this.gy,
       g = this.u * 0.115,
       sx = Math.max(1, g / this.gx),
@@ -588,7 +609,8 @@ class Tarn extends Show {
       L = A.light(this.light, p, this.parts),
       { shade, items, under, over } = this.lists,
       H = this.H,
-      W = this.W,
+      W = this.box,
+      mid = this.left + W * 0.46,
       u = this.u,
       fade = 1 - clamp(e * 3, 0, 1),
       keep = this.state === 'release' || this.state === 'keep';
@@ -635,7 +657,7 @@ class Tarn extends Show {
         uu = u;
       const one = keep && q.i === fin;
       if (one) {
-        x = lerp(x, W * 0.46, e);
+        x = lerp(x, mid, e);
         y = lerp(y, H * A.FOOT - y0, e);
         uu = lerp(u, A.keepSize(W, H, q.st), e);
       }
@@ -815,6 +837,19 @@ class Tarn extends Show {
     pen.disc(x, y, r, 1, 1, null, true);
     pen.num(x, y + 0.5, k, r * 1.55, 1, [0.13, 0.2, 0.25]);
   }
+  /* the picture's own dark, lying over the water behind the words. It has no edge: it is all dark behind the letters and fades out round them */
+  shade(ctx, x, y, wide) {
+    const dark = TarnArt.light(this.light, 1, this.parts).deep,
+      w = (wide / 2 + 4) / SHADE.core,
+      g = ctx.createRadialGradient(0, 0, 0, 0, 0, w);
+    for (let i = 0; i <= 8; i++) g.addColorStop(SHADE.core + ((1 - SHADE.core) * i) / 8, rgba(dark, SHADE.dark * (1 - Ease.inOut(i / 8))));
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, SHADE.high / w);
+    ctx.fillStyle = g;
+    ctx.fillRect(-w, -w, w * 2, w * 2);
+    ctx.restore();
+  }
   /* ---------- if frames run late, draw a little coarser. It stops as soon as that does not help ---------- */
   pacing(dt) {
     const s = this.slow;
@@ -832,7 +867,7 @@ class Tarn extends Show {
       s.from = this.res;
       this.res = this.res > 1.6 ? 1.6 : this.res > 1.3 ? 1.3 : 1;
     } else {
-      if (s.was) Store.set('res', this.res);
+      if (s.was) Store.set(this.vast ? 'wide' : 'res', this.res);
       s.done = true;
       return;
     }
@@ -840,7 +875,9 @@ class Tarn extends Show {
   }
   /* ===================================================================== THE FLAT VERSION, for a device without WebGL2 */
   paint(ctx) {
-    const W = this.W,
+    /* the scene is as wide as the box, and goes on for so far on each side */
+    const W = this.box,
+      side = this.left,
       H = this.H,
       A = TarnArt,
       u = this.u,
@@ -854,39 +891,44 @@ class Tarn extends Show {
       if (!this.kept) {
         const d = this.keepData(),
           c = document.createElement('canvas');
-        c.width = W * 2;
+        c.width = this.W * 2;
         c.height = H * 2;
         const g = c.getContext('2d');
         g.scale(2, 2);
-        A.flat(g, W, H, d);
+        g.translate(side, 0);
+        A.flat(g, W, H, d, side);
         this.kept = c;
       }
-      ctx.drawImage(this.kept, 0, 0, W, H);
+      ctx.drawImage(this.kept, 0, 0, this.W, H);
       return;
     }
     if (e > 0) {
-      A.far(ctx, W, H, hy, L, up);
-      A.water(ctx, W, H, hy, L, up, T);
-      A.mist(ctx, W, H, hy, L, 0.8, T);
+      ctx.save();
+      ctx.translate(side, 0);
+      A.far(ctx, W, H, hy, L, up, side);
+      A.water(ctx, W, H, hy, L, up, T, side);
+      A.mist(ctx, W, H, hy, L, 0.8, T, side);
+      ctx.restore();
     } else {
       if (!this.bg || this.bgL !== L) {
         const c = this.bg || document.createElement('canvas');
-        c.width = W * 2;
+        c.width = this.W * 2;
         c.height = H * 2;
         const g = c.getContext('2d');
         g.scale(2, 2);
-        A.far(g, W, H, hy, L, up);
-        A.water(g, W, H, hy, L, up, 0);
-        A.mist(g, W, H, hy, L, 0.8, 1);
+        g.translate(side, 0);
+        A.far(g, W, H, hy, L, up, side);
+        A.water(g, W, H, hy, L, up, 0, side);
+        A.mist(g, W, H, hy, L, 0.8, 1, side);
         const k = g.createLinearGradient(0, 0, 0, W * 0.24);
         k.addColorStop(0, rgba(L.sky0, 0.8));
         k.addColorStop(1, rgba(L.sky0, 0));
         g.fillStyle = k;
-        g.fillRect(0, 0, W, W * 0.24);
+        g.fillRect(-side, 0, this.W, W * 0.24);
         this.bg = c;
         this.bgL = L;
       }
-      ctx.drawImage(this.bg, 0, 0, W, H);
+      ctx.drawImage(this.bg, 0, 0, this.W, H);
     }
     if (this.live > 0 && e < 0.9) this.flatWave(ctx, hy, L, 1 - e);
     if (e < 1) this.glints(ctx, hy, L, 0.25 + 0.75 * e);
@@ -931,7 +973,7 @@ class Tarn extends Show {
         y = a[1] + p.dy,
         uu = u;
       if (big) {
-        x = lerp(a[0], W * 0.46, e);
+        x = lerp(a[0], side + W * 0.46, e);
         y = lerp(a[1], H * A.FOOT, e);
         uu = lerp(u, this.keepShape(p.st), e);
       }
@@ -962,11 +1004,10 @@ class Tarn extends Show {
     for (const r of row) r[1]();
     for (const f of late) f();
     if (e > 0) {
-      const g = ctx.createRadialGradient(W * 0.5, H * 0.45, W * 0.3, W * 0.5, H * 0.5, H * 0.75);
-      g.addColorStop(0, 'rgba(10,18,30,0)');
-      g.addColorStop(1, `rgba(10,18,30,${0.34 * e})`);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(side, 0);
+      A.dusk(ctx, W, H, 0.34 * e, side);
+      ctx.restore();
     }
   }
   flatWave(ctx, hy, L, a) {
@@ -983,7 +1024,8 @@ class Tarn extends Show {
       V = this.wave.data,
       l = hexRgb(L.sun);
     for (let i = 0; i < w * h; i++) {
-      const s = V[i * 2 + 1] + V[i * 2] * 0.5,
+      const x = i % w,
+        s = (V[i * 2 + 1] + V[i * 2] * 0.5) * (this.left ? f01(Math.min(x, w - 1 - x) / (w * Math.min(0.24, (this.left / this.box) * 2))) : 1),
         p = i * 4,
         up = s > 0;
       D[p] = up ? l[0] : 22;
@@ -994,21 +1036,21 @@ class Tarn extends Show {
     this.wx.putImageData(this.im, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(this.wc, 0, hy, this.W, h * this.gy);
+    ctx.drawImage(this.wc, this.left, hy, this.box, h * this.gy);
   }
   keepShape(st) {
     let tall = 0;
     for (const s of st) tall += 0.31 * s.s;
-    return Math.min(this.W * 0.56, (this.H * 0.56) / Math.max(1.6, tall));
+    return Math.min(this.box * 0.56, (this.H * 0.56) / Math.max(1.6, tall));
   }
   glints(ctx, hy, L, a) {
-    const W = this.W,
+    const W = this.box,
       H = this.H,
       r = seeded(11);
     ctx.fillStyle = L.sun;
     for (let i = 0; i < 26; i++) {
       const q = r() ** 1.6,
-        x = W * 0.62 + (r() - 0.5) * 2 * W * (0.05 + 0.12 * q),
+        x = this.left + W * 0.62 + (r() - 0.5) * 2 * W * (0.05 + 0.12 * q),
         y = hy + 3 + q * H * 0.4;
       ctx.globalAlpha = a * (1 - q) * Math.max(0, Math.sin(this.time * r(0.7, 1.5) + i * 2.1)) * 0.8;
       ctx.beginPath();

@@ -156,6 +156,11 @@ const UNDO = { hold: 0.35, step: 0.22, off: 24 };
 const HOPE = { wait: 0.5, work: 3, come: 0.6, go: 0.3 };
 /* how long a frame may work on the next board while the finished picture stands, in ms */
 const AHEAD = 4;
+/* the board and everything that belongs to it stands in a box in the middle, never wider than this, in px. The lake fills the window */
+const BOX = 520;
+/* in a window lower than this the finished cairn, the end line and the buttons have no room under one another. If it is at least so wide, and
+   wider than high, the line and the buttons stand beside the cairn, this far from the edge */
+const LOW = { high: 640, wide: 640, off: 22 };
 /* ---------- the base class every game view extends ----------
    A game supplies: sim (rules, no drawing), question(sim), making(kind, n, goOn), whole(board), setup(), sync(), press/drag/release, paint(ctx), gesture(move), keepData(), releaseT, noteLine() */
 class Show {
@@ -190,11 +195,25 @@ class Show {
   }
   resize(W, H) {
     /* the lake's own change of sharpness comes this way too, with the same size */
-    if (W !== this.W || H !== this.H) this.undoing = null;
+    if (W !== this.W || H !== this.H) this.cancel();
     this.W = W;
     this.H = H;
     this.kept = null;
     if (this.spec) this.layout();
+  }
+  /* the board's box: how wide it is, and where it begins */
+  get box() {
+    return Math.min(this.W, BOX);
+  }
+  get left() {
+    return (this.W - this.box) / 2;
+  }
+  /* where the end line and its buttons stand: the middle of the line, and how wide the buttons are together */
+  get end() {
+    const { W, H } = this;
+    if (W <= H || W < LOW.wide || H - (this.foot || 0) >= LOW.high) return [W / 2, Math.min(W - 44, 330)];
+    const w = Math.min(330, W / 2 - 90);
+    return [W - LOW.off - w / 2, w];
   }
   /* where a board stands on the path, from 0, or -1. Its key does not say */
   place(key) {
@@ -573,6 +592,13 @@ class Show {
       q = Ease.inOut(clamp((t - a[2]) / Math.max(0.01, b[2] - a[2]), 0, 1));
     this.hand(ctx, lerp(a[0], b[0], q), lerp(a[1], b[1], q), t < end, 0.85 * k);
   }
+  inside(x) {
+    return x >= this.left && x <= this.left + this.box;
+  }
+  /* a hand that only holds the device, beside the board, is not one that plays */
+  near(x, y) {
+    return this.inside(x) || UI.hit(this.btns, x, y) !== null;
+  }
   down(x, y) {
     if (this.undoing) return;
     const id = UI.hit(this.btns, x, y);
@@ -584,7 +610,7 @@ class Show {
       this.button(id);
       return;
     }
-    if (this.auto) return;
+    if (this.auto || !this.inside(x)) return;
     this.idle = 0;
     if (this.state === 'keep') return;
     if (this.state === 'release') {
@@ -712,15 +738,17 @@ class Show {
       ctx.globalAlpha = t;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = ink;
       ctx.font = font(19, 400);
-      ctx.fillText(this.line(), W / 2, H - 128);
-      const w = Math.min(W - 44, 330),
-        x = (W - w) / 2,
+      const line = this.line(),
+        [m, w] = this.end,
+        x = m - w / 2,
         y = H - 98,
         o = { bg: rgba(ink, 0.94), fg: this.def.plate, size: 19 },
         q = { bg: rgba(this.def.plate, 0.45), fg: ink, size: 17 },
         s = (w - 16) / 3;
+      this.shade(ctx, m, H - 128, ctx.measureText(line).width);
+      ctx.fillStyle = ink;
+      ctx.fillText(line, m, H - 128);
       UI.button(ctx, this.btns, 'again', 'Again', x, y, s, 52, q);
       UI.button(ctx, this.btns, 'next', 'Next', x + s + 8, y, s, 52, o);
       UI.button(ctx, this.btns, 'pic', 'Picture', x + (s + 8) * 2, y, s, 52, q);
@@ -730,6 +758,8 @@ class Show {
   line() {
     return '';
   }
+  /* what lies behind the end line, so that it can be read over the sun's path */
+  shade() {}
   /* a thumb, for the wordless hint and for self-play recordings */
   hand(ctx, x, y, down, a = 1) {
     ctx.save();

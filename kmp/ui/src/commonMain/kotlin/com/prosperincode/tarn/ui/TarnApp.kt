@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -50,6 +51,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -78,6 +80,7 @@ import com.prosperincode.tarn.game.Settings
 import com.prosperincode.tarn.game.Stage
 import com.prosperincode.tarn.picture.LakePainter
 import com.prosperincode.tarn.picture.Light
+import com.prosperincode.tarn.picture.SHORES
 import com.prosperincode.tarn.rules.Board
 import com.prosperincode.tarn.rules.Outlook
 import com.prosperincode.tarn.rules.Sim
@@ -96,7 +99,10 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.Font
+import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 internal val PLATE = Color(0xFF22323F)
 internal val INK = Color(0xFFFBF3E8)
@@ -167,18 +173,19 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
     stage.quiet = quiet
 
     Box(Modifier.fillMaxSize().background(plain(light)), Alignment.TopCenter) {
-        BoxWithConstraints(Modifier.widthIn(max = 520.dp).fillMaxSize()) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
             val w = maxWidth.value
             val h = maxHeight.value
             remember(stage, w, h, top, foot) { stage.resize(w, h, (top + 50.dp).value, foot.value) }
-            /* the game waits while a sheet covers it */
+            /* the game waits while a sheet covers it, but the lake beside the sheet gets the window's new size */
             LaunchedEffect(clock, over) { if (over == Over.NOTHING) clock.run() }
+            LaunchedEffect(clock, w, h, top, foot) { if (over != Over.NOTHING) clock.show() }
             clock.turn
             /* a sheet also covers it for a screen reader */
             Box(if (over == Over.NOTHING) Modifier.fillMaxSize() else Modifier.fillMaxSize().clearAndSetSemantics { }) {
                 Lake(clock, stage.at, light, faces.serif)
-                Touch(clock)
-                Bar(faces.serif, top, { stage.cancel(); go(Over.BOARDS) }, again, sound) {
+                Touch(clock, Modifier.align(Alignment.TopCenter))
+                Bar(faces.serif, top, Modifier.align(Alignment.TopCenter), { stage.cancel(); go(Over.BOARDS) }, again, sound) {
                     sound = !sound
                     settings.sound = sound
                 }
@@ -187,7 +194,7 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
                     Phase.HUSH, Phase.RELEASE -> Unit
                     Phase.KEEP -> {
                         End(
-                            clock, light, faces, foot, Modifier.align(Alignment.BottomCenter), waiting = maker.wanted != null,
+                            clock, light, faces, foot, Modifier.align(if (stage.at.aside) Alignment.BottomEnd else Alignment.BottomCenter), waiting = maker.wanted != null,
                             again = again, next = { maker.open(session.following, stage::next) }, picture = { go(Over.PICTURE) },
                         )
                         MakeAhead(maker, listOf(session.following))
@@ -306,22 +313,26 @@ private fun Lake(clock: Clock, at: Layout, light: Light, serif: FontFamily) {
     if (cover > 0) Canvas(Modifier.fillMaxSize()) { drawRect(plain(light), alpha = cover) }
 }
 
-/** Takes the thumb, and shows the one that hints. While nothing here moves it is not drawn again, which leaves the chip to the lake. */
+/**
+ * Takes the thumb, and shows the one that hints. While nothing here moves it is not drawn again, which leaves the chip to the lake.
+ * Only the board's box takes touches, so a hand that holds a tablet beside it is not in the way of the one that plays.
+ */
 @Composable
-private fun Touch(clock: Clock) {
+private fun Touch(clock: Clock, modifier: Modifier) {
     val stage = clock.stage
-    Canvas(
-        Modifier.fillMaxSize().pointerInput(stage) {
+    Box(
+        modifier.widthIn(max = Layout.BOX.dp).fillMaxSize().pointerInput(stage) {
             awaitEachGesture {
                 val down = awaitFirstDown()
-                stage.down(down.position.x / this.density, down.position.y / this.density)
+                val left = stage.at.left
+                stage.down(left + down.position.x / this.density, down.position.y / this.density)
                 while (true) {
                     val c = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
                     if (c == null || c.isConsumed) {
                         stage.cancel()
                         break
                     }
-                    stage.move(c.position.x / this.density, c.position.y / this.density)
+                    stage.move(left + c.position.x / this.density, c.position.y / this.density)
                     if (!c.pressed) {
                         stage.up()
                         break
@@ -329,7 +340,8 @@ private fun Touch(clock: Clock) {
                 }
             }
         },
-    ) {
+    )
+    Canvas(Modifier.fillMaxSize()) {
         clock.turn
         if (stage.hints) {
             clock.frame
@@ -339,9 +351,9 @@ private fun Touch(clock: Clock) {
 }
 
 @Composable
-private fun Bar(serif: FontFamily, top: Dp, boards: () -> Unit, restart: () -> Unit, sound: Boolean, toggle: () -> Unit) {
+private fun Bar(serif: FontFamily, top: Dp, modifier: Modifier, boards: () -> Unit, restart: () -> Unit, sound: Boolean, toggle: () -> Unit) {
     Row(
-        Modifier.padding(top = top).fillMaxWidth().height(50.dp).padding(start = 16.dp, end = 4.dp),
+        modifier.widthIn(max = Layout.BOX.dp).padding(top = top).fillMaxWidth().height(50.dp).padding(start = 16.dp, end = 4.dp),
         Arrangement.Start,
         Alignment.CenterVertically,
     ) {
@@ -456,6 +468,40 @@ private fun DrawScope.roundArrow(r: Float, again: Boolean = false, alpha: Float 
     drawLine(ink, tip, Offset(tip.x + r * 0.8f, tip.y - r * 0.08f), line, StrokeCap.Round, alpha = alpha)
 }
 
+/** The dark of the finished picture's own water. */
+private fun deep(light: Light, shore: Int): Color {
+    val hues = FloatArray(Light.SIZE).also { light.at(1f, FloatArray(SHORES) { n -> if (n == shore - 1) 1f else 0f }, it) }
+    return Color(hues[Light.DEEP], hues[Light.DEEP + 1], hues[Light.DEEP + 2])
+}
+
+/* how dark the shade is, how far up and down it goes at least, and the part of the way that is all dark. The same as SHADE in view.js */
+private const val DARK = 0.76f
+private const val HIGH = 90f
+private const val CORE = 0.24f
+
+/**
+ * A soft dark over the water behind the end line, so it can be read over the brightest of it. It has no edge: it is all dark behind the letters
+ * and fades out round them. With a larger text size it grows, and reaches round the corners of several lines. [row]: how high one of them is.
+ */
+private fun Modifier.shade(dark: Color, row: () -> Int, shown: () -> Float) = drawWithCache {
+    /* half as high as what is all dark, and with the way it fades */
+    val full = max((HIGH * CORE).dp.toPx(), size.height / 2 + 8.dp.toPx())
+    val high = full + (HIGH * (1 - CORE)).dp.toPx()
+    val core = full / high
+    val last = ((size.height - row()) / 2).coerceAtLeast(0f) / full
+    val wide = (size.width / 2 + 4.dp.toPx()) / core / sqrt(1 - last * last)
+    val stops = Array(9) { i ->
+        val t = i / 8f
+        core + (1 - core) * t to dark.copy(alpha = DARK * if (t < 0.5f) 1 - 2 * t * t else 2 * (1 - t) * (1 - t))
+    }
+    val brush = Brush.radialGradient(*stops, center = Offset.Zero, radius = wide)
+    onDrawBehind {
+        translate(size.width / 2, size.height / 2) {
+            scale(1f, high / wide, Offset.Zero) { drawRect(brush, Offset(-wide, -wide), Size(wide * 2, wide * 2), shown()) }
+        }
+    }
+}
+
 @Composable
 private fun End(
     clock: Clock, light: Light, faces: Faces, foot: Dp, modifier: Modifier, waiting: Boolean, again: () -> Unit, next: () -> Unit, picture: () -> Unit,
@@ -464,17 +510,25 @@ private fun End(
     val ink = inkOf(light)
     /* they fade in, and wait a moment so a quick tap on undo does not land on one of them */
     val ready = { stage.phaseTime > 0.35f }
+    val shown = {
+        if (stage.phaseTime < Stage.SHOWN) clock.frame
+        val t = ((stage.phaseTime - 0.35f) / 0.8f).coerceIn(0f, 1f)
+        1 - (1 - t) * (1 - t) * (1 - t)
+    }
+    val dark = remember(light, stage.session.shore) { deep(light, stage.session.shore) }
+    var row by remember { mutableIntStateOf(0) }
+    /* in a wide and low window they stand beside the cairn */
     Column(
-        modifier.graphicsLayer {
-            if (stage.phaseTime < Stage.SHOWN) clock.frame
-            val t = ((stage.phaseTime - 0.35f) / 0.8f).coerceIn(0f, 1f)
-            alpha = 1 - (1 - t) * (1 - t) * (1 - t)
-        }.padding(start = 22.dp, end = 22.dp, bottom = foot + 46.dp).widthIn(max = 330.dp),
+        modifier.padding(start = Layout.ASIDE_OFF.dp, end = Layout.ASIDE_OFF.dp, bottom = foot + 46.dp).widthIn(max = stage.at.endWide.dp),
         Arrangement.spacedBy(16.dp),
         Alignment.CenterHorizontally,
     ) {
-        BasicText(stage.session.endLine(), style = TextStyle(ink, 19.sp, fontFamily = faces.serif, textAlign = TextAlign.Center))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        BasicText(
+            /* the shade reaches past the words, so it is drawn outside their layer, which would cut it off */
+            stage.session.endLine(), Modifier.shade(dark, { row }, shown).graphicsLayer { alpha = shown() },
+            TextStyle(ink, 19.sp, fontFamily = faces.serif, textAlign = TextAlign.Center), { row = it.getLineBottom(0).roundToInt() },
+        )
+        Row(Modifier.graphicsLayer { alpha = shown() }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Choice("Again", ink, PLATE.copy(alpha = 0.6f), faces, Modifier.weight(1f)) { if (ready()) again() }
             Choice("Next", PLATE, ink, faces, Modifier.weight(1f).waiting(waiting)) { if (ready()) next() }
             Choice("Picture", ink, PLATE.copy(alpha = 0.6f), faces, Modifier.weight(1f)) { if (ready()) picture() }

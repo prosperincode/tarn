@@ -33,6 +33,8 @@ class LakePainter(private val stage: Stage, var light: Light) : LakePen() {
         if (at !== this.at) prepare(at)
         frame.w = at.w
         frame.h = at.h
+        frame.left = at.left
+        frame.box = at.box
         e = stage.evening
         fade = 1 - (e * 3).coerceIn(0f, 1f)
         frame.horizon = lerp(at.horizon, at.h * SKY, e)
@@ -198,9 +200,9 @@ class LakePainter(private val stage: Stage, var light: Light) : LakePen() {
         var u = u
         val cairn = stage.finished
         if (cairn) {
-            x = lerp(x, at.w * CAIRN_ACROSS, e)
+            x = lerp(x, at.left + at.box * CAIRN_ACROSS, e)
             y = lerp(y, at.h * CAIRN_DOWN - u * 0.1f, e)
-            u = lerp(u, cairnSize(at.w, at.h, p.stones), e)
+            u = lerp(u, cairnSize(at.box, at.h, p.stones), e)
         }
         val y0 = y + this.u * 0.1f
         val risen = stage.risen(nth, piles)

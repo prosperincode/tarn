@@ -18,8 +18,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.prosperincode.tarn.picture.LakeFrame
 import com.prosperincode.tarn.picture.LakePainter
 import com.prosperincode.tarn.picture.Pacing
+import com.prosperincode.tarn.picture.hillsBeside
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
+import kotlin.concurrent.thread
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -55,10 +57,15 @@ private class LakeView(context: Context, private val glass: Glass, face: Typefac
     private var fresh = false
 
     private val prefs = context.getSharedPreferences("picture", Context.MODE_PRIVATE)
-    private val pacing = Pacing(prefs.getFloat("dots", 2f))
+    @Volatile private var grain = Grain("dots", Pacing.DOTS)
     private val chip = LakeChip(face)
     private var last = 0L
     private var begun = false
+
+    /** How finely the lake is drawn, and the name it is remembered by: large windows have one of their own. */
+    private inner class Grain(val key: String, first: Float) {
+        val pacing = Pacing(prefs.getFloat(key, first))
+    }
 
     init {
         setEGLContextClientVersion(3)
@@ -94,7 +101,9 @@ private class LakeView(context: Context, private val glass: Glass, face: Typefac
     private fun resolution() {
         if (width == 0 || height == 0) return
         val density = resources.displayMetrics.density
-        val k = min(density, pacing.dots) / density
+        val vast = width / density * (height / density) > Pacing.VAST
+        if (vast != (grain.key == "wide")) grain = if (vast) Grain("wide", Pacing.VAST_DOTS) else Grain("dots", Pacing.DOTS)
+        val k = min(density, grain.pacing.dots) / density
         holder.setFixedSize((width * k).roundToInt(), (height * k).roundToInt())
     }
 
@@ -126,11 +135,14 @@ private class LakeView(context: Context, private val glass: Glass, face: Typefac
         if (!begun) {
             begun = true
             post { glass.state = Glass.Is.DRAWING }
+            /* so that a phone which is unfolded later does not wait for the hills beside the board. It takes a moment, once */
+            thread(isDaemon = true, priority = Thread.MIN_PRIORITY) { for (k in intArrayOf(-1, 1)) hillsBeside(k) }
         }
         val now = System.nanoTime()
-        if (last != 0L && pacing.frame((now - last) / 1e9f)) {
+        val g = grain
+        if (last != 0L && g.pacing.frame((now - last) / 1e9f)) {
             post(::resolution)
-            prefs.edit().putFloat("dots", pacing.dots).apply()
+            prefs.edit().putFloat(g.key, g.pacing.dots).apply()
         }
         last = now
     }

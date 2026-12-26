@@ -115,9 +115,29 @@ Every mark on all 40 boards of shores 2 to 5, once on its own shore and once, in
 | Title, first light | 4.64 to 4.74 | 4.64 to 4.79 | 4.64 to 4.72 | 4.64 to 4.71 |
 | End line, first light, over the average of the water behind it | 5.46 to 5.54 | 5.19 to 5.26 | 5.20 to 5.25 | 4.93 to 4.97 |
 
-- **The end line over the brightest water.** The sun's path lies behind the end line, and there it is far less clear, on every shore and also before: over the brightest twentieth of the water 2.4 to 1 on the worst boards at first light, over the brightest glint 1.7. The five shores do not make that worse, apart from the single brightest dot by the moon on a few boards of The ring, by half a percent. Making it better is part of 018.
+- **The end line over the brightest water.** The sun's path lies behind the end line, and there it was far less clear, on every shore and also before: over the brightest twentieth of the water 2.4 to 1 on the worst boards at first light, over the brightest glint 1.7. The five shores do not make that worse, apart from the single brightest dot by the moon on a few boards of The ring, by half a percent. Mended on 26 December, see below.
 - **Pieces, which are not marks:** stones 1.79 to 1.84 (Moss), 1.95 to 1.96 (Spires), 2.01 to 2.01 (Quartz) and 1.78 to 1.79 (The ring) at first light. The dark spires lose 1% there: 1.80 to 1.78, 1.66 to 1.64, 2.92 to 2.89. On the smallest screen so do the stones on Quartz: 1.88 to 1.86.
 - **Time:** the five sets of hills together take 6 to 23 ms in Chromium on this computer, once.
+
+### The end line, 26 December 2026
+
+All 50 boards on their finished picture, both lights, nine window sizes, two moments each: 1,800 pictures, in Chromium, by script. The words against the water behind them, over the brightest twentieth of its dots and over its one brightest dot. The lowest of all boards:
+
+| Window | First light, without the shade | with it | Moon, with it |
+|---|---|---|---|
+| Phones, 320 x 568 to 412 x 915 | 1.8, dot 1.3 | **5.74, dot 5.10** | 8.67, dot 7.16 |
+| 673 x 841, 800 x 1280, 1280 x 800 | 1.9, dot 1.4 | **5.86, dot 5.28** | 9.17, dot 8.03 |
+| 800 x 360, 915 x 412 | 1.2, dot 1.0 | **5.06, dot 4.63** | 7.96, dot 7.13 |
+
+So it is 4.5 or more everywhere, even over a single dot.
+
+### Wide windows, 26 December 2026
+
+- **On a phone nothing changed.** Old and new web game side by side, four phone sizes, both lights, six moments: of 48 pictures of the lake none differs by more than one step of 255, in at most 18 of over a million values; two runs of the old game differ as much. The layer above it is the same but for the shade behind the end line. All recorded runs and pictures are the same to the byte.
+- **The app is the web game:** two more recorded boards in wide and changing windows, 729 frames and 95 pictures, lie within 0.003 dp in every place, and the hills beside the board within 0.000002.
+- **On a tablet emulator** (Android 16, 2560 x 1600): upright the lake fills the screen. Sideways Android keeps the game upright, 600 dp wide between two black fields of its own. With "Full screen" chosen in Settings, Apps, Tarn, Aspect ratio, the lake fills the screen sideways too.
+- **Ten other sizes in the middle of one board** on that emulator, with a pile held, one just let go, in the release and on the finished picture: no move lost, no restart.
+- **Time:** the hills of one more box take 9 to 21 ms on that emulator, once.
 
 ### Flashing
 

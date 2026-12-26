@@ -65,8 +65,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.prosperincode.tarn.game.Album
 import com.prosperincode.tarn.game.Keepsake
+import com.prosperincode.tarn.game.Layout
 import com.prosperincode.tarn.picture.Light
 import kotlinx.coroutines.launch
+import kotlin.math.min
 
 private val FAINT = Color.White.copy(alpha = 0.1f)
 private val SCRIM = Color(10, 12, 18, 128)
@@ -106,7 +108,7 @@ private fun Sheet(title: String, faces: Faces, foot: Dp, close: () -> Unit, cont
     Box(Modifier.fillMaxSize().background(SCRIM).pointerInput(close) { detectTapGestures { close() } }, Alignment.BottomCenter) {
         BoxWithConstraints(Modifier.fillMaxSize(), Alignment.BottomCenter) {
             LazyColumn(
-                Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = maxHeight * 0.92f)
+                Modifier.widthIn(max = Layout.BOX.dp).fillMaxWidth().heightIn(max = maxHeight * 0.92f)
                     .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)).background(PLATE)
                     .pointerInput(Unit) { detectTapGestures { } }
                     .semantics { paneTitle = title },
@@ -141,8 +143,8 @@ internal fun BoardsSheet(
     album: Album, here: String, wanted: String?, light: Light, prints: Prints, faces: Faces, width: Dp, foot: Dp,
     open: (String) -> Unit, choose: (Light) -> Unit, close: () -> Unit,
 ) {
-    /* as many as fit at 62 wide or more */
-    val across = ((width.value - 36 + 8) / 70).toInt().coerceAtLeast(1)
+    /* as many as fit at 62 wide or more. The sheet is no wider than the board's box */
+    val across = ((min(width.value, Layout.BOX) - 36 + 8) / 70).toInt().coerceAtLeast(1)
     val tile = @Composable { key: String, label: String, spoken: String, modifier: Modifier ->
         Tile(label, spoken, album.finished[key], key in album.finished, key == here, key == wanted, prints, faces, modifier) { open(key) }
     }
