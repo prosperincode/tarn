@@ -2,6 +2,19 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 26 December 2026, sixteenth session: Q-05, how the free version earns, looked at again
+
+- **Did:** the owner's prompt came with the listening list empty, so 015 and 016 were left alone and nothing was guessed. As the prompt asked for that case, the session went to Q-05. What comparable puzzle games do and earn is in R25, with how far each source can be trusted. Q-05 is written anew: four options, what each earns and costs, a table of the rules each would change, and what is asked of the owner.
+- **The recommendation changed** from A (ads only when asked for) to B+: after ten quiet boards, ads between boards and a banner; a hint for an ad; one payment that removes all ads. No rule was changed: they stand until the owner says yes.
+- **Also:** Q-08 says that Google shows a developer's address, and when. Task 020 names the lines that change with B or B+.
+- **No code changed,** nor any test, board or recorded file.
+- **Checks:** before and after: web 15,020 pass, `:shared:jvmTest` 133 pass, 0 failed.
+- **Review:** a fresh reader, four Must, ten Should, all settled. In `reviews/phase-reviews.md`. The reader did not see the text after the changes.
+- **Not checked:** most figures are estimates or come from companies that sell ads. No good figure of 2025 or 2026 was found for how many buy the removal of ads, nor for what a banner costs in players. How long a person takes for a board of Tarn is not known. Prices on Google Play itself were not seen.
+- **Good to know:** figures were taken from the pages' own text, and R25 says where only passages of a page, or a search summary, were seen. A store page of Google Play can be read as text, but shows no prices of what is sold inside. The web tests, four files at a time beside the Kotlin tests, took 159 s.
+- **Left on the machine:** nothing running, apart from Gradle's own daemon.
+- **Next:** the owner's answers. Q-05 needs one line. Without an answer no task is READY.
+
 ## 26 December 2026, fifteenth session: 016 part one, sound measured, and a list to listen by
 
 - **Did:** steps 1 to 4. `LISTENING_LIST.md`, one page for Q-04 and Q-10 together. Three trial sounds, each with a switch that is off: water, the octave above the drone, the octave above the refused tone. They are on a page "Sounds" in debug builds (long press on Tarn's icon) and hold in the game too. Every sound of the game was measured. **Nobody has heard any of it.** 016 is BLOCKED on Q-04. Q-10 had no answer, so 015 is as it was.

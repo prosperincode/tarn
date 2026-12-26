@@ -560,3 +560,29 @@ After the tests were added to, seven faults were put in, the four the reviewer h
 | Bluetooth headphones might hold the sound for longer than the page waits | Could | One line in the list says what to do if there is no drone |
 
 **Not looked at by the reviewer:** any phone or emulator, how anything sounds, the comparison with the old mixer as it ran, the full test suites.
+
+## Q-05 written anew, 26 December 2026
+
+**By:** a fresh reviewer, read only, who opened the weightiest sources, compared the figures and did the sums again. No code was changed in this session, so there was none to review.
+
+**Verdict:** four "must", ten "should". All settled the same day, by the author only. The recommendation itself changed.
+
+| Finding | Grade | Settled |
+|---|---|---|
+| "Never during a board" stood beside a hint for an ad, which comes during a board. Task 020 had the same gap | Must | Mended: no ad comes by itself over a board. 020 names the line |
+| More rules change than the three the owner was asked about | Must | Mended: the table lists them all, with the options that need them |
+| Arrows and Meowdoku both run a banner. Q-05 did not say so and advised against one from taste | Must | Mended. Under the rule that revenue comes first the recommendation is now B+, with the case for B beside it |
+| Meowdoku gives boosters and another try for an ad, not a hint | Must | Mended |
+| 53% is the puzzle games' share of all ad money, not the ads' share of what puzzle games earn. In rich countries things to buy earn more | Should | Mended |
+| Evidence against the recommendation was left out: Zach Gage, Threes with chosen ads only, a small game with 11% from ads between boards, Arrows seen with ads from about board 6 | Should | Mended: all are in Q-05 |
+| 0.3% who pay is an educational app, and two payments were half the income of a small portfolio in 2026 | Should | Mended |
+| "What it could bring" put players, downloads and different lengths of time into one line | Should | Mended: the cases stand as they are |
+| B closes what is open in the app today | Should | Mended |
+| A and C also need the network rule changed | Should | Mended |
+| The address is shown to traders too, sold or not, and the declaration is due by 1 February 2027 | Should | Mended, in Q-08 too |
+| Google's rule on ads after a tap was only in the research log | Should | Mended: named as a risk |
+| "People feel stuck around board 8" is a guess in `EVIDENCE.md`, not a finding | Should | Taken out |
+| The survey on bad ads was told wrongly | Should | Mended |
+| B+ earns 10 to 15% more than B; two meanings of "light"; D is no rival of B; prices are from the US App Store; the 15% needs enrolling; and four more | Could | Mended |
+
+**Not looked at by the reviewer:** the text after these changes, the tracker, the log and the next prompt, the original reports of Appodeal and PeopleFun, the App Store pages, the CodyCross film, the pages on billing versions, `app-ads.txt` and the consent form's setup.

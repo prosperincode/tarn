@@ -12,11 +12,13 @@ Whatever the owner decides about ads and payment is built, keeps the calm, and n
 
 ## 3. Design to follow
 
-Blueprint section 13. D-016, D-020. `CLAUDE.md`, the lines on ads and network. Research R4.
+Blueprint section 13. D-016, D-020. `CLAUDE.md`, the lines on ads and network. Research R4 and R25.
 
 ## 4. Depends on
 
 013 COMPLETE. **Q-05 answered on all three points.** Do not begin a design, add a library or a permission before that.
+
+Q-05 was written anew on 26 December 2026 with the research in R25. **If the owner chooses B or B+, these lines change with it, through change control in step 1 and not before the answer:** section 2 ("never sells a hint"); the first point of step 3 (ads between boards and a banner are not an offer and cannot be left alone, and a hint is asked for during play); in `CLAUDE.md` the lines on ads, on the network, on what flashes and on "Something extra"; in the blueprint section 13 and, for the hint, the first row of section 15; in `GAME_SPEC.md` "Nothing is locked". A banner needs room under the board: `Layout.kt`, the end line and the undo button on the smallest screens, and it shows while the lake is drawn, so look at late frames again.
 
 ## 5. Code (check before relying on it)
 
@@ -32,7 +34,7 @@ Blueprint section 13. D-016, D-020. `CLAUDE.md`, the lines on ads and network. R
    - what was bought is kept on the phone and can be restored;
    - a failed or slow connection never holds up the game;
    - no library that is not needed. Nothing starts before the player has chosen, and with ads not before consent.
-4. Read the payment library's current documents on the day. Version numbers in R4 are from planning.
+4. Read the payment library's current documents on the day. Version numbers in R4 and R25 are from planning.
 5. Test purchases are made by the owner, with Google's test accounts. An agent never enters payment details.
 
 ## 7. States
@@ -45,7 +47,7 @@ UI, engagement, and the owner for every sentence the player reads.
 
 ## 9. Look up
 
-Google Play Billing, current version and rules; consent rules for ads if chosen; Play's Data safety form.
+Google Play Billing, current version and rules; consent rules for ads if chosen; Play's Data safety form. With ads between boards, Google's ads policy again: at which exact moment a full-screen ad may come when a finished picture is left (R25). And whether the consent form can wait until just before the first ad.
 
 ## 10. Questions
 
