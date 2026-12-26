@@ -44,7 +44,7 @@ The User Data policy, the Data safety form, Google's page on what the ads librar
 
 ## 10. Questions
 
-Q-14, before starting. Q-08, to complete.
+Q-14, answered 26 December 2026: yes to all. Q-08, to complete.
 
 ## 11. Accepted when
 

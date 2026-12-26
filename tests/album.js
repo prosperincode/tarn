@@ -44,6 +44,9 @@ module.exports = function album(same) {
     same('the other shores are names', [...html.matchAll(/data-shore="([^"]*)" aria-expanded="false"/g)].map((m) => m[1]), ['Moss', 'Spires', 'Quartz', 'The ring']);
     same('nothing more to show', html.includes('data-all'), false);
     same('all days', /data-m="(\d+)"/.exec(html)[1], '202612');
+    same('both lights are open', [...html.matchAll(/<button data-l="(\w+)" class="(\w*)">([^<]*)<\/button>/g)].map((m) => m.slice(1)), [['dawn', 'on', 'First light'], ['moon', '', 'Moonrise']]);
+    same('and so is the next bonus board', html.includes('<button data-b="b1">Bonus board 1</button>'), true);
+    same('nothing is offered for an ad', /\bads?\b/i.test(text(html)), false);
     const open = album.sheet(g, a, new Set(['Quartz']));
     same('a name that is asked opens its shore, and only that', keys(open).filter((k) => k[0] === 'p'), [...PATH.slice(0, 10), ...PATH.slice(30, 40)]);
     same('and says so', (open.match(/aria-expanded="true"/g) || []).length, 1);
@@ -236,6 +239,7 @@ module.exports = function album(same) {
     g.start('b1');
     g.start('b2');
     g.start('b1');
+    same('one after the other', g.after('b1'), 'b2');
     same('opened', [store.get('calm.tarn2.bonus'), at(TODAY).b, at(TODAY).new.b], ['2', ['b2', 'b1'], 'b3']);
     same('finished before they were counted', page(['b4'], { bonus: 1 }).at(TODAY).b, ['b4', 'b3', 'b2', 'b1']);
   }

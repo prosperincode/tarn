@@ -29,7 +29,7 @@ Blueprint 13.5 and the sentences in 13.8. D-022, D-017, D-014.
 3. The ghost thumb takes a move to show, not only the stored answer.
 4. The button, right of undo. Look at 320 x 568, at twice the text size, in both lights, and in wide windows with the end line aside.
 5. The three answers that cost nothing: lost, no move left, not known.
-6. The free hints are counted down, and an earned one is written down before it is shown. While the switch of 023 is off, which it is until 026, nothing is counted and every hint is free.
+6. `Offers.kt` has `hints` and `takeHint()`. That one hint belongs to one position, also after the app was closed, is not there yet. The free hints are counted down, and an earned one is written down before it is shown. While the switch of 023 is off, which it is until 026, nothing is counted and every hint is free.
 7. A screen reader hears the move as `Reading.kt` words it.
 
 ## 7. States
@@ -46,7 +46,7 @@ Nothing outside the project.
 
 ## 10. Questions
 
-Q-14, before starting.
+Q-14, answered 26 December 2026: yes to all.
 
 ## 11. Accepted when
 

@@ -218,8 +218,7 @@ internal fun BoardsSheet(
                     for (l in Light.entries) LightChoice(l.title, l == light, faces, Modifier.weight(1f)) { choose(l) }
                 }
             }
-            /* The web game has an AD mark on the second light and on this button. Both are simply open here. Any offer that belongs
-               to the free version goes in this section, and may only ever add a light or a board. */
+            /* what the free version offers goes in this section, see Offers. While its switch is off everything is simply open */
             title("Something extra", faces)
             item { Wide("Bonus board ${album.newBonus.drop(1)}", INK, FAINT, RoundedCornerShape(14.dp), faces, Modifier.fillMaxWidth().waiting(wanted == album.newBonus)) { open(album.newBonus) } }
             if (album.bonus.isNotEmpty()) {

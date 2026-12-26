@@ -5,10 +5,10 @@
 | | |
 |---|---|
 | **Overall status** | IMPLEMENTING |
-| **Last changed** | 26 December 2026, end of the seventeenth session |
-| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, in commit `94833c6`. 008, in commit `7ff739d`. The play log mended, 009 closed, 010 and 011: in the commit "Complete the path with fifty boards". The trial of 012: in commit `f5d55a1`. 012: in commit `7b706c6`. 018: in commit `39b1fda`. 013: in commit `85f98cf`. 014: in commit `9bbd9a8`. 015, not yet felt: in commit `bc7fe55`. 017: in commit `98dc5cf`. 016, part one: in commit `7b1690d` |
-| **Next task** | **None is READY: everything that is left waits for the owner.** With the answer to Q-14: 020 is COMPLETE and 023 begins. With the answers to `LISTENING_LIST.md`: complete 015, then 016 part two, then 022 |
-| **Waiting for the owner** | **Q-14: read the design of the free version,** [section 13 of the blueprint](MASTER_BLUEPRINT.md#13-the-free-version), about ten minutes. "Yes to all" is enough. It frees 023 to 029. **One sitting of about 35 minutes with [LISTENING_LIST.md](LISTENING_LIST.md) answers Q-04 (sound) and Q-10 (touch).** It frees 015, 016 and 022. Q-08 frees 021 and the ends of 025, 026 and 029. Q-13 can be answered at any time. See `QUESTIONS.md` |
+| **Last changed** | 26 December 2026, end of the eighteenth session |
+| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, in commit `94833c6`. 008, in commit `7ff739d`. The play log mended, 009 closed, 010 and 011: in the commit "Complete the path with fifty boards". The trial of 012: in commit `f5d55a1`. 012: in commit `7b706c6`. 018: in commit `39b1fda`. 013: in commit `85f98cf`. 014: in commit `9bbd9a8`. 015, not yet felt: in commit `bc7fe55`. 017: in commit `98dc5cf`. 016, part one: in commit `7b1690d`. 020, the design: in commit `a12a770`. 023: in the commit "Know what is open and what is paid" |
+| **Next task** | **Finish 023: does a backup bring the save back, and leave the payment out?** See "Left to do" in its task file. Then 024, one good move, and 025, the payment. With the answers to `LISTENING_LIST.md`: complete 015, then 016 part two, then 022 |
+| **Waiting for the owner** | **One sitting of about 35 minutes with [LISTENING_LIST.md](LISTENING_LIST.md) answers Q-04 (sound) and Q-10 (touch).** It frees 015, 016 and 022. Q-08 frees 021 and the ends of 025, 026 and 029. Q-13 can be answered at any time. See `QUESTIONS.md` |
 
 ## Tasks
 
@@ -33,18 +33,18 @@
 | [017](implementation/017-play-without-seeing.md) | Play without seeing | 001, 005, 006 | COMPLETE | session of 26 December 2026, fourteenth | All 9 | Web 15,020, Kotlin 125; boards 1 to 3 finished with TalkBack 15 on an emulator (API 35) by its own gestures; late frames with TalkBack off as before | A fresh reviewer: one "must" (a sentence in `GAME_SPEC.md`), three "should", all mended | | None. **Nobody has heard the voice** |
 | [018](implementation/018-wide-screens.md) | Wide screens | 001 | COMPLETE | session of 26 December 2026, tenth | All 9 | Web 13,805, Kotlin 87; browser; tablet emulator (API 36) and phone emulator (API 35); end line on all 50 boards | VERIFIED: a fresh reviewer found no "must" and five "should", four mended, one left with its reason | | None. Q-13 may change the lock |
 | [019](implementation/019-speed-heat-battery.md) | Speed, heat, battery | 005, 011, 012, 015, 018, 028 | NOT_STARTED | none | none | none | none | | Wait; needs a phone |
-| [020](implementation/020-free-version.md) | Free version, the design | 013 | BLOCKED | session of 26 December 2026, seventeenth | 2 of 2: rules changed, design in the blueprint, split into 023 to 029 | Web 15,020, Kotlin 133; no code changed; room for a banner reckoned for 153 boards (R26) | The design: a fresh reviewer, four "must", eight "should", all mended | Q-14 | The owner reads section 13 of the blueprint. Then COMPLETE, and 023 READY |
+| [020](implementation/020-free-version.md) | Free version, the design | 013 | COMPLETE | sessions of 26 December 2026, seventeenth and eighteenth | 2 of 2: rules changed, design in the blueprint, split into 023 to 029 | Web 15,020, Kotlin 133; no code changed; room for a banner reckoned for 153 boards (R26) | The design: a fresh reviewer, four "must", eight "should", all mended |  | None |
 | [021](implementation/021-release-build.md) | Release build | 001 to 020, 022 to 029 | BLOCKED | none | none | none | none | Q-08 | Owner answers Q-08 and has tested the app |
 | [022](implementation/022-shore-chords.md) | Shore chords | 012, 016 | NOT_STARTED | none | none | none | none | | Wait for 016 |
-| [023](implementation/023-offers-and-payment-states.md) | Offers and payment states | 020 | BLOCKED | none | none | none | none | Q-14 | Owner reads the design. Then the first to build |
-| [024](implementation/024-one-good-move.md) | One good move | 023 | BLOCKED | none | none | none | none | Q-14 | Wait for 023 |
-| [025](implementation/025-payment.md) | Payment | 023 | BLOCKED | none | none | none | none | Q-14; Q-08 to complete | Wait for 023 |
-| [026](implementation/026-ads-asked-for.md) | Ads asked for, and consent | 024, 025 | BLOCKED | none | none | none | none | Q-14; Q-08 to complete | Wait for 024 and 025 |
-| [027](implementation/027-ads-between-boards.md) | Ads between boards | 026 | BLOCKED | none | none | none | none | Q-14 | Wait for 026 |
-| [028](implementation/028-banner.md) | Banner | 027 | BLOCKED | none | none | none | none | Q-14, point 1 | Wait for 027 |
-| [029](implementation/029-papers.md) | Papers for ads and payment | 026 | BLOCKED | none | none | none | none | Q-14; Q-08 to complete | Wait for 026 |
+| [023](implementation/023-offers-and-payment-states.md) | Offers and payment states | 020 | IMPLEMENTED | session of 26 December 2026, eighteenth | All 6. The switch `OFFERS` is off | Web 15,024, Kotlin 161; six faults put in, each noticed by its test; the web sheet in a browser; on an emulator the app opened a saved, finished bonus board 2 in Moonrise, and "Next" opened bonus board 3. Backup and restore: not shown to work | A fresh reviewer: no "must", three "should", all mended |  | The backup check in its task file |
+| [024](implementation/024-one-good-move.md) | One good move | 023 | NOT_STARTED | none | none | none | none |  | Wait for the last check of 023 |
+| [025](implementation/025-payment.md) | Payment | 023 | NOT_STARTED | none | none | none | none | Q-08 to complete | Wait for the last check of 023 |
+| [026](implementation/026-ads-asked-for.md) | Ads asked for, and consent | 024, 025 | NOT_STARTED | none | none | none | none | Q-08 to complete | Wait for 024 and 025 |
+| [027](implementation/027-ads-between-boards.md) | Ads between boards | 026 | NOT_STARTED | none | none | none | none |  | Wait for 026 |
+| [028](implementation/028-banner.md) | Banner | 027 | NOT_STARTED | none | none | none | none |  | Wait for 027 |
+| [029](implementation/029-papers.md) | Papers for ads and payment | 026 | NOT_STARTED | none | none | none | none | Q-08 to complete | Wait for 026 |
 
-**Suggested order** once the answers are there: 015 (strengths in `Touch.kt`), 023, 024, 025, 026, 027, 028, 029; 016 part two and 022 whenever the listening is done; then 019. Then the owner tests the whole app, and 021 makes it ready for the Play Store.
+**Suggested order:** the last check of 023, 024, 025, 026, 027, 028, 029; 015 (strengths in `Touch.kt`), 016 part two and 022 whenever the listening is done; then 019. Then the owner tests the whole app, and 021 makes it ready for the Play Store.
 
 ## What each status means
 
@@ -70,8 +70,8 @@
 
 | | Before the overhaul | Now |
 |---|---|---|
-| `node tests/run.js` | 1,253 checks pass | 15,020 pass, 1 to 5 min |
-| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 133 pass |
+| `node tests/run.js` | 1,253 checks pass | 15,024 pass, 1 to 5 min |
+| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 161 pass |
 | The board with a screen reader | cannot be played | boards 1 to 3 finished by ear alone, on an emulator |
 | Path boards | 16, one a mirror of another | 50, all new |
 | New boards that begin with a taller pile | 0 of 16 | 43 of 50 |
@@ -124,6 +124,9 @@
 | 2026-12-26 | 016 | READY to BLOCKED | Part one. A page to listen by, `LISTENING_LIST.md`, for Q-04 and Q-10 together. Three trial sounds with a switch each, all off, on a page "Sounds" in debug builds: water, and the octave above the drone and above the refused tone. Without them the mixer gives the same samples as before, and the release has nothing of them. Every sound was measured: on a speaker that plays nothing below 200 Hz the drone and the refused tone nearly go, and a landing of 12 stones falls 10 dB behind a small one. **Never heard by anybody.** Also not checked: any real phone or speaker, a call that comes in (the emulator could not settle it), headphones pulled out |
 | 2026-12-26 | 020 | Still BLOCKED | No code changed. The owner's prompt came with the listening list empty, so 015 and 016 are as they were. As the prompt asked, Q-05 was looked at again: what comparable games do and earn (R25), four options and a new recommendation, B+: ads between boards and a banner after ten quiet boards, a hint for an ad, one payment that removes all ads. It would change several rules, listed in Q-05, which stand until the owner says yes. Q-08 now says what Google shows of a developer who sells something. Not checked: most figures are estimates or come from companies that sell ads |
 | 2026-12-26 | 020 | BLOCKED to IN_PROGRESS to BLOCKED | The owner answered Q-05: "B+, rules yes, $4.99". Steps 1 and 2 are done. The rules in `CLAUDE.md` are changed, the design stands in section 13 of the blueprint with every sentence and the states of the payment, and the building is split into 023 to 029, all BLOCKED on Q-14. Google's own pages changed two things: the ad comes before the buttons of the finished picture, and the banner has a risk that Q-05 did not name (R26). No code, library or permission. Not checked: how anything of it looks, because nothing is built |
+| 2026-12-26 | 020 | BLOCKED to COMPLETE | The owner answered Q-14: "Yes to all". The banner stays, and no sentence changes |
+| 2026-12-26 | 023 | BLOCKED to IMPLEMENTED | `Offers.kt` knows what is free, what was opened, the six states of the payment, the free hints and whether an ad is due. The doors to Google Play and to ads are there, with an empty version each. One switch, off, holds all of it back, so the app plays as before. The payment stands in a file that no backup takes along. The web game lost its AD marks: both lights and bonus boards are simply open. No library, no permission. Not finished: a restore on an emulator brought nothing back, not even the ordinary save, and why is not known |
+| 2026-12-26 | 024 to 029 | BLOCKED to NOT_STARTED | Q-14 is answered. They wait for other tasks only |
 
 ## The first shore, played
 
@@ -202,6 +205,7 @@ By the same AI, in the same way. Nobody has felt them yet.
 
 | Where | What | For |
 |---|---|---|
+| Two slow starts on an emulator | With the computer out of memory, the app of 023 did not answer at its first start, and at the second Android gave up waiting for it. At the third it opened and played. The load is the likely reason, not a proven one | The last check of 023: open it on a quiet computer |
 | The app, a mouse and a finger at once | The web is mended in 018: the first of the two has the board until it is let go. In the app the second one makes the first put its pile back. Nothing is lost. Read in the code, not tried | Nobody yet |
 | `BoardPicture.kt`, the plain board | No test covers it. The marks of 014 were looked at in a build that forced it. It also measures each number the first time it is shown, now up to four in one frame. Only on phones that cannot draw the lake | 019, or whoever changes it next |
 | A pile picked while a new board is still rising | Its rings, and now the sums, show at piles that are still under water. The rings always did. Nothing goes wrong | Nobody yet. A matter of taste |

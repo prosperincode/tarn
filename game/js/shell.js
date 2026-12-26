@@ -242,7 +242,6 @@
       setPref(d.p, !Prefs[d.p]);
       notes();
     } else if (d.l) {
-      Store.set(def.saves + '.own.' + d.l, true);
       inst.light = d.l;
       Store.set(def.saves + '.light', d.l);
       inst.kept = null;

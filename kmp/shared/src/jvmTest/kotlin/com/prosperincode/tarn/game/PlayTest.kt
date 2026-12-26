@@ -141,7 +141,7 @@ class PlayTest {
         assertEquals(key to s.moves, again.key to again.moves)
         assertTrue(again.solved)
         assertEquals(line, again.endLine(), "opening it again finds nothing new")
-        assertEquals(following to emptyList(), again.apply { next() }.let { it.key to it.moves })
+        assertEquals(following to emptyList(), again.apply { start(following) }.let { it.key to it.moves })
         assertEquals(following, Session(store).key)
         s.start(key)
         s.board.sol.forEach(s::play)
@@ -207,7 +207,7 @@ class PlayTest {
             "the last pile is in the air" to { session.board.sol.forEach { drag(this, it) }; repeat(5) { tick(frame) } },
             "the release" to { session.board.sol.forEach { drag(this, it) }; until { phase == Phase.RELEASE }; repeat(40) { tick(frame) } },
             "the finished picture" to { session.board.sol.forEach { drag(this, it) }; until { phase == Phase.KEEP }; repeat(90) { tick(frame) } },
-            "the way to the next board" to { session.board.sol.forEach { drag(this, it) }; until { phase == Phase.KEEP }; repeat(90) { tick(frame) }; next(); repeat(20) { tick(frame) } },
+            "the way to the next board" to { session.board.sol.forEach { drag(this, it) }; until { phase == Phase.KEEP }; repeat(90) { tick(frame) }; start(session.following); repeat(20) { tick(frame) } },
         )
         for (key in listOf(Kinds.moss, Kinds.rich, "e9")) for ((name, reach) in phases) {
             val store = MapStore()
@@ -424,15 +424,15 @@ class PlayTest {
         fun finish(key: String) = s.start(key).also { s.board.sol.forEach(s::play) }
         for (one in PATH.take(2)) finish(one.key)
         finish("d20270104")
-        s.next()
+        s.start(s.following)
         assertEquals(Kinds.at(2), s.key)
         for (one in PATH.drop(2)) finish(one.key)
-        s.next()
+        s.start(s.following)
         assertEquals("e1", s.key)
         finish("e4")
         finish("e2")
         finish("d20270105")
-        s.next()
+        s.start(s.following)
         assertEquals("e5", s.key)
     }
 
@@ -442,7 +442,7 @@ class PlayTest {
         val store = MapStore()
         val s = Session(store)
         for (one in PATH.take(6)) s.start(one.key).also { s.board.sol.forEach(s::play) }
-        s.next()
+        s.start(s.following)
         s.play(s.board.sol[0])
         val before = store.map.toMap()
         val made = PathBoard("p999", 1, Board(2, 1, listOf(1, 1), listOf(Move(0, 0)), ends = 2))
@@ -669,7 +669,7 @@ class PlayTest {
 
             assertEquals(Phase.PLAY to emptyList(), Stage(Session(MapStore(store.map.toMutableMap()))).sized().apply { again() }.let { it.phase to it.session.moves }, what)
             val following = again.session.following
-            again.next()
+            again.start(again.session.following)
             assertEquals(Triple(following, Phase.PLAY, emptyList()), Triple(again.session.key, again.phase, again.session.moves), what)
             assertEquals(listOf("drone"), ear.heard, what)
             assertEquals(following, Session(store).key, what)
@@ -731,7 +731,7 @@ class PlayTest {
                     assertEquals(before, found(), "step $step")
                 }
                 in 61..63 -> {
-                    if (t.phase == Phase.KEEP) if (r.int(0, 5) > 0) t.next() else t.again()
+                    if (t.phase == Phase.KEEP) if (r.int(0, 5) > 0) t.start(t.session.following) else t.again()
                     if (t.session.key[0] != 'p' && r.int(0, 2) == 0) t.start(r.pick(PATH).key)
                 }
                 else -> repeat(r.int(1, 60)) { t.tick(1 / 60f) }
@@ -763,7 +763,7 @@ class PlayTest {
     fun aBoardMadeAheadIsTheSameBoard() {
         val s = Session(MapStore()).apply { finish("e1") }
         s.prepared(s.following, Session.boardOf(s.following)!!)
-        s.next()
+        s.start(s.following)
         assertEquals("e2" to Session.boardOf("e2"), s.key to s.board)
         val slow = (1..80).map { "e$it" } + (1..80).map { "b$it" } + (1..28).flatMap { listOf("d202701${it + 10}", "d202702${if (it < 10) "0" else ""}$it") }
         val ms = slow.map { k -> System.nanoTime().let { Session.boardOf(k); (System.nanoTime() - it) / 1e6 } }.sorted()

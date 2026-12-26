@@ -247,11 +247,6 @@ class Stage(val session: Session, senses: Senses = Silence, oracle: Oracle = Ora
 
     private fun goal(): Float = hope.lit(time) / max(1f, session.board.stones.count { it > 0 } - 1f)
 
-    fun next() {
-        session.next()
-        open()
-    }
-
     fun again() = start(session.key)
 
     /** Opens any board, from its beginning. */

@@ -92,7 +92,7 @@ Android 8 and later, phones first, tablets and folding phones well behaved. The 
 
 ## 13. The free version
 
-**Decided by the owner on 26 December 2026 (Q-05, D-022): B+,** ads between boards, a banner, a hint for an ad, and one payment of $4.99 that ends them all. **Not built.** The owner reads this section first **[owner, Q-14]**; what is marked ◆ goes further than Q-05 or differs from it.
+**Decided by the owner on 26 December 2026 (Q-05, D-022): B+,** ads between boards, a banner, a hint for an ad, and one payment of $4.99 that ends them all. **The owner said yes to this section the same day (Q-14), "Yes to all",** the banner and every sentence included. What is marked ◆ went further than Q-05 or differed from it. It is built in 023 to 029; the tracker says how far.
 
 ### 13.1 What is free, and what is offered
 
@@ -128,9 +128,9 @@ On the finished picture, **before its buttons.** Google strongly recommends that
 
 It comes only if **all** of these are true. Otherwise the buttons come at once, as today, and nothing is said.
 
-1. Ten different boards were finished before this one.
+1. Ten different boards were finished before this one. A board that is played again counts too.
 2. The board was finished just now by a move, not opened again on its picture.
-3. 120 seconds have passed since the last full-screen ad was closed, asked for or not. The time is saved, so closing the app does not change it.
+3. 120 seconds have passed since the last full-screen ad was closed, asked for or not. The time is saved, so closing the app does not change it. If the phone's clock was put back past it, they begin anew.
 4. An ad is loaded already. The game never waits for one.
 5. The player has not paid, Google Play has answered at least once whether they have (13.7), and consent allows ads.
 
@@ -173,14 +173,14 @@ One product, bought once, for good. The price is set in the Play Console at $4.9
 | **Not bought** | Google Play gave a complete list, and it is not on it | The offer with its price | As 13.2 to 13.6 | `paid 0` | Asked, Pending, Bought |
 | **Asked** | The player tapped the offer | Google Play's own window over the game | None: the window covers everything | Nothing. If the app is closed now, the next answer decides | Not bought, Pending, Bought, or as before if Google Play does not answer. "Already owned" means: ask for the list again, then Bought |
 | **Pending** | Google Play has the purchase, but the money is not there yet (cash, a parent's approval) | "Waiting for your payment. Google Play is still working on it." No second offer | As "Not bought" | `paid 0`. Google Play keeps the rest | Bought, Not bought |
-| **Bought** | Google Play answered with a finished purchase, now or at any time before | "No ads, everything open. Thank you." | None, from this moment. The strip goes at once | `paid 1` | Refunded |
+| **Bought** | Google Play answered with a finished purchase, now or at any time before | "No ads, everything open. Thank you." | None, from this moment. The strip goes at once | `paid 1` | Refunded; Pending, if it was given back and bought again without the money being there yet |
 | **Refunded** | It was bought, and a complete answer from Google Play no longer has it | The offer again, as "Not bought" | Again as before, from the next board | `paid 0`. Boards and lights that were opened stay open. From the next start it is simply "Not bought" | Asked, Pending, Bought |
 
 What holds in every state:
 
 - **Only a complete list of purchases, or a finished purchase, changes anything.** No network, an error or no answer leaves the state as it is saved. So does "cannot pay", which can mean an old Play Store, an expired card or a country without payments: the offer stays, and a tap on it says so. So who has paid plays without ads in flight mode, for as long as they like.
 - **Only a finished purchase opens anything,** a pending one never does.
-- **Google Play is asked** when the app opens or comes back, and after its own window closes. On a new phone the purchase comes back by itself; "Already paid? Look again" asks by hand.
+- **Google Play is asked** when the app opens or comes back, and after its own window closes without a finished purchase. On a new phone the purchase comes back by itself; "Already paid? Look again" asks by hand.
 - **Google Play wants each purchase confirmed within three days,** or it gives the money back. The app confirms at once and tries again at every start until it has worked. The player sees nothing of it.
 - **The state does not travel in Android's backup.** It stands in a file of its own that is left out of it. A new phone starts with "Unknown" and asks.
 - **There is no server.** The phone believes Google Play. Somebody who tampers with the app can get it for nothing; a server against that would cost more than it brings.

@@ -205,7 +205,7 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
                     Phase.KEEP -> {
                         End(
                             clock, light, faces, foot, Modifier.align(if (stage.at.aside) Alignment.BottomEnd else Alignment.BottomCenter), waiting = wanted != null, heard = heard,
-                            again = again, next = { maker.open(session.following, stage::next) }, picture = { go(Over.PICTURE) },
+                            again = again, next = { session.following.let { maker.open(it) { stage.start(it) } } }, picture = { go(Over.PICTURE) },
                         )
                         /* a sheet has other boards to ask for */
                         if (over == Over.NOTHING) MakeAhead(maker, listOf(session.following))

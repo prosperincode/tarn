@@ -610,3 +610,24 @@ After the tests were added to, seven faults were put in, the four the reviewer h
 | Five smaller ones: two sentences, the strip after a payment, hints before 026, and a trap in `Seeker` | Could | Mended |
 
 **Not looked at by the reviewer:** the text after these changes, the test suites, how anything looks, the test cards, what comes with the payment library, the next prompt and the log.
+
+## 023, offers and the states of the payment, 26 December 2026
+
+**By:** a fresh reviewer, read only, who compared the code with section 13 of the blueprint arrow by arrow, looked for changes to the code that no test would notice, and ran `tests/album.js`. The full suites and the emulator were not theirs.
+
+**Verdict:** no "must", three "should", seven "could". Settled the same day, by the author only.
+
+| Finding | Grade | Settled |
+|---|---|---|
+| Whoever builds the payment was only told to confirm a purchase found in the list, not one that the window finished. Unconfirmed, Google gives the money back after three days | Should | Mended: `Till` says so for both. Google Play is still not asked again right after a purchase, because a list that lags behind would look like a refund; that is written down |
+| Closing the app during an ad lost the 120 seconds, and a second ad could follow | Should | Mended: written when the ad begins. New test |
+| No test held the switch to the game as it is shipped, only the constant and a hand-set "off" | Should | Mended: a test builds it as the app does |
+| Somebody whose payment comes through in the 2.5 seconds before an ad would still see it | Could | Mended, with a test |
+| A list from before a pending purchase, and a reward that comes after the end of the ad: right in the code, held by no test | Could | Two tests |
+| Nothing tied the backup files to the name of the preferences | Could | A test reads the three files |
+| A pending purchase that is finished when nobody asked had no way in | Could | `Till` says: call `look()` |
+| Setting the light to Moonrise gives it for good, so an unguarded tap would give it away | Could | Right today. A trap named in 026 |
+| `Stage.next()` and `Session.next()` were used by tests only | Could | Taken out. The tests open `following`, as the app does |
+| A doubled "bought" after a refund opens everything until Google Play is asked again | In the first finding | Left: it would need an answer that comes again after the app came back and asked. The next look mends it |
+
+**Not looked at by the reviewer:** the code after these changes, any emulator or browser, a real backup, the merged manifest, Google's libraries themselves.

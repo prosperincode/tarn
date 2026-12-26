@@ -27,7 +27,7 @@ Blueprint 13.3, 13.8 and 13.9. D-022, D-005.
 1. Read Google's two pages on full-screen ads again on the day.
 2. Whether an ad is due is asked once, when the finished picture begins. "An ad comes next" stands where the buttons will be.
 3. At 2.5 s the ad, if nobody has left the picture. Afterwards the buttons, with their wait.
-4. "Play without ads" under the buttons, right after an ad (if the owner agreed to point 3 of Q-14).
+4. "Play without ads" under the buttons, right after an ad.
 5. The consent form of 13.2 in the same place, at the tenth board. Loaded apart from being shown: not there within 2.5 s, it waits for the next picture, and never comes over a board.
 6. Ads are loaded while a picture or a sheet stands, and one right after the app opens, on another thread. Never otherwise during play.
 
@@ -45,7 +45,7 @@ Google's ads policy and AdMob's pages on full-screen ads (R25, R26). How long a 
 
 ## 10. Questions
 
-Q-14, before starting.
+Q-14, answered 26 December 2026: yes to all.
 
 ## 11. Accepted when
 

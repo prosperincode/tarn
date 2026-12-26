@@ -129,7 +129,9 @@ The daily uses the phone's own date. The sheet says "The same board for everyone
 
 In the app, a board that is not there yet is made while the sheet stays: its tile is a little dimmed and a second tap on any tile changes nothing. "Next" waits in the same way. Going elsewhere ends the wait. Today's board, the next endless and the next bonus board are made as soon as the sheet opens, and the board after this one as soon as the finished picture stands. On the web the next board is made in the same moment, 4 ms a frame, and a board that was asked for from the sheet 12 ms a frame, while its tile waits in the same way.
 
-Buttons marked **AD** are placeholders and give the reward at once. How the free version will earn is decided but not built: `docs/game-overhaul/MASTER_BLUEPRINT.md`, section 13. Until then this page says what is there.
+Both lights and every bonus board are simply open, on the web and in the app. "Next" goes from the path along the path and then to endless, from a daily board to the first unfinished board of the path, and from an endless or bonus board to the one after it.
+
+**The free version** is decided and being built: `docs/game-overhaul/MASTER_BLUEPRINT.md`, section 13. The web game never has ads or a payment. In the app `Offers.kt` already knows what is open, the states of the payment and when an ad is due, behind one switch, `OFFERS`, which is off. While it is off nothing of it can be seen. When it goes on (task 026), "Next" after a bonus board goes where it goes after a daily one, unless the player has paid.
 
 ## The picture
 
@@ -144,12 +146,14 @@ A finished board can be saved as a 1080 × 1350 picture, redrawn from a few save
 | `calm.tarn2.now` | `{key, hist, over, board}`: the open board and its moves. Written after every move. `board` is there for daily, endless and bonus boards only: the whole board as it was made, so that opening the game or playing it again never makes it anew. If it is missing or damaged, the board is made from its key. `over` is only a note: whether a board is finished is always worked out from its moves. A key that names no board opens the first path board |
 | `calm.tarn2.done` | For each finished board: `ways` (every different finish found), `keep` (the numbers that redraw its picture), `best`, `fresh` |
 | `calm.tarn2.far` | Highest endless board finished |
-| `calm.tarn2.light`, `calm.tarn2.own.<light>` | Light in use, and lights owned |
-| `calm.tarn2.bonus` | Bonus boards given so far |
+| `calm.tarn2.light` | Light in use |
+| `calm.tarn2.bonus` | Highest bonus board opened |
 | `calm.muted`, `calm.prefs` | Sound, the four switches |
 | `calm.log`, `calm.sitting` | The play log: one line for each sitting with a board that is over, and the one that goes on, written after every move. If the phone ends the page, the next one puts it into the log |
 
 The 2 in `tarn2`: since December 2026 made boards are other boards. What was saved under `calm.tarn.` belongs to the old ones. It is left where it is and not read. Path boards that were finished before the keys changed (`p0` to `p15`, December 2026) stay in `done` and are not read either, and a save that names one opens the first board. In the app the preferences are called `tarn2` for the same reason, and `now` is one line: `key, 0 or 1, the board, the moves`.
+
+Only in the app: `own.moon`, 1 once Moonrise was used, so that whoever has it keeps it. `hints`, how many good moves are left without an ad, and `ad`, when the last full-screen ad was closed, are written only once the switch is on; a damaged number of hints counts as three. `paid`, 1 or 0, stands alone in preferences of the same name, which Android's backup and a move to a new phone leave out (`backup.xml`, `moving.xml`). If it is missing or damaged, nobody knows whether the player has paid until Google Play says so.
 
 ## Switches
 

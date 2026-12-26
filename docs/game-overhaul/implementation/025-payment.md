@@ -25,7 +25,7 @@ Blueprint 13.7, 13.8 and 13.10. D-022, D-020.
 ## 6. Steps
 
 1. Read the current pages of Google Play Billing, and add the library to `androidApp/` only.
-2. Behind the interface: connect, ask what was bought, show the price as Google Play gives it, buy, confirm, and try to confirm again at each start.
+2. Behind the interface `Till` of `Offers.kt`, which says what is asked of whoever builds it. `Offers.look()` is called when the app opens and comes back: connect, ask what was bought, show the price as Google Play gives it, buy, confirm, and try to confirm again at each start.
 3. The offer at "Something extra", in every state, with "Already paid? Look again".
 4. What the library and what it brings with it ask for in the merged manifest. By itself it asks only for `BILLING` (R26).
 5. A list for the owner: make the product, set $4.99, enter their own account for test purchases, and what to try. Test purchases cost nothing.
@@ -44,7 +44,7 @@ Google Play Billing: current version, waiting purchases, confirming, errors. **N
 
 ## 10. Questions
 
-Q-14, before starting. Q-08, to complete.
+Q-14, answered 26 December 2026: yes to all. Q-08, to complete.
 
 ## 11. Accepted when
 

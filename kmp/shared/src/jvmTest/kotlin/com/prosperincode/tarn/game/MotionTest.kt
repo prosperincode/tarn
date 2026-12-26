@@ -117,7 +117,7 @@ class MotionTest {
                         "undoDown" -> stage.undoDown()
                         "undoUp" -> stage.undoUp()
                         "restart" -> stage.restart()
-                        "next" -> stage.next()
+                        "next" -> stage.start(stage.session.following)
                         "again" -> stage.again()
                         "resize" -> a.drop(2).map { it.jsonPrimitive.float }.let { (w, h, top, foot) -> stage.resize(w, h, top, foot) }
                         else -> error("new event ${a[1]}")

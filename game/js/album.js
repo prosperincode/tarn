@@ -101,12 +101,9 @@ const Album = (() => {
       ${a.shores.map(shore).join('')}
       <div><h3>Endless</h3>${tiles([tile(g, a.new.e, 'New', 'New endless board'), ...numbered(g, 'e', e)])}${more('e', a.e, e)}</div>
       <div><h3>Light</h3><div class="opts two">${def.lights
-        .map((l, i) => {
-          const own = !i || Store.get(def.saves + '.own.' + l, false);
-          return `<button data-l="${l}" class="${g.light === l ? 'on' : ''}">${def.lightNames[l]}${own ? '' : ' <b>AD</b>'}</button>`;
-        })
+        .map((l) => `<button data-l="${l}" class="${g.light === l ? 'on' : ''}">${def.lightNames[l]}</button>`)
         .join('')}</div></div>
-      <div><h3>Something extra</h3><div class="opts"><button data-b="${a.new.b}">Bonus board ${at(a.new.b)} <b>AD</b></button></div>${b.length ? tiles(numbered(g, 'b', b)) : ''}${more('b', a.b, b)}<p class="fine">Buttons marked AD are placeholders and give the reward straight away. They only ever add a light or a board.</p></div>`;
+      <div><h3>Something extra</h3><div class="opts"><button data-b="${a.new.b}">Bonus board ${at(a.new.b)}</button></div>${b.length ? tiles(numbered(g, 'b', b)) : ''}${more('b', a.b, b)}</div>`;
   }
   /* always six weeks high, so that the arrows stay under the thumb from month to month */
   function calendar(g, a, m) {

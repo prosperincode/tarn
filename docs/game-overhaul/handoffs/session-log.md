@@ -2,6 +2,20 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 26 December 2026, eighteenth session: 020 complete, 023 built but for one check
+
+- **Did:** the owner first pasted the prompt with everything empty, and nothing was changed. Then they answered Q-14: "Yes to all". So 020 is COMPLETE and 023 was built: `Offers.kt` with the six states of the payment, what is open, the free hints and whether an ad is due; two doors, `Till` for Google Play and `Ads` for the ads, each with an empty version; "Next" after a bonus board; the state of the payment in a file that no backup takes along; the AD marks gone from the web game. One switch, `OFFERS`, is off and holds all of it back until 026.
+- **Differs from the design, each in `DECISIONS.md`:** "Bought" can go straight to "Pending"; a board that is played again counts for the ten; a clock that was put back starts the two minutes anew; an ad's time is written when it begins too; Google Play is not asked again right after a purchase.
+- **Not a line of it can be seen in the app.** No library, no permission: the app asks for `VIBRATE` and nothing more, as before.
+- **Checks:** before: 15,020 and 133. After: `node tests/run.js` 15,024 pass, `:shared:jvmTest` 161 pass, 0 failed (28 of them in the new `OffersTest`). Six faults were put into `Offers.kt` at once, and the six tests meant for them failed, no other. The web sheet in the browser: no AD, Moonrise and bonus board 1 open at a tap. On an emulator the app opened a saved, finished bonus board 2 in Moonrise, and "Next" opened bonus board 3.
+- **Review:** a fresh reader, no Must, three Should, seven Could, all settled but one, with its reason. In `reviews/phase-reviews.md`. The reader did not see the code after the changes.
+- **Left open:** a backup and a restore. In the first try nothing came back, not even the ordinary save; the second never made a backup; the third was stopped when the owner ended the day. Why is not known. So 023 is IMPLEMENTED, not COMPLETE. The tries and how to go on are in its task file, "Left to do".
+- **Not checked:** the sheet in the app on an emulator; how the app starts on a quiet computer (with memory short, its first two starts failed and the third worked); a real phone; Google Play and the ads library themselves, because nothing of them is there yet.
+- **Changed:** `game/index.html`, `album.js`, `shell.js`; `tests/album.js`; in `kmp`: new `Offers.kt`, `OffersTest.kt`, `backup.xml`, `moving.xml`; `Session.kt`, `Settings.kt`, `Stage.kt`, `Store.kt`, `Sheet.kt`, `TarnApp.kt`, `MainActivity.kt`, the manifest, `shared/build.gradle.kts`, `PlayTest.kt`, `MotionTest.kt`; `CLAUDE.md`, `GAME_SPEC.md`, `PORTING.md`, and in this folder the tracker, decisions, questions, blueprint, tasks 023 to 029 and the review.
+- **Good to know:** other programs used most of the computer that evening. The Kotlin tests themselves take seconds; the building took 2 to 15 minutes. Look at the free memory before starting an emulator.
+- **Left on the machine:** nothing running.
+- **Next:** the last check of 023, then 024.
+
 ## 26 December 2026, seventeenth session: 020, the design of the free version
 
 - **Did:** the owner first pasted the prompt with everything empty, and nothing was changed. Then they answered Q-05: "B+, rules yes, $4.99". Steps 1 and 2 of 020: the rules in `CLAUDE.md` changed, the design written into section 13 of the blueprint (what is free, when ads begin, every sentence, the states of the payment, what happens without a network), and the building split into 023 to 029.

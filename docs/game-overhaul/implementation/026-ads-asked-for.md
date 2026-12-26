@@ -28,7 +28,7 @@ Blueprint 13.2, 13.5, 13.6, 13.8, 13.9 and 13.10. D-022.
 2. Nothing of it starts before 13.2 says so. Prove it: a new installation, ten boards, and no connection by the app.
 3. The form, when it is due, and "Ad choices" at the end of the sheet when Google asks for it.
 4. Load an ad, wait at most ten seconds with "One moment", play it, give what was promised, write it down first.
-5. The switch from 023 goes on: Moonrise and bonus boards carry their offers.
+5. The switch from 023 (`OFFERS`) goes on: Moonrise and bonus boards carry their offers. **A trap:** `Settings.light = MOON` gives Moonrise for good, whoever sets it. So `choose` in `TarnApp.kt` asks `offers.has(light)` first.
 6. Silence during an ad, and the game's sound back afterwards. With the sound off, ads are asked to be silent.
 7. Google's test ads in every build but the release, held by a test or by the build itself.
 8. Measure: size of the app, time to open, before and after.
@@ -47,7 +47,7 @@ GMA Next-Gen: start, ads with a reward, how long a loaded one may be kept, silen
 
 ## 10. Questions
 
-Q-14, before starting. Q-08, to complete.
+Q-14, answered 26 December 2026: yes to all. Q-08, to complete.
 
 ## 11. Accepted when
 

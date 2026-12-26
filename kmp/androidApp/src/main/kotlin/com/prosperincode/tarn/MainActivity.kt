@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
+import com.prosperincode.tarn.game.Offers
 import com.prosperincode.tarn.game.Session
 import com.prosperincode.tarn.game.Settings as Choices
 import com.prosperincode.tarn.game.Store
@@ -44,7 +45,9 @@ class MainActivity : ComponentActivity() {
 
     private fun show(store: Store, saved: Board?) {
         val choices = Choices(store)
-        val session = Session(store, choices, saved)
+        /* a file of its own, which backup.xml and moving.xml leave out: a new phone asks Google Play what was bought */
+        val offers = Offers(store, choices, PrefsStore(getSharedPreferences("paid", Context.MODE_PRIVATE)))
+        val session = Session(store, choices, saved, offers = offers)
         val gallery = Gallery(this)
         setContent { TarnApp(session, choices, speaker, gallery, quiet) }
     }

@@ -18,7 +18,7 @@ import kotlin.math.max
  * Saved: `now` is "key, 1 if finished else 0, then the moves", for example `p103 0 20 32`. The 1 is never read back: a board is
  * finished when its moves solve it. A made board stands whole before the moves, see [Board.text], so that opening the app never has to
  * make it. `done.<key>` lists the cells its cairn has rested on, and `keep.<key>` is its [Keepsake].
- * `far` is the highest endless board finished, `bonus` the highest bonus board opened.
+ * `far` is the highest endless board finished. What was opened besides is in [Offers].
  *
  * Making a daily, endless or bonus board can take a second or more on a slow phone. So whoever runs this on the main thread asks [ready]
  * before opening one, and hands it over with [prepared].
@@ -26,6 +26,7 @@ import kotlin.math.max
  * @param saved the board of [unmade], made on another thread
  * @param path the path, in the order in which it is played
  * @param make makes a board that nobody handed over
+ * @param offers says whether everything is open. By itself it knows no payment and no ads
  */
 class Session(
     private val store: Store,
@@ -33,6 +34,7 @@ class Session(
     saved: Board? = null,
     private val path: List<PathBoard> = PATH,
     private val make: (String) -> Board? = { boardOf(it, path) },
+    private val offers: Offers = Offers(store, settings, paid = store),
 ) {
     lateinit var key: String
         private set
@@ -49,6 +51,18 @@ class Session(
      */
     var rested: List<Int> = emptyList()
         private set
+
+    /** The open board was finished before, and has its picture. */
+    private var kept = false
+
+    /** A move was made on the open board since it was opened. */
+    private var moved = false
+
+    /** The open board was finished just now, by a move. It did not only come back on its picture. */
+    val finishedNow: Boolean get() = moved && solved
+
+    /** How many different boards had a picture when the open one was opened. Looks through everything that is saved. */
+    val finishedBefore: Int get() = store.keys().count { it.startsWith(KEEP) && it != KEEP + key } + if (kept) 1 else 0
 
     /** Boards that are there already, the open one among them. */
     private val made = HashMap<String, Board>()
@@ -79,7 +93,9 @@ class Session(
         board = made.getOrPut(key) { requireNotNull(make(key)) { "no board $key" } }
         this.key = key
         rested = if (board.ends == 1) emptyList() else ways(key).let { found -> board.stones.indices.filter { board.stones[it] > 0 && it in found } }
-        if (key[0] == Kind.BONUS.code && number(key) > count(BONUS)) store.put(BONUS, number(key).toString())
+        kept = store.get(KEEP + key) != null
+        moved = false
+        offers.opened(bonus = if (key[0] == Kind.BONUS.code) number(key) else null)
         sim = Sim(board)
         hist.clear()
         for (m in replay) {
@@ -91,9 +107,7 @@ class Session(
         save()
     }
 
-    fun next() = start(after(key))
-
-    /** The board that [next] opens. */
+    /** The board that "Next" opens. */
     val following: String get() = after(key)
 
     /** This is one of the first two boards of the path, which show the next move by themselves. */
@@ -111,6 +125,7 @@ class Session(
     fun play(m: Move): Int {
         val to = sim.apply(m)
         hist += m
+        moved = true
         if (solved) record()
         save()
         return to
@@ -142,7 +157,7 @@ class Session(
     /** Everything the boards sheet and the pages behind it show. [today] is the date as yyyymmdd. */
     fun album(today: Int): Album {
         val done = store.keys().filter { it.startsWith(DONE) }.map { it.removePrefix(DONE) }.filterTo(HashSet()) { (it.drop(1).toIntOrNull() ?: -1) >= 0 }
-        return Album(today, done, Shore.all(path, done, key), far(), count(BONUS), ::spoken)
+        return Album(today, done, Shore.all(path, done, key), far(), offers.bonus, ::spoken)
     }
 
     /* how many places there are is only said of the path, where it is known without making the board */
@@ -190,13 +205,12 @@ class Session(
 
     private fun ways(key: String): List<Int> = store.get(DONE + key)?.split(' ')?.mapNotNull(String::toIntOrNull).orEmpty()
 
-    private fun far(): Int = count(FAR)
+    private fun far(): Int = store.get(FAR)?.toIntOrNull() ?: 0
 
-    private fun count(name: String): Int = store.get(name)?.toIntOrNull() ?: 0
-
-    private fun after(key: String): String = when (key[0]) {
-        'p' -> path.getOrNull(path.indexOfFirst { it.key == key } + 1)?.key ?: "e1"
-        'd' -> path.firstOrNull { ways(it.key).isEmpty() }?.key ?: "e${far() + 1}"
+    private fun after(key: String): String = when {
+        key[0] == 'p' -> path.getOrNull(path.indexOfFirst { it.key == key } + 1)?.key ?: "e1"
+        /* one ad opens one bonus board, so the next one does not follow by itself */
+        kind(key) == Kind.DAILY || kind(key) == Kind.BONUS && !offers.everything -> path.firstOrNull { ways(it.key).isEmpty() }?.key ?: "e${far() + 1}"
         else -> "${key[0]}${number(key) + 1}"
     }
 
@@ -205,7 +219,6 @@ class Session(
         private const val DONE = "done."
         private const val KEEP = "keep."
         private const val FAR = "far"
-        private const val BONUS = "bonus"
 
         private fun number(key: String) = key.drop(1).toInt()
 

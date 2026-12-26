@@ -4,7 +4,7 @@
 
 | Priority | Size | Status when planned | Lead | With |
 |---|---|---|---|---|
-| P2 | M | BLOCKED (Q-14) | Architect | QA |
+| P2 | M | BLOCKED (Q-14), answered 26 December 2026: yes to all | Architect | QA |
 
 ## 2. Objective
 
@@ -60,3 +60,17 @@ Both test commands. `tests/album.js` changes with the marks.
 ## 13. When done
 
 Update `GAME_SPEC.md` (what is saved, "Next") and `PORTING.md` (the **AD** buttons). Follow "Ending a session".
+
+## 14. Left to do (26 December 2026)
+
+Everything above is built, tested and reviewed. One check is open: **does Android's backup bring the save back, and leave `paid.xml` out?** `backup.xml` and `moving.xml` only leave out that one file, and a test holds that. No restore has shown it.
+
+| Try, on an emulator with Android 15 | What happened |
+|---|---|
+| 1. App opened, `bmgr backupnow`: "Success". Then `pm clear` and `bmgr restore 1` | "restoreFinished: 0", but nothing came back, not even `tarn2.xml`. Perhaps `pm clear` empties the backup too: not proven |
+| 2. App installed but never opened, then backup, uninstall, install, restore | The backup never said "Success", so it shows nothing. Perhaps Android passes over an app that was never opened: not proven |
+| 3. App opened, backup, uninstall, install, restore | Stopped before the backup, at the owner's word |
+
+**How to go on:** try 3, on a quiet computer. Transport `com.android.localtransport/.LocalTransport`, `settings put secure backup_local_transport_parameters 'is_encrypted=true'`, and go on only after "Success". Good: `tarn2.xml` is back and `paid.xml` is not. If nothing comes back, do the same with the app of `a12a770`, which has no such rules: that says whether the rules are to blame. While there, open the sheet once and look that it is as before.
+
+**Then:** 023 is COMPLETE, 024 and 025 are READY.

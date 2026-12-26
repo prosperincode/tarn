@@ -17,7 +17,7 @@
 | Q-11 | | 009 | **Answered 25 December 2026: no, never** |
 | Q-12 | | 009 | Fell away with Q-11 |
 | Q-13 | NON_BLOCKING | 021 | Open, default in use |
-| Q-14 | BLOCKING | Completing 020, and 023 to 029 | Open |
+| Q-14 | BLOCKING | Completing 020, and 023 to 029 | **Answered 26 December 2026: yes to all** |
 
 ## Q-01. May the light tell the player that a board is lost?
 
@@ -116,7 +116,7 @@ Nobody can say. The few small games that gave numbers are hard to compare: $0.88
 2. **Is there a rule in the table that must not change?**
 3. **The price.** Yours to choose. In the US App Store others ask $1.99 (Infinity Loop), $4.99 (Flow Free, with all its packs), $9.99 and more (Arrows) and $14.99 (Sudoku.com). If you want a number from me: $4.99. After Google's share that is $4.24, about twice the $2.10 of ad money that an average puzzle player on Android in the US brings.
 
-A short answer is enough, such as "B+, rules yes, 4.99". **Answer (26 December 2026):** B+. In the owner's words: "B+, rules yes, $4.99". So every rule in the table may change as it says. The design is in the blueprint, section 13, and waits for the owner's reading: Q-14.
+A short answer is enough, such as "B+, rules yes, 4.99". **Answer (26 December 2026):** B+. In the owner's words: "B+, rules yes, $4.99". So every rule in the table may change as it says. The design is in the blueprint, section 13. The owner said yes to it the same day: Q-14.
 
 Two things in the text above were put differently in the design, because of what Google writes (R26): the ad comes *before* the buttons of the finished picture, not after a tap on "Next", and Google advises against a banner on a screen where people play. Both are in Q-14.
 
@@ -177,4 +177,4 @@ It is one page: [section 13 of the blueprint](MASTER_BLUEPRINT.md#13-the-free-ve
 | 4 | **The first three hints are free,** then each costs an ad | Yes, so that a player knows what the ad is for. Our own judgement, without a source | Every hint costs an ad from the first |
 | 5 | **"Next" after a bonus board** goes to the path, not to another bonus board, unless the player has paid. Otherwise one ad would open them all | Yes | Bonus boards are in fact free after the first |
 
-**Answer:**
+**Answer (26 December 2026):** Yes to all five, the banner included. In the owner's words: "Yes to all". No sentence was changed.

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- up to Android 11: everything is backed up but the state of the payment, which Google Play knows better. From 12 on: moving.xml -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="paid.xml" />
+</full-backup-content>

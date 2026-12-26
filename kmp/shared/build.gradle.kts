@@ -37,10 +37,14 @@ kotlin {
 val data = rootDir.resolve("../data")
 val sounds = rootDir.resolve("../sounds")
 val trials = rootDir.resolve("androidApp/src/debug/assets/trial")
+/* what no backup may take along is written in the app */
+val app = rootDir.resolve("androidApp/src/main")
 tasks.withType<Test>().configureEach {
     inputs.dir(data).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(sounds).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(trials).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(app).withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("tarn.app", app.path)
     systemProperty("tarn.data", data.path)
     systemProperty("tarn.sounds", sounds.path)
     systemProperty("tarn.trials", trials.path)

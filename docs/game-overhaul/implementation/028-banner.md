@@ -12,7 +12,7 @@ A strip with an ad under the lake, from the eleventh board on, where the board k
 
 ## 3. Design to follow
 
-Blueprint 13.4 and 13.9. D-022. Point 1 of Q-14: if the owner said no, this task is closed as not wanted.
+Blueprint 13.4 and 13.9. D-022. The owner said yes to it (Q-14, point 1).
 
 ## 4. Depends on
 
@@ -45,7 +45,7 @@ Banner sizes in GMA Next-Gen and the lowest height they may have. Google's advic
 
 ## 10. Questions
 
-Q-14, before starting.
+Q-14, answered 26 December 2026: yes to all.
 
 ## 11. Accepted when
 
