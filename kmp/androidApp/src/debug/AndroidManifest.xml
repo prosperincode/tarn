@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- only in debug builds: a page that plays each touch by name. A long press on Tarn's icon offers it -->
+<!-- only in debug builds: a page that plays each touch by name, and one with the trial sounds. A long press on Tarn's icon offers both -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application>
+    <application android:name=".TrialApp">
         <activity android:name=".MainActivity">
             <meta-data
                 android:name="android.app.shortcuts"
@@ -11,6 +11,13 @@
             android:name=".TouchPage"
             android:exported="true"
             android:label="@string/touches"
+            android:screenOrientation="portrait"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.DeviceDefault" />
+        <activity
+            android:name=".SoundPage"
+            android:exported="true"
+            android:label="@string/sounds"
             android:screenOrientation="portrait"
             android:taskAffinity=""
             android:theme="@android:style/Theme.DeviceDefault" />

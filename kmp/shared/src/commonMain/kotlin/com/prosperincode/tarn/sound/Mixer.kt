@@ -18,6 +18,22 @@ class Pcm(samples: ShortArray, val rate: Int, loop: Boolean) {
             it[size + 2] = samples[1]
         }
     }
+
+    /** The sound at [p], on a smooth curve through the four samples around it. */
+    fun at(p: Double): Float {
+        val a = padded
+        val i = p.toInt()
+        val t = (p - i).toFloat()
+        val w = a[i].toFloat()
+        val x = a[i + 1].toFloat()
+        val y = a[i + 2].toFloat()
+        val z = a[i + 3].toFloat()
+        val c = (y - w) * 0.5f
+        val v = x - y
+        val q = c + v
+        val r = q + v + (z - x) * 0.5f
+        return ((r * t - q - r) * t + c) * t + x
+    }
 }
 
 /** Reads a WAV file with one channel of 16-bit samples, which is what `sounds/` has. */
@@ -40,13 +56,25 @@ fun readWav(b: ByteArray, loop: Boolean): Pcm {
     error("no sound in it")
 }
 
+/** More sound beside the game's own, for trying something out. Called on the player's thread, so it must not wait or create anything. The game has none. */
+interface Layer {
+    /** A sound of the game begins with the next block: its place in [SOUND_FILES]. */
+    fun begins(file: Int)
+
+    /** Adds to the first [n] of [out]. [drone]: what is to go on under everything now, or [Mixer.NONE]. */
+    fun mix(out: FloatArray, n: Int, drone: Int)
+
+    /** Forgets all that was playing. */
+    fun clear()
+}
+
 /**
  * Adds together everything that sounds, a block at a time, for a player at [rate] samples a second.
  *
  * The game asks with [play] and [drone] from its own thread; the player's thread calls [mix]. Neither ever waits for the other,
  * and nothing is created on either side. [sounds] are in the order of [SOUND_FILES].
  */
-class Mixer(private val sounds: List<Pcm>, private val rate: Int) {
+class Mixer(private val sounds: List<Pcm>, private val rate: Int, private val layer: Layer? = null) {
     /* ---------- from the game to the player ---------- */
 
     private val askFile = IntArray(ASKS)
@@ -106,6 +134,7 @@ class Mixer(private val sounds: List<Pcm>, private val rate: Int) {
         taken = asked
         file.fill(NONE)
         bed.fill(NONE)
+        layer?.clear()
         master = 0f
     }
 
@@ -116,6 +145,7 @@ class Mixer(private val sounds: List<Pcm>, private val rate: Int) {
         for (v in 0 until VOICES) if (file[v] != NONE) voice(v, out, n)
         beds()
         for (b in 0..1) if (bed[b] != NONE) bed(b, out, n)
+        layer?.mix(out, n, drone)
         val to = if (open) 1f else 0f
         if (master == to && to == 1f) return
         val d = (if (open) 1f else -1f) / (MASTER * rate)
@@ -146,6 +176,7 @@ class Mixer(private val sounds: List<Pcm>, private val rate: Int) {
         step[v] = askRate[k].toDouble() * sounds[f].rate / rate
         gain[v] = askGain[k] / FULL
         wait[v] = (askWait[k] * rate).toInt()
+        layer?.begins(f)
         taken++
     }
 
@@ -158,13 +189,12 @@ class Mixer(private val sounds: List<Pcm>, private val rate: Int) {
         wait[v] = 0
         val s = sounds[file[v]]
         val size = s.size
-        val a = s.padded
         val g = gain[v]
         val d = step[v]
         var p = pos[v]
         var i = from
         while (i < n && p < size) {
-            out[i++] += between(a, p) * g
+            out[i++] += s.at(p) * g
             p += d
         }
         pos[v] = p
@@ -187,7 +217,6 @@ class Mixer(private val sounds: List<Pcm>, private val rate: Int) {
 
     private fun bed(b: Int, out: FloatArray, n: Int) {
         val s = sounds[bed[b]]
-        val a = s.padded
         val g = SOUND_FILES[bed[b]].gain / FULL
         val d = s.rate.toDouble() / rate
         val up = bedUp[b]
@@ -195,28 +224,13 @@ class Mixer(private val sounds: List<Pcm>, private val rate: Int) {
         var l = bedLevel[b]
         for (i in 0 until n) {
             l = if (up) (l * rise).coerceAtMost(1f) else l * fall
-            out[i] += between(a, p) * g * l
+            out[i] += s.at(p) * g * l
             p += d
             if (p >= s.size) p -= s.size
         }
         bedPos[b] = p
         bedLevel[b] = l
         if (!up && l < QUIET) bed[b] = NONE
-    }
-
-    /** The sound at [p], on a smooth curve through the four samples around it. */
-    private fun between(a: ShortArray, p: Double): Float {
-        val i = p.toInt()
-        val t = (p - i).toFloat()
-        val w = a[i].toFloat()
-        val x = a[i + 1].toFloat()
-        val y = a[i + 2].toFloat()
-        val z = a[i + 3].toFloat()
-        val c = (y - w) * 0.5f
-        val v = x - y
-        val q = c + v
-        val r = q + v + (z - x) * 0.5f
-        return ((r * t - q - r) * t + c) * t + x
     }
 
     companion object {

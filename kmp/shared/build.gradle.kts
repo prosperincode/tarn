@@ -28,15 +28,20 @@ kotlin {
             implementation(kotlin("test"))
             implementation(libs.serialization.json)
         }
+        /* the trial sounds of task 016 are in the debug app only. They are tested here, because the app has no tests */
+        jvmTest.get().kotlin.srcDir(rootDir.resolve("androidApp/src/debug/kotlin/com/prosperincode/tarn/sound"))
     }
 }
 
 /* the tests read the same files as the web game's own tests */
 val data = rootDir.resolve("../data")
 val sounds = rootDir.resolve("../sounds")
+val trials = rootDir.resolve("androidApp/src/debug/assets/trial")
 tasks.withType<Test>().configureEach {
     inputs.dir(data).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(sounds).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(trials).withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("tarn.data", data.path)
     systemProperty("tarn.sounds", sounds.path)
+    systemProperty("tarn.trials", trials.path)
 }

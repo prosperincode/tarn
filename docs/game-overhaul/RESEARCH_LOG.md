@@ -252,3 +252,12 @@ A trial script outside the project made 150 boards by the rules in the blueprint
 - **TalkBack keeps what it knows of an item until that item sends a change.** An item that vanished and another in its place left the order wrong ("what comes after Sound"), so the line keeps its node from the start of a board to its end.
 - **An item without an action of its own passes two taps on to the board as a touch.**
 - **For testing:** `uiautomator` turns TalkBack off while it looks, and counts as a listening service itself. TalkBack's log, at its most talkative, holds what it gives to the voice. Gestures sent through the emulator's console reach TalkBack; `adb shell input` goes past it. Two taps come too far apart while the computer is busy: build first, then play.
+
+## R24. Measuring sound without ears (task 016)
+
+- **Source:** none was read; the task needs nothing from outside. The filter numbers for loudness (ITU-R BS.1770, at 48,000 samples a second) are known ones, and were checked by the standard's own test: a full tone of 997 Hz must read -3.01 LUFS, and does. 26 December 2026.
+- **Loudness treats low notes as if everybody could hear them.** The drone reads -37 LUFS and lies 99% below 200 Hz. So a second number leaves out what is below 200 Hz. That limit is a guess at a phone's speaker, not a measurement of one.
+- **The refused tone can be made again exactly:** the sums of `Sfx.tone` give `refuse.wav` to within 0.0014 of full scale. So its octave is made by the same sums.
+- **The drone already has its root's octave in it** (146.83 Hz, weaker). The trial raises all of its pitches.
+- **On an emulator** `dumpsys media.audio_flinger` has a "Signal power history", every 50 ms: the strength of what is really sent to the speaker, after the volume. `-no-audio` keeps the emulator from being heard, and the history is still there.
+- **`AudioManager.isMusicActive` is true for a moment after one's own sound was stopped.** Two speakers in one app must not follow each other within some tenths of a second, or the second takes the first for another app.

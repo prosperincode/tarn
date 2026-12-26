@@ -2,6 +2,19 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 26 December 2026, fifteenth session: 016 part one, sound measured, and a list to listen by
+
+- **Did:** steps 1 to 4. `LISTENING_LIST.md`, one page for Q-04 and Q-10 together. Three trial sounds, each with a switch that is off: water, the octave above the drone, the octave above the refused tone. They are on a page "Sounds" in debug builds (long press on Tarn's icon) and hold in the game too. Every sound of the game was measured. **Nobody has heard any of it.** 016 is BLOCKED on Q-04. Q-10 had no answer, so 015 is as it was.
+- **How:** the mixer can take one more `Layer`; only a debug build has one (`Trial.kt`, put in by `TrialApp.kt`). `Score`, `Stage`, the web game and all recorded data are untouched.
+- **Found:** on a speaker that plays nothing below 200 Hz the drone and the refused tone nearly go, and a landing of 12 stones falls 10 dB behind one of 2. The octave at half strength brings the refused tone back by about 10 dB only, because half of it still lies below 200 Hz. All in `EVIDENCE.md`.
+- **Checks:** before: 15,020 and 125. After: web 15,020 pass, `:shared:jvmTest` 133 pass, 0 failed. New: `TrialTest` (8 tests). The old mixer from git and the new one gave the same samples through a minute of random play, at two rates. No file in `data/`, `game/` or `sounds/` changed. The `speed` build has nothing of the trials.
+- **Seen on an emulator of its own (API 35, no speaker):** the page, the switches kept and holding, silence after "home" and after the sound button, the end of a board from the page. A fault of the page was found and mended: straight from the game it left out its drone.
+- **Review:** a fresh reader, one Must (the list named a board that cannot show what it asked about), three Should, all mended. In `reviews/phase-reviews.md`.
+- **Not checked:** how anything sounds; any real phone, speaker or headphones; a call that comes in (the emulator's telephone app had crashed); headphones pulled out; how long a real phone takes to load the sounds in a debug build. On the busy emulator it was once more than nine seconds after a fresh install; the trials are about a fifth of what is read. Late frames were not looked at.
+- **Good to know:** the web tests, one file to a process and four at a time, took under 4 min; the Kotlin tests go faster with an init script that sets `maxParallelForks`. The computer had 1 to 3 GB of memory and 2 GB of disk free. What Android is sent can be read as numbers: R24.
+- **Left on the machine:** nothing running, apart from Gradle's own daemon.
+- **Next:** the owner's answers. Without them no task is READY.
+
 ## 26 December 2026, fourteenth session: 017, play without seeing
 
 - **Did:** all nine steps, in the app only. `Reading.kt` puts the board into words, `BoardItems.kt` gives each pile, each spire and the empty ring an unseen place, `Stage.act` plays an action through `send`. After a move the reader stays with its pile, and that pile says itself. The items are there only while something on the phone listens.

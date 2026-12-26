@@ -42,7 +42,9 @@ The pictures are ready: open `reference/choices/4_one_lake_or_five_shores.html` 
 
 ## Q-04. Can you listen for twenty minutes?
 
-Ten on the phone's speaker, ten on headphones, with a short list from task 016. Nobody has ever heard the game, and no script can judge it. If not, sound stays as it is and is recorded as never heard. **Answer:**
+Ten on the phone's speaker, ten on headphones, with the one page in [LISTENING_LIST.md](LISTENING_LIST.md), which covers Q-10 too. Nobody has ever heard the game, and no script can judge it. The page is ready (26 December 2026): ten things to do in the game, and three trials with a switch each, on the page "Sounds" in the debug build. For each trial: keep, leave out, or keep but louder or quieter.
+
+If you would rather not listen, say so: then the trials are taken out, and sound stays as it is and is recorded as never heard. **Answer:**
 
 ## Q-05. How does the free version work?
 
@@ -72,7 +74,7 @@ A cheap one and one with a 120 Hz screen would settle the open questions about s
 
 ## Q-10. Can you try the vibration by hand?
 
-Five minutes with the phone. The touches are built (26 December 2026), and nobody has felt them.
+Five minutes with the phone. The touches are built (26 December 2026), and nobody has felt them. [LISTENING_LIST.md](LISTENING_LIST.md) puts this and Q-04 into one sitting.
 
 1. Connect the phone with USB debugging on. In PowerShell: `cd C:\rn\GAMES\Tarn\kmp; ./gradlew :androidApp:installDebug`
 2. Press Tarn's icon long and choose "Touches". The first line says what this phone can do. Try each button.

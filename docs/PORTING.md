@@ -113,7 +113,8 @@ Ticked for the Android app, 24 December 2026. See `EVIDENCE.md`.
 ## Before you ship
 
 - [ ] Play it on real phones, including a cheap one. It has only been tested by script.
-- [ ] Listen to it, on a phone speaker and on headphones. The sound was written and timed, never checked by ear.
+- [ ] Listen to it, on a phone speaker and on headphones, with `docs/game-overhaul/LISTENING_LIST.md`. The sound was written, timed and measured (`EVIDENCE.md`), never checked by ear.
+- [ ] Take out the trial sounds of task 016, or make those that were chosen part of the game.
 - [ ] The owner has tested it and is content.
 - [ ] Set `dev: false` in `app.js`.
 - [ ] Replace or remove the **AD** buttons. Today they give their reward for nothing. In the Android app both lights and the bonus boards are simply open, with no AD mark. The owner's plan (24 December 2026) is a free game supported by ads, with one payment that removes them. Two rules in `CLAUDE.md` need the owner's word before that is built: "no network calls", and what an ad may stand between or give.

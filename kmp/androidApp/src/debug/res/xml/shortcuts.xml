@@ -9,4 +9,13 @@
             android:targetClass="com.prosperincode.tarn.TouchPage"
             android:targetPackage="com.prosperincode.tarn" />
     </shortcut>
+    <shortcut
+        android:icon="@mipmap/icon"
+        android:shortcutId="sounds"
+        android:shortcutShortLabel="@string/sounds">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.prosperincode.tarn.SoundPage"
+            android:targetPackage="com.prosperincode.tarn" />
+    </shortcut>
 </shortcuts>

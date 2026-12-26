@@ -541,3 +541,22 @@ After the tests were added to, seven faults were put in, the four the reviewer h
 | An action has no pick-up sound, touch or ripple | Could | Left. A tap on a ring has none either; only the pick before it has |
 
 **Not looked at by the reviewer:** an emulator, a phone, TalkBack, the frames, a build of `ui`, the whole test suites.
+
+## 016 part one, 26 December 2026
+
+**By:** a fresh reviewer, read only, who mixed landings of 2 to 13 stones and cut the water loop in 2,000 places in scripts of its own.
+
+**Verdict:** CHANGES_REQUESTED for one row of the listening list, and no fault in the mixer, the layer or the release. The mended parts were looked at by the author only.
+
+| Finding | Grade | Settled |
+|---|---|---|
+| The list asked whether a tall landing loses its weight, and sent the owner to board 10. Its 8 stones lose 1.5 dB; the 10 dB are for 12 | Must | Mended: the page "Sounds" plays 2, 5 and 12. `EVIDENCE.md` and `LOOK_MOTION_SOUND.md` say from how many stones on |
+| The test of the water's seam compared with the sharpest bend of all, and 98 in 100 random cuts passed it | Should | Mended: `make_trials.js` goes one step past the end and must get the first sample again. The reviewer's fault was put in: caught. `EVIDENCE.md` says how little the measurement alone proves |
+| "Three places, landing on 2 stones" cannot happen in the game, and "landing on" could mean the pile below | Should | Mended: "One place, making 2 stones" and so on |
+| "About 25 minutes" left out the trials | Should | Mended: 35 |
+| The water is back sooner than the drone after the hush | Could | The sentences are mended. The water stays: a slow second start would be one more thing to judge |
+| "Louder than the tick" named no measure; "leaves the softest sounds alone" was a judgement; the softest sound is the last of a held undo | Could | Mended |
+| Leaving the page in "The end of a board" kept the release's drone | Could | Mended |
+| Bluetooth headphones might hold the sound for longer than the page waits | Could | One line in the list says what to do if there is no drone |
+
+**Not looked at by the reviewer:** any phone or emulator, how anything sounds, the comparison with the old mixer as it ran, the full test suites.

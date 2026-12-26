@@ -206,6 +206,43 @@ All 13 boards of the path with more than one resting place, with every pile's pl
 - **The page with the touches** is in the debug build. The `speed` build has neither its class, nor its words, nor the entry in the icon's menu, and its touches are the same.
 - **Late frames could not be settled on the emulator.** `speed` build, board 1 solved three times, two runs each: more than 25 ms in 376 of 978 and 257 of 1,285 frames with touches, 202 of 1,190 and 207 of 1,214 without. The runs of one build differ as much as the two builds. On the game's own thread a touch is one message left for another thread, as before. For task 019, on a phone.
 
+### Sound, measured, 26 December 2026
+
+**Nobody has heard it.** All numbers are of what the app's own mixer hands to Android (48,000 samples a second), from `TrialTest`, which prints them. They say how strong something is, never how it sounds. Loudness is that of the loudest 0.4 s, by ITU-R BS.1770, so a sound much shorter than that gets a low number. The last column leaves out what lies below 200 Hz, 24 dB for each octave. That is a rough stand-in for a phone's own speaker: no real one was measured.
+
+| | Peak, dB | Loudness, LUFS | Of its energy below 200 Hz | Loudness above 200 Hz |
+|---|---|---|---|---|
+| Press, pile of 1 | -30.8 | -49.0 | 0% | -49.0 |
+| Aim | -39.4 | -58.5 | 0% | -58.5 |
+| Skip, first of three, on water | -25.6 | -39.1 | 0% | -39.1 |
+| Landing, 2 stones | -15.1 | -27.7 | 0% | -27.7 |
+| Landing, 5 stones | -12.6 | -27.2 | 17% | -28.0 |
+| Landing, 12 stones | -13.3 | -28.3 | 91% | **-38.1** |
+| Undo; the eighth of a held one | -36.7; -42.7 | -53.3; -59.3 | 0% | the same |
+| Refused | -27.8 | -47.3 | 99% | **-65.7** |
+| Drone in play | -28.2 | -37.3 | 99% | **-56.8** |
+| Drone in the release | -26.1 | -35.9 | 96% | -48.6 |
+| Release, 9 landings | -15.0 | -24.3 | 58% | -28.9 |
+| *Trial:* water | -41.8 | -53.0 | 7% | -53.2 |
+| *Trial:* water after a landing of 4 or more | -39.9 | -50.6 | 8% | -50.9 |
+| *Trial:* octave above the drone in play | -36.8 | -43.7 | 64% | -48.0 |
+| *Trial:* octave above the refused tone | -33.3 | -52.3 | 49% | -55.2 |
+
+- **On a small speaker two things nearly go,** the drone and the refused tone. And the landing of 12 stones, which with everything there is like the others, falls 10 dB behind that of 2, so the tallest pile may sound the weakest. It begins late: 8 stones lose 1.5 dB, 10 lose 5, 12 and 13 lose 10, and only the last board of the path gets to 12. The owner is asked about all three.
+- **The octave does not bring the refused tone back in full.** At half strength, as the task asks, it lies at 208 falling to 166 Hz, so half of it is still below 200. Above 200 Hz it adds about 10 dB, and stays 16 dB below a skip.
+- **Everything together:** drone, water, octaves and twelve quick notes peak at -10.6 dB; the busiest play a thumb can manage, all three trials on, at -7.4. Nothing reaches 0, so nothing distorts. Nothing is created while it plays.
+- **The water goes round every 64 s.** The tool goes on past the end and gets the first samples again, so there is no cut. Where the end meets the beginning the line bends by 3,835, against 10,777 or less in 999 of 1,000 other places, and the tenths of a second there lie within its own range. That measurement alone would not prove much: in noise a real cut can hardly be told from the noise. Its coming and going is never more like itself again within a minute than 0.20, where 1 would be the same.
+- **The water stays under the softest sounds at their own pitch:** there the aim's tick is 13.1 dB and the last of a held undo 12.0 dB above it, and 5.7 and 5.0 above the loudest tenth of a second of water just after a big landing.
+- **Without the switches:** the mixer gives sample for sample what it gave before this change. The old mixer, taken from git, and the new one, alone and with the trials there but off, were played side by side for a minute of random play at 44,100 and at 48,000: every sample the same. `TrialTest` holds the second half of that for good.
+
+**On an emulator of its own (API 35), without a speaker:**
+
+- **Android writes down how strong the sound is that it plays** (`dumpsys media.audio_flinger`, "Signal power history"). On the page "Sounds" the drone alone was at about -39 dB, with its octave at -35. After "home" and after a tap on the game's sound button everything was gone within about 0.15 s.
+- **The switches are off** when the app is new, are kept, and hold in the game.
+- **Straight from the game to the page** the page took the game's last moment of sound for another app's music and left out its drone. Mended in the page. Then the game and the page each had the sound to themselves four times out of four, both ways.
+- **A ringing phone did not stop the game's sound there.** That emulator's telephone app had crashed. Nothing in `Speaker` that listens to other apps was changed. Not settled.
+- **The `speed` build,** which is made as the release is, has the game's 54 sounds, and no file, class or word of the trials.
+
 ### Played without seeing, 26 December 2026
 
 An emulator of its own, Android 15, with TalkBack 15.0. A script played by ear: it touched the screen only with TalkBack's own gestures (swipes to the next item, swipes through the actions, two taps) and knew the board only from what TalkBack gave to the voice, read from its log. **How the voice sounds has been heard by nobody.**

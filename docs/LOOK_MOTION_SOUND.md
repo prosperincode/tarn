@@ -133,7 +133,17 @@ Under everything is a very quiet drone during play, and a slightly fuller one in
 - Pitches come from a five-note scale, so any run of notes sounds right: steps 0, 2, 4, 7, 9 semitones, then up an octave. `Sfx.note(step, base)` in `core.js` has the formula.
 - `sounds/` has 54 files covering every pitch and length the first sixteen boards used. Newer boards use the same lengths, and now and then a pitch between two files. All are at the same peak level; `playAtGain` in `sounds.json` is the level to play each one at. The reverb is already in them.
 - For a pitch that has no file, play the nearest one a little faster or slower.
-- I have checked these files by measurement, not by ear. Listen before you commit to them.
+- I have checked these files by measurement, not by ear. Listen before you commit to them. The numbers are in `EVIDENCE.md`: on a speaker that plays nothing below 200 Hz the drone and the refused tone nearly go, and a landing of 12 stones falls 10 dB behind a small one (one of 8 only 1.5).
+
+**Three trials, not part of the game.** Task 016 made them for the owner to judge. They are in debug builds of the app only, all off until somebody turns them on: a long press on Tarn's icon, "Sounds". The switches hold in the game too.
+
+| Trial | What it is |
+|---|---|
+| Water | Filtered noise in three soft bands round 320, 640 and 1,250 Hz, each coming and going every 2 to 11 s, a loop of 64 s. After a landing of 4 or more it is nearly 4 dB louder for two seconds, and back a second later |
+| Octave of the drone | Each of its pitches an octave higher, half as strong, swelling at the same pace. In the release too |
+| Octave of the refused tone | 208 Hz falling to 166, the same envelope, half as strong |
+
+Water and octave are there when the drone is: they come in over 4 s with a board, go in the hush, come back with the release, and are not there while another app has music on. The hush is short, so the water never quite goes in it and is back before the drone. A lost board has no sound. `Trial.kt` holds how loud each is, and `tools/make_trials.js` makes the files in `kmp/androidApp/src/debug/assets/trial`.
 
 ### Touches in the Android app
 

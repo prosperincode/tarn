@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.Process
 import android.util.Log
+import com.prosperincode.tarn.sound.Layer
 import com.prosperincode.tarn.sound.Mixer
 import com.prosperincode.tarn.sound.Note
 import com.prosperincode.tarn.sound.SOUND_FILES
@@ -177,6 +178,7 @@ class Speaker(private val context: Context) : Senses {
                     readWav(context.assets.open(f.name).use { it.readBytes() }, f.timbre == Timbre.DRONE || f.timbre == Timbre.FULL_DRONE)
                 },
                 rate,
+                layer?.invoke(context, rate),
             ).also { this.rate = rate }
             settle()
         }
@@ -228,5 +230,10 @@ class Speaker(private val context: Context) : Senses {
             repeat(track.bufferSizeInFrames / burst + 1) { track.write(block, 0, burst, AudioTrack.WRITE_BLOCKING) }
             track.release()
         }
+    }
+
+    companion object {
+        /** Makes more sound for the player's sample rate, for trying something out. Only a debug build sets it, before the first speaker is made. */
+        var layer: ((Context, Int) -> Layer)? = null
     }
 }

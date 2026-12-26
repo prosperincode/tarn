@@ -13,9 +13,10 @@ The game is to be made better in many sessions, each beginning with no memory of
 | `MASTER_BLUEPRINT.md` | What the game is to become |
 | `DECISIONS.md` | What was decided, why, and how to change it |
 | `QUESTIONS.md` | What only the owner can answer |
+| `LISTENING_LIST.md` | One page for the owner's ears and hands, for Q-04 and Q-10 |
 | `DEPENDENCIES.md` | What waits for what |
 | `PROJECT_BASELINE.md` | The game before the overhaul, with findings F1 to F14 |
-| `RESEARCH_LOG.md` | What was looked up or measured, R1 to R23 |
+| `RESEARCH_LOG.md` | What was looked up or measured, R1 to R24 |
 | `specialist-reports/` | Thirteen points of view. Where they differ from the blueprint, the blueprint wins |
 | `reviews/` | How work is reviewed, and what was found |
 
