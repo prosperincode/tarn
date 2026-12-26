@@ -1,8 +1,15 @@
 package com.prosperincode.tarn.ui
 
 import android.text.format.DateFormat
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import java.time.DateTimeException
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -33,3 +40,18 @@ internal actual fun week(): Week {
 
 @Composable
 internal actual fun OnBack(enabled: Boolean, act: () -> Unit) = BackHandler(enabled, act)
+
+@Composable
+internal actual fun listening(): Boolean {
+    val context = LocalContext.current
+    val manager = remember(context) { context.getSystemService(AccessibilityManager::class.java) }
+    var on by remember(manager) { mutableStateOf(manager.isEnabled) }
+    DisposableEffect(manager) {
+        val changed = AccessibilityManager.AccessibilityStateChangeListener { on = it }
+        manager.addAccessibilityStateChangeListener(changed)
+        /* it may have changed before anybody listened */
+        on = manager.isEnabled
+        onDispose { manager.removeAccessibilityStateChangeListener(changed) }
+    }
+    return on
+}

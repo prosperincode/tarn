@@ -179,6 +179,9 @@ class Stage(val session: Session, senses: Senses = Silence, oracle: Oracle = Ora
 
     /** The ring is on its way, or there. When no move is left, undo is warm instead. */
     val vain: Boolean get() = hope.vain && !session.stuck
+
+    /** The glow or the ring of undo in words, for a screen reader. */
+    val sign: String? get() = if (session.stuck) "No move is left" else if (vain) "This cannot be finished from here" else null
     private var touching = false
 
     /** Undo is pressed: for how long, and how many moves that has taken back. */
@@ -373,6 +376,15 @@ class Stage(val session: Session, senses: Senses = Silence, oracle: Oracle = Ora
         touching = false
         idle = 0f
         thumb.release()
+    }
+
+    /** A move from a screen reader. From here on it is a pile that was tapped, and then its ring. False if it cannot be made any more. */
+    fun act(m: Move): Boolean {
+        if (undoing || phase != Phase.PLAY || !session.sim.legal(m)) return false
+        cancel()
+        idle = 0f
+        send(m)
+        return true
     }
 
     /** The phone took the touch away, so it was not a move. */

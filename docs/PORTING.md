@@ -73,6 +73,7 @@ Translating the code is quick now. Matching the feel is not, because someone has
 - The picture has Save and Share buttons, because pressing and holding a picture only works in a browser.
 - The light in use has a tick as well as its colour.
 - What is felt has names (`Touch.kt`) and not milliseconds, and each skip can be felt. See "Touches in the Android app" in `LOOK_MOTION_SOUND.md`.
+- With a screen reader on, every pile is an item with its moves as actions (`Reading.kt`, `BoardItems.kt`). The web game has only its buttons and its spoken lines. See "Without seeing" in `GAME_SPEC.md`.
 - With the phone's text size turned up, a word that no longer fits its button gets smaller.
 - A board finished before pictures were kept shows a small cairn mark. Finish it again and it gets its picture. If it is the board that was left open, it gets it when the app opens.
 - A phone that cannot draw the lake, and an iPhone for now, shows a plain board, a plain release and plain pictures.

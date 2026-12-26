@@ -15,7 +15,7 @@ The game is to be made better in many sessions, each beginning with no memory of
 | `QUESTIONS.md` | What only the owner can answer |
 | `DEPENDENCIES.md` | What waits for what |
 | `PROJECT_BASELINE.md` | The game before the overhaul, with findings F1 to F14 |
-| `RESEARCH_LOG.md` | What was looked up or measured, R1 to R20 |
+| `RESEARCH_LOG.md` | What was looked up or measured, R1 to R23 |
 | `specialist-reports/` | Thirteen points of view. Where they differ from the blueprint, the blueprint wins |
 | `reviews/` | How work is reviewed, and what was found |
 

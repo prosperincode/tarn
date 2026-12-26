@@ -103,6 +103,18 @@ A **move** is `[cell, direction]`. Directions: 0 right, 1 down, 2 left, 3 up.
 | Some found | Resting places found: *n* of *N* |
 | `ends` is 0: nobody has counted | Resting places found: *n* |
 
+### Without seeing, in the app
+
+While a screen reader is on, the board can be heard and played. The words are in `Reading.kt`. They say what is, never what to do.
+
+- **Each standing pile is an item,** row by row from the back to the front, left to right. It says its height and place, and then what is special: "3 stones, row 2, column 4", "mossy, stays where it is", "quartz on top, nothing can land on it", "in the ring", "rested here before". A pile without a move says "cannot move now", unless moss says so already.
+- **Its actions are its legal moves:** "Skip right to a pile of 2, making 5". Two taps on it only read them out. An action plays the move as a drag does, and is refused whenever a drag would be.
+- **Spires and the empty ring place** are items without actions. Two taps read them again. Other empty places are not items.
+- **A line at the top** says "Board, 6 piles. Bring all stones to one pile.", with "in the ring" on a board that has one. It is spoken when a board opens, and when more than one move is taken back at once.
+- **After a move** the reader stays with the pile that moved, and that pile says itself once. After an undo the pile that came back does.
+- **"This cannot be finished from here" and "No move is left"** are spoken once, when undo gets its ring or its glow. The line keeps them until the next move, and undo for as long as they are true. A board that opens lost says so after its own line.
+- **At the end** the end line is spoken. Then come the buttons, and "Picture of a cairn of 9 stones".
+
 ## The boards sheet
 
 Today's board and the days before it, the path, endless boards, two lights (colour sets) and bonus boards. Finished boards show their picture, so the sheet is also the album, and every finished board can be found again. Nothing is locked, and nothing says or marks what is missing: no count, no streak, no mark on a day that was not played.

@@ -19,7 +19,7 @@
 | 013 Album and path sheet | 001, 003, 008 | | |
 | 014 Places found | 006, 008 | | |
 | 015 Touch feedback | 004 | | Q-10 |
-| 016 Sound by ear | 004 | | Q-04 |
+| 016 Sound by ear | 004 | | Q-04. Part one need not wait for Q-10 |
 | 017 Play without seeing | 001, 005, 006 | | |
 | 018 Wide screens | 001 | | |
 | 019 Speed, heat, battery | 005, 011, 012, 015, 018 | A real phone | Q-09, optional |

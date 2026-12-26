@@ -2,6 +2,18 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 26 December 2026, fourteenth session: 017, play without seeing
+
+- **Did:** all nine steps, in the app only. `Reading.kt` puts the board into words, `BoardItems.kt` gives each pile, each spire and the empty ring an unseen place, `Stage.act` plays an action through `send`. After a move the reader stays with its pile, and that pile says itself. The items are there only while something on the phone listens.
+- **Differs from the task, each in `DECISIONS.md`:** the last pile stays an item through the sunrise and becomes the picture; no separate line after a move; empty marked places are not items.
+- **Checks:** before: 15,020 and 110. After: web 15,020 pass, `:shared:jvmTest` 125 pass, 0 failed. New: `ReadingTest` (15 tests), which holds the actions to the legal moves in random play on every path board and five made ones. No file in `data/` or `game/` changed.
+- **Heard, by script:** an emulator of its own, API 35, TalkBack 15.0, driven only by its own gestures and by what it gave to the voice. Boards 1, 2 and 3 finished, an undo, a lost board, moss, spires, quartz, the ring, the sheet, the picture, TalkBack switched off and on in the middle of a board. With no reader on: drag, tap and undo as before, and late frames alike. Numbers in `EVIDENCE.md`.
+- **Review:** a fresh reader, one Must (a sentence), three Should, all mended. In `reviews/phase-reviews.md`.
+- **Not checked:** how the voice sounds and whether the game's sounds get in its way; any real phone; other versions of TalkBack and Android; other screen readers; hold on undo with TalkBack; the iPhone part, not compiled.
+- **Good to know:** how to drive TalkBack by script is in R23. Build first and play afterwards: while Gradle runs, two taps come too far apart. The web tests ran one file to a process, four at a time, in 1 min 42 s.
+- **Left on the machine:** nothing running, apart from Gradle's own daemon.
+- **Next:** 016, part one.
+
 ## 26 December 2026, thirteenth session: 015, a small language of touches
 
 - **Did:** all eight steps, in the app only. Ten touches with names, in `Touch.kt`: how each is made in three ways, which way a phone gets, and the 50 ms rule. `Score` asks for one in the same call as the sound, `Motor` makes all effects when the app starts. A page in debug builds plays each one: long press on Tarn's icon, "Touches". **Nobody has felt any of it,** so the task is IMPLEMENTED and not COMPLETE.

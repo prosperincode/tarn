@@ -205,3 +205,18 @@ All 13 boards of the path with more than one resting place, with every pile's pl
 - **Android 8 (API 26):** the app starts, a whole board and the page of touches work, without a crash. That image has no motor, so the way for old phones has never run on a phone that is old.
 - **The page with the touches** is in the debug build. The `speed` build has neither its class, nor its words, nor the entry in the icon's menu, and its touches are the same.
 - **Late frames could not be settled on the emulator.** `speed` build, board 1 solved three times, two runs each: more than 25 ms in 376 of 978 and 257 of 1,285 frames with touches, 202 of 1,190 and 207 of 1,214 without. The runs of one build differ as much as the two builds. On the game's own thread a touch is one message left for another thread, as before. For task 019, on a phone.
+
+### Played without seeing, 26 December 2026
+
+An emulator of its own, Android 15, with TalkBack 15.0. A script played by ear: it touched the screen only with TalkBack's own gestures (swipes to the next item, swipes through the actions, two taps) and knew the board only from what TalkBack gave to the voice, read from its log. **How the voice sounds has been heard by nobody.**
+
+- **Boards 1, 2 and 3 of the path finished,** in 2, 2 and 4 moves. After each move the made pile was said once and kept the reader's focus. The end line came by itself; after it stood Again, Next, Picture and "Picture of a cairn of 3 stones".
+- **A lost board (`p104`):** "This cannot be finished from here" and "No move is left" were each said once, and undo carried them. Three undos each said the pile that came back.
+- **The same board opened again:** "Board, 3 piles. Bring all stones to one pile. This cannot be finished from here.", once.
+- **Two taps on a spire (`p305`)** read it again and pick nothing up. While its words are still being spoken, TalkBack leaves the repetition out.
+- **Touching the screen instead of swiping** finds the piles where they stand; empty water says nothing.
+- **Moss (`p201`), the ring (`p501`), and spires, quartz and the ring together (`p510`):** each item and word where it belongs. Board 1 played again: "rested here before".
+- **TalkBack turned off and on in the middle of a board:** the items came back and the board's line was said.
+- **The sheet and the picture** read in order. The picture's heading is said twice as it opens, once by Android for the window and once as the first item. It was so before.
+- **The screen's description** (`uiautomator dump`) lists every pile with its height. That the actions are the legal moves is held by `ReadingTest`, in random play on every path board and five made ones.
+- **With no screen reader** a drag, an undo and a tap look the same as with another listening service on, when the items are there. Late frames, `speed` build, eight moves and undos a run, before and after this work in turns: more than 25 ms in 17.9, 22.1 and 22.9% of the lake's frames before, 20.3, 20.7 and 23.1% after; of the buttons' frames 2.5, 3.5 and 2.3% before, 2.2, 1.5 and 1.9% after. An emulator says only that the two are alike. Measured before the last changes from the review, which touch only what the items say.

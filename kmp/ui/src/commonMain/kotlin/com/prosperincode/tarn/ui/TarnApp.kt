@@ -178,6 +178,8 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
         stage.restart()
     }
     stage.quiet = quiet
+    /* whatever only a screen reader needs is there only for one */
+    val heard = listening()
 
     Box(Modifier.fillMaxSize().background(plain(light)), Alignment.TopCenter) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -196,12 +198,13 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
                     sound = !sound
                     settings.sound = sound
                 }
+                if (heard) BoardItems(stage, stage.at, clock.turn)
                 when (stage.phase) {
                     Phase.PLAY -> Undo(clock, light, foot, Modifier.align(Alignment.BottomCenter))
                     Phase.HUSH, Phase.RELEASE -> Unit
                     Phase.KEEP -> {
                         End(
-                            clock, light, faces, foot, Modifier.align(if (stage.at.aside) Alignment.BottomEnd else Alignment.BottomCenter), waiting = wanted != null,
+                            clock, light, faces, foot, Modifier.align(if (stage.at.aside) Alignment.BottomEnd else Alignment.BottomCenter), waiting = wanted != null, heard = heard,
                             again = again, next = { maker.open(session.following, stage::next) }, picture = { go(Over.PICTURE) },
                         )
                         /* a sheet has other boards to ask for */
@@ -390,6 +393,7 @@ private fun Undo(clock: Clock, light: Light, foot: Dp, modifier: Modifier) {
     val any = stage.session.moves.isNotEmpty()
     val stuck = stage.session.stuck
     val vain = stage.vain
+    val sign = stage.sign
     val ink = inkOf(light)
     val reach = with(LocalDensity.current) { 65.dp.toPx() }
     val presses = remember { MutableInteractionSource() }
@@ -408,7 +412,7 @@ private fun Undo(clock: Clock, light: Light, foot: Dp, modifier: Modifier) {
             .clickable(presses, LocalIndication.current, enabled = any, role = Role.Button, onClick = stage::undo)
             .semantics {
                 contentDescription = "Undo"
-                if (stuck) stateDescription = "No move is left" else if (vain) stateDescription = "This cannot be finished from here"
+                if (sign != null) stateDescription = sign
             }
             .pointerInput(stage) {
                 awaitEachGesture {
@@ -488,7 +492,7 @@ private fun Modifier.shade(dark: Color, row: () -> Int, shown: () -> Float) = dr
 
 @Composable
 private fun End(
-    clock: Clock, light: Light, faces: Faces, foot: Dp, modifier: Modifier, waiting: Boolean, again: () -> Unit, next: () -> Unit, picture: () -> Unit,
+    clock: Clock, light: Light, faces: Faces, foot: Dp, modifier: Modifier, waiting: Boolean, heard: Boolean, again: () -> Unit, next: () -> Unit, picture: () -> Unit,
 ) {
     val stage = clock.stage
     val ink = inkOf(light)
@@ -508,8 +512,8 @@ private fun End(
         Alignment.CenterHorizontally,
     ) {
         BasicText(
-            /* the shade reaches past the words, so it is drawn outside their layer, which would cut it off */
-            stage.session.endLine(), Modifier.shade(dark, { row }, shown).graphicsLayer { alpha = shown() },
+            /* the shade reaches past the words, so it is drawn outside their layer, which would cut it off. A screen reader has them from BoardItems */
+            stage.session.endLine(), Modifier.shade(dark, { row }, shown).graphicsLayer { alpha = shown() }.then(if (heard) Modifier.clearAndSetSemantics { } else Modifier),
             TextStyle(ink, 19.sp, fontFamily = faces.serif, textAlign = TextAlign.Center), { row = it.getLineBottom(0).roundToInt() },
         )
         Row(Modifier.graphicsLayer { alpha = shown() }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

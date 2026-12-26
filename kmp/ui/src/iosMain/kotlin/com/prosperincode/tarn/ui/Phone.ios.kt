@@ -1,6 +1,7 @@
 package com.prosperincode.tarn.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.text.font.FontFamily
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSCalendarUnitDay
@@ -10,6 +11,7 @@ import platform.Foundation.NSDate
 import platform.Foundation.NSDateComponents
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSCalendarIdentifierGregorian
+import platform.UIKit.UIAccessibilityIsVoiceOverRunning
 
 private val calendar = NSCalendar(NSCalendarIdentifierGregorian)
 
@@ -48,6 +50,10 @@ internal actual fun week(): Week {
 /* an iPhone has no back button */
 @Composable
 internal actual fun OnBack(enabled: Boolean, act: () -> Unit) = Unit
+
+/* asked once: whoever turns VoiceOver on in the middle of a board has to open the app again */
+@Composable
+internal actual fun listening(): Boolean = remember { UIAccessibilityIsVoiceOverRunning() }
 
 /* needs the lake in Metal first */
 @Composable

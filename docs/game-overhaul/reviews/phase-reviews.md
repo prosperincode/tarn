@@ -522,3 +522,22 @@ After the tests were added to, seven faults were put in, the four the reviewer h
 | `PORTING.md` claimed the phone's switch for every version, seen only on Android 15 | Could | Mended: it says so |
 
 **Not looked at by the reviewer:** any phone or emulator, how anything feels, late frames, the debug page on a screen, the full test suites.
+
+## 017, 26 December 2026
+
+**By:** a fresh reviewer, read only, who put 24 faults into a copy, replayed boards there with an answer that comes late, and read Compose's own sources.
+
+**Verdict:** CHANGES_REQUESTED for one sentence, and VERIFIED once that and the "should" are mended. No fault in the rules, the actions or touch. The mended parts were looked at by the author only: tests, and boards 1 to 3, a lost board opened again and a spire heard once more on the emulator.
+
+| Finding | Grade | Settled |
+|---|---|---|
+| `GAME_SPEC.md` said the line keeps "This cannot be finished from here" for as long as it is true. It keeps it until the next move | Must | Mended |
+| A lost board opened again: the answer comes a moment after the board, and took the place of the board's line before that was said | Should | Mended: it is added to the line |
+| The test of that handed the answer over at once, which never happens in the app | Should | Mended: one reading after the other |
+| Two taps on a spire or the empty ring went on to the board and could pick up a pile near by | Should | Mended: they read their words again |
+| A restart after exactly one move is told like an undo, against two sentences | Could | The sentences are mended. The pile that comes back says itself, which is true |
+| Two faults were missed: after an undo the wrong pile is named, and "cannot be finished" never comes | Could | Mended: a test for each. Both faults, and the late answer, were put in again: all caught |
+| Three more missed faults change nothing a player could meet (a check that is never needed twice, and the ghost thumb coming early) | Could | Left |
+| An action has no pick-up sound, touch or ripple | Could | Left. A tap on a ring has none either; only the pick before it has |
+
+**Not looked at by the reviewer:** an emulator, a phone, TalkBack, the frames, a build of `ui`, the whole test suites.

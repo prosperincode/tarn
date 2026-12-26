@@ -241,3 +241,14 @@ A trial script outside the project made 150 boards by the rules in the blueprint
 - **Seen on the emulator (API 35):** its motor lists the click and the tick but no heavy click. Asked with a fallback, as `createPredefined` does, a heavy click is played ("finished"). Without one it is "ignored_unsupported". So a missing heavy click must not cost a phone its skips.
 - **An emulator cannot shake, but it writes down what it is asked for:** `adb shell dumpsys vibrator_manager`, under "Recent vibrations": each effect with its strengths, its time, and whether it was played, cut short by the next, or "ignored_for_settings". The image of API 26 has no motor at all.
 - **`VibrationEffect.Builder`** (Android 16 of late 2026) has fallbacks of its own. Not used: too few phones have it.
+
+## R23. What Compose tells a screen reader (task 017)
+
+- **Sources:** the published sources of `androidx.compose.ui` 1.13.0, which Compose Multiplatform 1.13.0 brings along (`AndroidComposeViewAccessibilityDelegateCompat` and `SemanticsProperties`); Android's page [Semantics in Compose](https://developer.android.com/develop/ui/compose/accessibility/semantics). Read 26 December 2026. Then tried with TalkBack 15.0 on an emulator (API 35).
+- **There is no public way to move a reader's focus.** `requestFocus` moves the keyboard's focus only. But the focus belongs to a node's number, and stays as long as that node lives. So the item of a pile follows the pile, and nothing has to be moved.
+- **A new node says nothing.** Changes are only reported for nodes that were there before, so a live region that appears with its text already in it is silent. The text has to come later. Changes are gathered for 100 ms.
+- **TalkBack reads the item in focus again when its description changes,** live region or not. If that item is a live region too, it is read once. A second live region with the same news would be a second voice.
+- **In a loop, an `if` around `key(...)` makes the nodes count by place,** and they are built anew when one goes. The focus is lost. Filter the list first.
+- **TalkBack keeps what it knows of an item until that item sends a change.** An item that vanished and another in its place left the order wrong ("what comes after Sound"), so the line keeps its node from the start of a board to its end.
+- **An item without an action of its own passes two taps on to the board as a touch.**
+- **For testing:** `uiautomator` turns TalkBack off while it looks, and counts as a listening service itself. TalkBack's log, at its most talkative, holds what it gives to the voice. Gestures sent through the emulator's console reach TalkBack; `adb shell input` goes past it. Two taps come too far apart while the computer is busy: build first, then play.

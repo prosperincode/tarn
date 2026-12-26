@@ -23,6 +23,10 @@ internal expect fun week(): Week
 @Composable
 internal expect fun OnBack(enabled: Boolean, act: () -> Unit)
 
+/** A screen reader is on, or something else that asks the app what is on the screen. */
+@Composable
+internal expect fun listening(): Boolean
+
 /** Draws finished pictures with the lake's own shaders, away from the game, so a picture never holds up a frame. */
 internal interface Studio {
     /** A picture [w] by [h] dp with [scale] dots for each. Null if this phone could not draw it. */

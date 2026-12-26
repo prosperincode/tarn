@@ -5,10 +5,10 @@
 | | |
 |---|---|
 | **Overall status** | IMPLEMENTING |
-| **Last changed** | 26 December 2026, end of the thirteenth session |
-| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, in commit `94833c6`. 008, in commit `7ff739d`. The play log mended, 009 closed, 010 and 011: in the commit "Complete the path with fifty boards". The trial of 012: in commit `f5d55a1`. 012: in commit `7b706c6`. 018: in commit `39b1fda`. 013: in commit `85f98cf`. 014: in commit `9bbd9a8`. 015, not yet felt: in the commit "Give each touch its own feel" |
-| **Next task** | 017, Play without seeing |
-| **Waiting for the owner** | Nothing that keeps 017 from being built. **Q-10, five minutes with the phone, completes 015: nobody has felt the touches yet.** Q-05, Q-08 and Q-13 can be answered at any time. See `QUESTIONS.md` |
+| **Last changed** | 26 December 2026, end of the fourteenth session |
+| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, in commit `94833c6`. 008, in commit `7ff739d`. The play log mended, 009 closed, 010 and 011: in the commit "Complete the path with fifty boards". The trial of 012: in commit `f5d55a1`. 012: in commit `7b706c6`. 018: in commit `39b1fda`. 013: in commit `85f98cf`. 014: in commit `9bbd9a8`. 015, not yet felt: in commit `bc7fe55`. 017: in the commit "Let the board be played without seeing" |
+| **Next task** | 016, Sound by ear, part one. Before it the answers to Q-10, if they are there |
+| **Waiting for the owner** | Nothing that keeps part one of 016 from being built. **After it, all that is left waits for the owner.** **Q-10, five minutes with the phone, completes 015: nobody has felt the touches yet.** Q-05, Q-08 and Q-13 can be answered at any time. See `QUESTIONS.md` |
 
 ## Tasks
 
@@ -29,15 +29,15 @@
 | [013](implementation/013-album-and-path-sheet.md) | Album and path sheet | 001, 003, 008 | COMPLETE | session of 26 December 2026, eleventh | All 8 | Web 14,912, Kotlin 100; browser and emulators, phone (API 35) and tablet (API 36), 320 dp with text at twice the size, late frames in EVIDENCE | VERIFIED, fresh reviewer | | None |
 | [014](implementation/014-places-found.md) | Places found | 006, 008 | COMPLETE | session of 26 December 2026, twelfth | All 6. Step 5, the screen reader, went to 017, which makes the items it needs | Web 15,020, Kotlin 104; browser and emulator (API 35), both lights, grey, 320 wide, contrast in EVIDENCE | VERIFIED, fresh reviewer | | None |
 | [015](implementation/015-touch-feedback.md) | Touch feedback | 004 | IMPLEMENTED | session of 26 December 2026, thirteenth | All 8. **Never felt** | Web 15,020, Kotlin 110; what Android was asked for, read on an emulator (API 35) in all three ways and with the phone's switch off; app and page opened on API 26 | A fresh reviewer: one "must" (a sentence), one "should" (the aim felt like a skip), both mended | Q-10 | The owner tries it (Q-10). Then the strengths in `Touch.kt`, if they ask, and COMPLETE |
-| [016](implementation/016-sound-by-ear.md) | Sound by ear | 004 | READY | none | none | none | none | | See the order below; Q-04 between its parts |
-| [017](implementation/017-play-without-seeing.md) | Play without seeing | 001, 005, 006 | READY | none | none | none | none | | See the order below |
+| [016](implementation/016-sound-by-ear.md) | Sound by ear | 004 | READY | none | none | none | none | | Part one. Q-04 between its parts |
+| [017](implementation/017-play-without-seeing.md) | Play without seeing | 001, 005, 006 | COMPLETE | session of 26 December 2026, fourteenth | All 9 | Web 15,020, Kotlin 125; boards 1 to 3 finished with TalkBack 15 on an emulator (API 35) by its own gestures; late frames with TalkBack off as before | A fresh reviewer: one "must" (a sentence in `GAME_SPEC.md`), three "should", all mended | | None. **Nobody has heard the voice** |
 | [018](implementation/018-wide-screens.md) | Wide screens | 001 | COMPLETE | session of 26 December 2026, tenth | All 9 | Web 13,805, Kotlin 87; browser; tablet emulator (API 36) and phone emulator (API 35); end line on all 50 boards | VERIFIED: a fresh reviewer found no "must" and five "should", four mended, one left with its reason | | None. Q-13 may change the lock |
 | [019](implementation/019-speed-heat-battery.md) | Speed, heat, battery | 005, 011, 012, 015, 018 | NOT_STARTED | none | none | none | none | | Wait; needs a phone |
 | [020](implementation/020-free-version.md) | Free version | 013 | BLOCKED | none | none | none | none | Q-05 | Owner answers Q-05 |
 | [021](implementation/021-release-build.md) | Release build | 001 to 020, 022 | BLOCKED | none | none | none | none | Q-08 | Owner answers Q-08 and has tested the app |
 | [022](implementation/022-shore-chords.md) | Shore chords | 012, 016 | NOT_STARTED | none | none | none | none | | Wait for 016 |
 
-**Suggested order** when several are ready: 017, 016. Then 022, 019, 020. 015 is built and waits for Q-10; until then 016 waits too, because it changes the same files (`DEPENDENCIES.md`). Then the owner tests the whole app, and 021 makes it ready for the Play Store.
+**Suggested order** when several are ready: 016 part one. Then 022, 019, 020. 015 is built and waits for Q-10. 016 part one need not wait for that: what Q-10 can still change is the strengths in `Touch.kt`, which 016 leaves alone (`DECISIONS.md`). Then the owner tests the whole app, and 021 makes it ready for the Play Store.
 
 ## What each status means
 
@@ -64,7 +64,8 @@
 | | Before the overhaul | Now |
 |---|---|---|
 | `node tests/run.js` | 1,253 checks pass | 15,020 pass, 1 to 5 min |
-| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 110 pass |
+| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 125 pass |
+| The board with a screen reader | cannot be played | boards 1 to 3 finished by ear alone, on an emulator |
 | Path boards | 16, one a mirror of another | 50, all new |
 | New boards that begin with a taller pile | 0 of 16 | 43 of 50 |
 | Moves of the stored answers that go further than one place | 37% | 61% on the fifty |
@@ -112,6 +113,7 @@
 | 2026-12-26 | 020 | Still BLOCKED | 013 was the last task it waited for. Now only the answer to Q-05 is missing |
 | 2026-12-26 | 014 | READY to COMPLETE | On a board played again a small flat stone under the water marks each place where its cairn has rested, on the web, in the app and in both plain versions. It lies at the foot of the pile, not in the middle of the place as planned, because there the pile would hide it. In the recorded data only a new run and the pictures after "Again" in one old run changed. "Rested here before" for a screen reader went to 017. Not checked: any real phone, how it looks in the hand, late frames, browsers other than Chromium, Android versions other than 15, the iPhone part (not compiled) |
 | 2026-12-26 | 015 | READY to IMPLEMENTED | In the app pick up, aim, each skip, landing in three strengths, undo and the release each have a touch of their own, asked for with their sound. Android's primitives, its ready-made effects, or landings only, chosen once at the start. A debug page plays each by name. The web game and all recorded data are the same. **Never felt:** no person and no real phone. Also not checked: Android 10 to 14, late frames (the emulator could not settle it), the pulse on an old phone |
+| 2026-12-26 | 017 | READY to COMPLETE | In the app, while a screen reader is on, every pile is an item that says its height, its place and what is special about it, with its legal moves as actions. A pile keeps its item when it moves, so the reader stays with it. Without a listening service nothing is there and nothing changed. Boards 1 to 3 were finished on an emulator by a script that knew only what TalkBack said. Not checked: the voice as it sounds, any real phone, other versions of TalkBack and Android, other screen readers, the iPhone part (not compiled) |
 
 ## The first shore, played
 
@@ -216,3 +218,6 @@ By the same AI, in the same way. Nobody has felt them yet.
 | The shade behind the end line at first light | On a phone it looks like deeper water. In wide or low windows it can be seen as a dark place on the bright water. Lighter, and the words fall under 4.5 over the brightest glints | The owner, when looking at finished pictures |
 | Touches in the first moment after the start | The thread that shakes the phone also reads the 54 sound files when the app opens. A touch asked for then comes late, and several come together. It was so before 015 | 019, if a phone shows it |
 | A landing cut short | A touch that comes more than 50 ms after a landing, from another pile still in the air, ends the landing's thud early. How long a thud lasts is up to the phone | The owner, with Q-10 |
+| A voice and the sound of the game | With TalkBack the game's sounds and the voice come at the same time. Whether they get in each other's way has been heard by nobody | The owner, if they ever try TalkBack. 016 may ask |
+| A lost board opened again, on a slow phone | If the answer comes more than half a second after the board, the board's line is said twice, the second time with "This cannot be finished from here" | Nobody yet |
+| Q-05, how the free version earns | Its recommendation (ads only when asked for) is from before the owner's rule of 26 December 2026 that revenue comes first. It should be looked at again, with research into what games like this earn, before the owner decides | Whoever prepares 020 |
