@@ -39,7 +39,7 @@ module.exports.lake = (seeded) =>
 /* read once: the tests open hundreds of pages */
 let script = null;
 const game = () => (script ||= new vm.Script(
-  ['core', 'kit', 'rules', 'outlook', 'maker', 'art', 'view', 'levels', 'game']
+  ['core', 'kit', 'rules', 'outlook', 'maker', 'art', 'view', 'levels', 'game', 'album']
     .map((f) => fs.readFileSync(path.join(__dirname, '../game/js', f + '.js'), 'utf8').replace("'use strict';", ''))
-    .join('\n') + '\n;({ game: Games[0], Log, Prefs, rules: TarnRules, outlook: TarnOutlook, maker: TarnMaker, seeded, Sfx, Quiet, phone: navigator, world: globalThis })',
+    .join('\n') + '\n;({ game: Games[0], Log, Prefs, rules: TarnRules, outlook: TarnOutlook, maker: TarnMaker, album: Album, seeded, Sfx, Quiet, phone: navigator, world: globalThis })',
 ));

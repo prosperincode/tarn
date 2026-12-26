@@ -223,3 +223,12 @@ A trial script outside the project made 150 boards by the rules in the blueprint
 - **Not seen:** Android 17. There is no image for it on this computer.
 - **The end line:** measured over the brightest twentieth and the brightest dot of the water behind the words, as R19 asks. Without a shade 1.2 to 2.5 at first light, so step 8 asks for one. The table is in `EVIDENCE.md`.
 - **A window's new size is waited for:** `GLSurfaceView` holds the main thread until the lake is drawn once in the new size. So the hills beside the board are made beforehand.
+
+## R21. Lazy lists and going back, in Compose (task 013)
+
+- **Sources:** Android's pages [Lists and grids](https://developer.android.com/develop/ui/compose/lists) and [`BackHandler`](https://developer.android.com/reference/kotlin/androidx/activity/compose/package-summary). Read 26 December 2026. Neither gives a date of its own.
+- **Read:** a lazy list composes only what can be seen, and `contentType` lets it use a row again for one of the same kind. Of several enabled `BackHandler`s the one composed last is asked. It should be called always and switched with `enabled`, not called only now and then.
+- **So:** each page has one handler of its own, and the list's state is kept outside the page, which is why the sheet stands where it was left.
+- **Not settled:** what Compose Multiplatform 1.13 itself says about `BackHandler` was not found. It works on Android 15 and 16.
+- **A row that is used again keeps what it remembers.** So each tile has a `key`, or it could show another board's picture until its own is there. This follows from how `remember` works; the fault itself was not filmed.
+- **How long a day takes to make:** every day from 1 January to 26 December 2026 was made and finished by its own answer, by script. The slowest took 0.73 s on this computer.

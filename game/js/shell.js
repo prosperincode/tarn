@@ -19,6 +19,8 @@
     last = 0,
     taps = [],
     ttl = [];
+  /* how long a frame may work on a board the player waits for, in ms. The game stands still under the sheet */
+  const MAKE = 12;
 
   function size() {
     const r = wrap.getBoundingClientRect();
@@ -56,7 +58,7 @@
     if (inst) inst.dispose();
     def = g;
     mode = m;
-    sheetWrap.hidden = true;
+    close();
     stage.classList.toggle('film', m !== '');
     stage.style.setProperty('--bg', g.bg);
     stage.style.setProperty('--fg', g.fg);
@@ -80,56 +82,107 @@
       want = APP.dev && (m === 'film' || m === 'clean') ? m : '';
     if (!(inst && mode === want)) open(Games[0], want);
   }
+  /* what the sheet shows: '' for the boards sheet or one of the pages for you, or a page behind the boards sheet: a month like 202612, or
+     e or b for every board of that kind. far: how far down the boards sheet was when it was left */
+  let page = '',
+    far = 0;
+  /* the board the player waits for while it is being made, and the shores opened by hand since the sheet was */
+  let wanted = null;
+  const unfolded = new Set();
   function show(html, keep) {
-    sheet.innerHTML = html + '<button class="close" data-x="1">Back to the game</button>';
+    wanted = null;
+    sheet.innerHTML = html + `<button class="close" data-x="1">Back to the ${page ? 'boards' : 'game'}</button>`;
     sheetWrap.hidden = false;
     if (!keep) sheet.scrollTop = 0;
     if (inst) inst.cancel();
   }
-  const day = (n) =>
-    new Date(Math.floor(n / 10000), (Math.floor(n / 100) % 100) - 1, n % 100).toLocaleDateString(undefined, {
-      day: 'numeric',
-      month: 'short',
-    });
-  /* say is for a screen reader, which reads a tile without the heading above it */
-  const tile = (k, label, say = label) =>
-    `<button data-b="${k}" class="tile${inst.key === k ? ' on' : ''}" aria-label="${say}${inst.done[k] ? ', finished' : ''}">${inst.done[k] ? `<canvas width="120" height="150" data-k="${k}"></canvas>` : ''}<span>${label}</span></button>`;
-  /* the boards sheet doubles as the album: a finished board shows the picture you left on it */
-  function boards() {
-    const T = 'd' + today(),
-      days = Object.keys(inst.done)
-        .filter((k) => k[0] === 'd' && k !== T)
-        .sort()
-        .reverse(),
-      far = Store.get(def.saves + '.far', 0),
-      ends = Object.keys(inst.done)
-        .filter((k) => k[0] === 'e')
-        .sort((a, b) => +b.slice(1) - +a.slice(1))
-        .slice(0, 11),
-      bonus = Store.get(def.saves + '.bonus', 0),
-      path = inst.shores.map((s) => `<div><h3>${s.name}</h3><div class="tiles">${s.tiles.map((t) => tile(t.key, t.label, t.say)).join('')}</div></div>`).join('');
-    show(`<h2>${def.name}</h2><div><h3>Today</h3><div class="tiles">${tile(T, day(today()), 'Today, ' + day(today()))}${days
-      .slice(0, 11)
-      .map((k) => tile(k, day(+k.slice(1))))
-      .join('')}</div><p class="fine">The same board for everyone. A day you miss is only a day you missed.</p></div>
-      ${path}
-      <div><h3>Endless</h3><div class="tiles">${tile('e' + (far + 1), 'New', 'New endless board')}${ends.map((k) => tile(k, k.slice(1), 'Endless board ' + k.slice(1))).join('')}</div></div>
-      <div><h3>Light</h3><div class="opts two">${def.lights
-        .map((l, i) => {
-          const own = !i || Store.get(def.saves + '.own.' + l, false);
-          return `<button data-l="${l}" class="${inst.light === l ? 'on' : ''}">${def.lightNames[l]}${own ? '' : ' <b>AD</b>'}</button>`;
-        })
-        .join('')}</div></div>
-      <div><h3>Something extra</h3><div class="opts"><button data-ad="bonus">Bonus board ${bonus + 1} <b>AD</b></button></div><p class="fine">Buttons marked AD are placeholders and give the reward straight away. They only ever add a light or a board.</p></div>`);
-    sheet.querySelectorAll('canvas[data-k]').forEach((c) => {
-      const g = c.getContext('2d');
+  function close() {
+    wanted = null;
+    page = '';
+    unfolded.clear();
+    prints.clear();
+    sheetWrap.hidden = true;
+  }
+  /* one step: from a page behind the boards sheet to the sheet, where it was left, and from any sheet to the game */
+  function back() {
+    if (!page) return close();
+    const from = page > 0 ? '.row[data-m]' : `[data-all="${page}"]`;
+    page = '';
+    wanted = null;
+    boards(true);
+    sheet.scrollTop = far;
+    /* a key goes on from the button that led away */
+    sheet.querySelector(from).focus({ preventScroll: true });
+  }
+  /* the pictures are drawn when their tiles come into sight, so a thousand of them cost nothing until then, and a few in every frame, so
+     a sheet full of them holds nothing up */
+  const due = [];
+  /* those that are drawn, by board, until the sheet closes: a page that is written anew takes them over, so no picture goes and comes back.
+     Only the last ones are kept, and that is more than the boards sheet has */
+  const prints = new Map();
+  const eye = new IntersectionObserver(
+    (seen) => {
+      for (const { target, isIntersecting } of seen) {
+        if (!isIntersecting) continue;
+        eye.unobserve(target);
+        due.push(target);
+      }
+    },
+    { root: sheet, rootMargin: '150px' },
+  );
+  function develop() {
+    for (const end = performance.now() + MAKE; due.length && performance.now() < end; ) {
+      const c = due.shift(),
+        g = c.getContext('2d');
       try {
         g.scale(0.5, 0.5);
         def.art.keep(g, 240, 300, inst.done[c.dataset.k].keep);
       } catch (e) {
         /* an old picture that no longer draws */
       }
+      prints.set(c.dataset.k, c);
+      if (prints.size > 100) prints.delete(prints.keys().next().value);
+    }
+  }
+  /* the boards sheet, or the page behind it. It is also the album: a finished board shows the picture you left on it */
+  function boards(keep) {
+    const a = Album.of(inst, today()),
+      w = keep && wanted;
+    eye.disconnect();
+    due.length = 0;
+    show(!page ? Album.sheet(inst, a, unfolded) : page > 0 ? Album.calendar(inst, a, page) : Album.all(inst, a, page), keep);
+    sheet.querySelectorAll('canvas[data-k]').forEach((c) => {
+      const print = prints.get(c.dataset.k);
+      if (print) c.replaceWith(print);
+      else eye.observe(c);
     });
+    /* the name of a month stands in one line between its arrows, in any language */
+    const name = sheet.querySelector('.month h2');
+    if (name && name.scrollWidth > name.clientWidth) name.style.fontSize = Math.floor((30 * name.clientWidth) / name.scrollWidth) + 'px';
+    /* the same page written anew is no reason to stop waiting for a board */
+    if (w) ask(sheet.querySelector(`[data-b="${w}"]`), w);
+  }
+  /* way: the arrow that was used, so that a key goes on from the same one. Else it goes on from the top of the new page */
+  function turn(to, way) {
+    if (!page) far = sheet.scrollTop;
+    page = to;
+    boards();
+    const top = sheet.querySelector('h2');
+    top.tabIndex = -1;
+    ((way && sheet.querySelector(`[data-way="${way}"]`)) || top).focus();
+  }
+  /* opens a board. One that has to be made first is made in small pieces while the sheet stays, and its tile waits, a little dimmed. Until
+     then nothing else can be asked for */
+  function ask(b, key) {
+    if (wanted) return;
+    if (inst.ready(key)) {
+      close();
+      inst.start(key);
+      return;
+    }
+    wanted = key;
+    b.classList.add('wait');
+    b.setAttribute('aria-busy', 'true');
   }
   const EXP = [
     ['sign', 'Say when no move is left', 'Off: nothing is shown. On: undo warms up.'],
@@ -176,10 +229,14 @@
     const b = e.target.closest('button');
     if (!b) return;
     const d = b.dataset;
-    if (d.x) sheetWrap.hidden = true;
-    else if (d.b) {
-      sheetWrap.hidden = true;
-      inst.start(d.b);
+    if (d.x) back();
+    else if (d.b) ask(b, d.b);
+    else if (d.m) turn(+d.m, d.way);
+    else if (d.all) turn(d.all);
+    else if (d.shore) {
+      if (!unfolded.delete(d.shore)) unfolded.add(d.shore);
+      boards(true);
+      sheet.querySelector(`[data-shore="${d.shore}"]`).focus({ preventScroll: true });
     } else if (d.go) nav(d.go);
     else if (d.p) {
       setPref(d.p, !Prefs[d.p]);
@@ -190,12 +247,7 @@
       Store.set(def.saves + '.light', d.l);
       inst.kept = null;
       if (inst.relight) inst.relight();
-      boards();
-    } else if (d.ad) {
-      const n = Store.get(def.saves + '.bonus', 0) + 1;
-      Store.set(def.saves + '.bonus', n);
-      sheetWrap.hidden = true;
-      inst.start('b' + n);
+      boards(true);
     } else if (d.log === 'copy') {
       const t = $('logtext');
       t.select();
@@ -220,7 +272,17 @@
     if (APP.maxFps && t - last < 1000 / APP.maxFps - 3) return;
     let dt = (t - last) / 1000;
     last = t;
-    if (!inst || !sheetWrap.hidden || window.__hold) return;
+    if (!inst) return;
+    if (!sheetWrap.hidden) {
+      develop();
+      if (wanted && inst.foresee(wanted, MAKE)) {
+        const key = wanted;
+        close();
+        inst.start(key);
+      }
+      return;
+    }
+    if (window.__hold) return;
     if (dt > 0.05) dt = 0.05;
     if (dt <= 0) return;
     if (inst.pacing) inst.pacing(dt);
@@ -282,7 +344,7 @@
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (!sheetWrap.hidden) sheetWrap.hidden = true;
+      if (!sheetWrap.hidden) back();
       else if (mode) nav('');
     } else if (inst && sheetWrap.hidden && (e.key === 'z' || e.key === 'u' || e.key === 'Backspace')) inst.undo();
   });
@@ -291,15 +353,15 @@
   });
   $('list').addEventListener('click', () => {
     if (sheetWrap.hidden) boards();
-    else sheetWrap.hidden = true;
+    else close();
   });
   $('info').addEventListener('click', () => {
     if (sheetWrap.hidden) notes();
-    else sheetWrap.hidden = true;
+    else close();
   });
   $('film').addEventListener('click', () => {
     if (sheetWrap.hidden) film();
-    else sheetWrap.hidden = true;
+    else close();
   });
   $('ttl').addEventListener('click', () => {
     const n = performance.now();
@@ -311,7 +373,7 @@
     }
   });
   sheetWrap.addEventListener('click', (e) => {
-    if (e.target === sheetWrap) sheetWrap.hidden = true;
+    if (e.target === sheetWrap) close();
   });
   const mute = () => {
     $('mute').setAttribute('aria-pressed', !Sfx.muted);
@@ -354,10 +416,10 @@
   };
   if (document.fonts && document.fonts.load) Games.forEach((g) => document.fonts.load('20px ' + g.face).then(lettered, () => {}));
 
-  /* the phone's back button: close an open sheet, leave film mode, otherwise let the system have it */
+  /* the phone's back button: one step back in an open sheet, leave film mode, otherwise let the system have it */
   window.appBack = () => {
     if (!sheetWrap.hidden) {
-      sheetWrap.hidden = true;
+      back();
       return true;
     }
     if (mode) {

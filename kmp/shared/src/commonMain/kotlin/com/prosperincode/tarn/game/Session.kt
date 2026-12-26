@@ -130,19 +130,21 @@ class Session(
     /** The picture of a finished board, or null. */
     fun keepsake(key: String): Keepsake? = Keepsake.read(store.get(KEEP + key))
 
-    /** Everything the boards sheet shows. [today] is the date as yyyymmdd. */
+    /** Everything the boards sheet and the pages behind it show. [today] is the date as yyyymmdd. */
     fun album(today: Int): Album {
-        val done = store.keys().filter { it.startsWith(DONE) }.map { it.removePrefix(DONE) }.filter { it.drop(1).toIntOrNull() != null }
-        fun latest(kind: Kind) = done.filter { it[0] == kind.code }.sortedByDescending(::number)
-        val day = "${Kind.DAILY.code}$today"
-        return Album(
-            finished = done.associateWith(::keepsake),
-            days = listOf(day) + latest(Kind.DAILY).filter { it != day }.take(Album.OLDER),
-            shores = path.groupBy({ it.shore }, { it.key }).map { (number, boards) -> Shore(number, boards) },
-            endless = listOf("${Kind.ENDLESS.code}${far() + 1}") + latest(Kind.ENDLESS).take(Album.OLDER),
-            newBonus = "${Kind.BONUS.code}${count(BONUS) + 1}",
-            bonus = (count(BONUS) downTo 1).take(Album.OLDER).map { "${Kind.BONUS.code}$it" },
-        )
+        val done = store.keys().filter { it.startsWith(DONE) }.map { it.removePrefix(DONE) }.filterTo(HashSet()) { (it.drop(1).toIntOrNull() ?: -1) >= 0 }
+        return Album(today, done, Shore.all(path, done, key), far(), count(BONUS), ::spoken)
+    }
+
+    /* how many places there are is only said of the path, where it is known without making the board */
+    private fun spoken(key: String): String {
+        val n = max(1, ways(key).size)
+        val all = path.firstOrNull { it.key == key }?.board?.ends ?: 0
+        return when {
+            all == 0 -> ", finished, $n resting place${if (n > 1) "s" else ""} found"
+            n >= all -> ", finished, every resting place found"
+            else -> ", finished, $n of $all resting places found"
+        }
     }
 
     /** How many different places this board's cairn has rested, counting every visit. */
@@ -230,34 +232,5 @@ class Session(
                 return Now(key, whole?.let(Board::read), part.drop(if (whole == null) 2 else 3).map(Move::read))
             }
         }
-    }
-}
-
-/** A part of the path: the keys of its boards, in order. */
-class Shore(val number: Int, val boards: List<String>) {
-    /** Says only what the shore is about, until the owner chooses other names. `shores` in `kit.js` has the same. */
-    val name: String get() = NAMES.getOrElse(number - 1) { "Shore $number" }
-
-    private companion object {
-        val NAMES = listOf("Open water", "Moss", "Spires", "Quartz", "The ring")
-    }
-}
-
-/** The boards sheet, as keys of boards. */
-class Album(
-    /** Every finished board, with its picture if there is one. */
-    val finished: Map<String, Keepsake?>,
-    /** Today's board, then the latest finished ones. */
-    val days: List<String>,
-    val shores: List<Shore>,
-    /** A new one, then the highest finished ones. */
-    val endless: List<String>,
-    val newBonus: String,
-    /** The latest that were opened. */
-    val bonus: List<String>,
-) {
-    companion object {
-        /** How many earlier boards of one kind are shown. */
-        const val OLDER = 11
     }
 }

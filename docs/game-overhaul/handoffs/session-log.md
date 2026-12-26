@@ -2,6 +2,19 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 26 December 2026, eleventh session: 013, an album that keeps everything
+
+- **Did:** all eight steps, on the web and in the app. The sheet shows two rows of days, endless and bonus boards; behind buttons lie a month to walk back through, to 1 January 2026, and lists of all endless and all bonus boards. Shores beyond the furthest one reached show only their name and open with a tap. Back is one step. A screen reader hears the shore, the place and what was found. On the web a board is made in small slices, no longer on the spot.
+- **Differs from the task, each in `DECISIONS.md`:** the shore that stands open is that of the board after the furthest finished one; the month and the lists are pages of the sheet and not new values of `Over`; rows in a lazy column, not a grid.
+- **Checks:** before: 13,805 and 87. After: `node tests/run.js` 14,912 pass, `:shared:jvmTest` 100 pass, 0 failed. New: `tests/album.js` (1,107 checks), `AlbumTest`, and `tools/fill_album.js`, which writes a save with 200 finished boards. No board, recording or generated file changed.
+- **Seen:** with 200 finished boards on a phone emulator (API 35) and a tablet emulator (API 36), and in Chromium: both lights, 320 wide with text at twice the size, months back to January, past days played, both lists to their end, back step by step, "Next" after a sheet over a finished picture. Late frames in the `speed` build are as before, in `EVIDENCE.md`.
+- **Review:** a fresh reader, no Must, three Should, nine Could. Eleven mended, one left with its reason.
+- **Not checked:** any real phone, so also not how scrolling feels; TalkBack's voice (its texts were read from the screen's description); browsers other than Chromium; the iPhone part, not even compiled.
+- **For the owner to think about, not urgent:** opening another board from the sheet drops the moves on the one that is open. It has always done so. In the tracker, "Noticed".
+- **Good to know:** `uiautomator dump` fails on a busy computer and leaves the old file, so taps land in the wrong place: look at a screenshot. Turn banners off on a new emulator (`settings put global heads_up_notifications_enabled 0`). An image without the Play Store allows `adb root`, which the `speed` build needs to get a filled save. A quiet computer matters for every timing.
+- **Left on the machine:** nothing running, apart from Gradle's own daemon.
+- **Next:** 014.
+
 ## 26 December 2026, tenth session: 018, wide screens
 
 - **Did:** all nine steps. The lake fills any window, on the web and in the app, and the board stands in a box of at most 520 in the middle. The app is marked as a game and keeps its portrait lock. On phones one thing is new: a soft dark behind the end line, which could hardly be read over the brightest water.

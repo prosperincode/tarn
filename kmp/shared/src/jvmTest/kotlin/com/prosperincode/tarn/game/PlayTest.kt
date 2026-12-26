@@ -588,26 +588,26 @@ class PlayTest {
         val store = MapStore()
         val s = Session(store)
         s.album(20261224).let {
-            assertEquals(listOf("d20261224"), it.days)
+            assertEquals("d20261224" to emptyList(), it.today to it.days)
             assertEquals(PATH.map { one -> one.key }, it.shores.flatMap { shore -> shore.boards }, "every board of the path, in order")
             assertEquals(PATH.map { one -> one.shore }.distinct(), it.shores.map { shore -> shore.number })
             assertEquals(listOf("Open water", "Moss", "Spires", "Quartz", "The ring"), it.shores.map { shore -> shore.name })
             for (shore in it.shores) assertEquals(PATH.filter { one -> one.shore == shore.number }.map { one -> one.key }, shore.boards)
-            assertEquals(listOf("e1"), it.endless)
+            assertEquals("e1" to emptyList(), it.newEndless to it.endless)
             assertEquals("b1" to emptyList(), it.newBonus to it.bonus)
-            assertEquals(emptyMap(), it.finished)
+            assertEquals(emptySet(), it.finished)
         }
         for (key in listOf("p102", "d20261222", "d20261224", "d20261223", "e1", "e2", "e10")) s.finish(key)
         s.start("b1")
         s.finish("b2")
         store.map["done.p105"] = "3"
         val a = s.album(20261224)
-        assertEquals(listOf("d20261224", "d20261223", "d20261222"), a.days)
-        assertEquals(listOf("e11", "e10", "e2", "e1"), a.endless)
+        assertEquals("d20261224" to listOf("d20261223", "d20261222"), a.today to a.days)
+        assertEquals("e11" to listOf("e10", "e2", "e1"), a.newEndless to a.endless)
         assertEquals("b3" to listOf("b2", "b1"), a.newBonus to a.bonus)
-        assertEquals(setOf("p102", "p105", "d20261222", "d20261223", "d20261224", "e1", "e2", "e10", "b2"), a.finished.keys)
-        assertTrue(a.finished.getValue("p102") != null)
-        assertNull(a.finished.getValue("p105"), "finished before pictures were kept")
+        assertEquals(setOf("p102", "p105", "d20261222", "d20261223", "d20261224", "e1", "e2", "e10", "b2"), a.finished)
+        assertTrue(s.keepsake("p102") != null)
+        assertNull(s.keepsake("p105"), "finished before pictures were kept")
     }
 
     /** Writes down everything it is asked to play. */

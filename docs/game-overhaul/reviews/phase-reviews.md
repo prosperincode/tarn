@@ -459,3 +459,28 @@ Result, for the play log: VERIFIED.
 | `Layout.endMiddle` is used by a test only | Could | Left. The app comes to the same place by aligning |
 
 **Not looked at by the reviewer:** an emulator or a phone of its own, real folding, speed on a tablet, other browsers, the flat version on a screen, sound, TalkBack, a mouse or keyboard in the app.
+
+## 013, 26 December 2026
+
+**By:** a fresh reviewer, read only. It put 24 faults into a copy, drove the web game with 200 finished boards in a browser of its own, and read the Kotlin code.
+
+**Verdict:** no Must. Days, weekdays, leap days and the change of year are right in eight time zones, all 360 days of the year so far can be made and finished, and no late or wrong board can be opened by `Maker`.
+
+| Finding | Grade | Settled |
+|---|---|---|
+| The web: folding a shore silently ended the wait for a board | Should | Mended: the same page written anew goes on waiting |
+| The web: all pictures went blank for a frame or two at each fold, change of light, and way back | Should | Mended: drawn pictures are kept until the sheet closes and are put into the new page. Seen in Chromium: none blank |
+| Nothing noticed when the way to "all" boards came one board too late, which would have hidden one | Should | Mended: the way is there whenever something does not stand on the sheet, in both languages, and tests look at 0, 1, 9, 10 and 11 boards |
+| A finished board saved without its places stopped the web's sheet from opening | Could | Mended |
+| A damaged number of bonus boards could use up all memory | Could | Mended: nothing above 9,999 is listed, in both |
+| The app: a sheet left open past midnight kept the old day | Could | Mended: it looks at the date every ten seconds and at each page turned |
+| The web: in Portuguese the month's name took two lines at times, and the arrows moved | Could | Mended: always one line, smaller if need be. Seen at 320, 360 and 390 |
+| The web: the keyboard lost its place on most steps | Could | Mended: it goes on from the page's heading, or from the button that led away |
+| With the count of endless boards lost, "New" was a finished board | Could | Mended in both |
+| Days before the first finished day can be opened, back to the 1st of its month | Could | Left: a month is shown whole. In `DECISIONS.md` |
+| Two comments that were not true | Could | Mended |
+| The app: boards nobody waits for any more are still made, many at once if one taps and leaves often | Could | Mended: two at a time |
+
+Of the 24 faults the tests caught 18, and one made them run for ever. The five others were put in again, together with two new ones, after the tests were added to: all caught.
+
+**Not looked at by the reviewer:** Kotlin while it runs, an emulator or a phone, TalkBack, late frames, other browsers, the flat version.

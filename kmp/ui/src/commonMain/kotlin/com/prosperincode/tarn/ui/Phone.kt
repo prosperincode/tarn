@@ -11,6 +11,14 @@ internal expect fun today(): Int
 /** A date like `20261224` the way this phone writes a day and a short month. */
 internal expect fun dayLabel(day: Int): String
 
+/** A month like `202612` the way this phone writes a month and its year. */
+internal expect fun monthLabel(month: Int): String
+
+/** The day this phone's week begins with, 1 for Monday to 7 for Sunday, and a letter or two for each day from there. */
+internal class Week(val start: Int, val letters: List<String>)
+
+internal expect fun week(): Week
+
 /** Runs [act] when the player goes back, while [enabled]. */
 @Composable
 internal expect fun OnBack(enabled: Boolean, act: () -> Unit)

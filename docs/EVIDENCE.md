@@ -170,3 +170,12 @@ Filmstrips of one move, old and new, unlabelled and in both orders. AI readers, 
 - **Sound by ear.** I wrote and timed it, but have not heard it. Listen on headphones and on the phone speaker.
 - **Saving a picture on your phone.** The page asks you to press and hold the picture. Check that works where you open it.
 - **A 20-second first solve.** A script finishes board 1 of Tarn in 3.3 s.
+
+### A full album, 26 December 2026
+
+A save with 200 finished boards (24 of the path, 66 days, 90 endless, 20 bonus), written by `tools/fill_album.js`.
+
+- **The app, `speed` build, emulator (Android 15), four flings down and four up**, before and after this work on the same emulator, on a quiet computer: 3 or 4 late frames of about 130 in both, 99 in 100 within 18 to 31 ms. The list of 90 endless boards: 2 to 4 of about 157. While the computer was busy with something else both were far worse, so the first run after each start was left out. An emulator says nothing about a phone's speed, only that the two versions are alike.
+- **The web, Chromium, 390 x 844:** making a past day's board takes slices of 15.4 ms at most on a quiet computer, and the board stands 0.02 to 0.45 s after the tap. A picture takes about 3 ms. The very first one of a visit takes up to 1 s, because the lake for pictures is set up then. It was so before.
+- **Sizes, 320 wide:** tiles 50 x 63 dp or more. A day in a month is 42 x 50, because seven of 48 do not fit in 320. From 360 on they are 48 wide.
+- **Text at twice the size, 320 dp:** nothing is cut, and no day's number breaks.

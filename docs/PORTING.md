@@ -71,7 +71,6 @@ Translating the code is quick now. Matching the feel is not, because someone has
 ### Where the Android app differs from the web game, on purpose
 
 - The picture has Save and Share buttons, because pressing and holding a picture only works in a browser.
-- Bonus boards that were opened also get a tile in the sheet, so none is lost. The web game only has a button for the next one.
 - The light in use has a tick as well as its colour.
 - With the phone's text size turned up, a word that no longer fits its button gets smaller.
 - A board finished before pictures were kept shows a small cairn mark. Finish it again and it gets its picture. If it is the board that was left open, it gets it when the app opens.
@@ -100,6 +99,7 @@ Ticked for the Android app, 24 December 2026. See `EVIDENCE.md`.
 - [x] The light holds once a board is lost, and going on brings the ring round undo. `tests/light.js` checks it on the web, `LightTest` in the port. Working it out never makes a frame wait.
 - [x] While a pile is held or picked, every landing shows the height after the move, no number lies on another, and a thumb near a diagonal keeps its direction. `tests/ahead.js` checks it on the web, `AheadTest` in the port.
 - [x] Killing the app in the middle of a board brings back the same position. Killing it at any moment after the last move brings back the finished picture. `tests/phases.js` does this to the web game, `PlayTest` to the port. Opening it on a made board makes no board: `SavedBoardTest`.
+- [x] Every finished board can be found on the sheet or a page behind it, and every day from the first to today, but none after it. `tests/album.js` checks it on the web, `AlbumTest` in the port, with the calendar held to Java's.
 - [x] Drag and tap both work. Reduced motion shortens the release.
 - [ ] No frame over 16.7 ms in a minute of play on the cheapest phone you own. Android, on a Note 10 Lite: about one frame in 700 is late.
 

@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -73,6 +74,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.prosperincode.tarn.game.Layout
+import com.prosperincode.tarn.game.Maker
 import com.prosperincode.tarn.game.Oracle
 import com.prosperincode.tarn.game.Phase
 import com.prosperincode.tarn.game.Session
@@ -81,7 +83,6 @@ import com.prosperincode.tarn.game.Stage
 import com.prosperincode.tarn.picture.LakePainter
 import com.prosperincode.tarn.picture.Light
 import com.prosperincode.tarn.picture.SHORES
-import com.prosperincode.tarn.rules.Board
 import com.prosperincode.tarn.rules.Outlook
 import com.prosperincode.tarn.rules.Sim
 import com.prosperincode.tarn.sound.Senses
@@ -91,10 +92,9 @@ import com.prosperincode.tarn.ui.res.instrument_sans_regular
 import com.prosperincode.tarn.ui.res.instrument_sans_semibold
 import com.prosperincode.tarn.ui.res.marcellus_regular
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -155,7 +155,14 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
     val faces = Faces(FontFamily(Font(Res.font.marcellus_regular)), FontFamily(Font(Res.font.instrument_sans_regular), Font(Res.font.instrument_sans_semibold, FontWeight.SemiBold)))
     val studio = rememberStudio(faces.serif)
     val prints = remember(studio) { Prints(studio) }
-    val maker = remember(session) { Maker(session, scope) }
+    /* the board the player waits for */
+    var wanted by remember(session) { mutableStateOf<String?>(null) }
+    val maker = remember(session) {
+        /* one for the player and one made ahead: more at once would only make each of them slower */
+        val bench = Dispatchers.Default.limitedParallelism(2)
+        /* everything but the making itself happens on the main thread, which is the one the scope uses */
+        Maker(session, { key, there -> scope.launch { there(withContext(bench) { Session.boardOf(key) }) } }) { wanted = it }
+    }
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     val top = insets.calculateTopPadding()
     val foot = insets.calculateBottomPadding()
@@ -194,20 +201,29 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
                     Phase.HUSH, Phase.RELEASE -> Unit
                     Phase.KEEP -> {
                         End(
-                            clock, light, faces, foot, Modifier.align(if (stage.at.aside) Alignment.BottomEnd else Alignment.BottomCenter), waiting = maker.wanted != null,
+                            clock, light, faces, foot, Modifier.align(if (stage.at.aside) Alignment.BottomEnd else Alignment.BottomCenter), waiting = wanted != null,
                             again = again, next = { maker.open(session.following, stage::next) }, picture = { go(Over.PICTURE) },
                         )
-                        MakeAhead(maker, listOf(session.following))
+                        /* a sheet has other boards to ask for */
+                        if (over == Over.NOTHING) MakeAhead(maker, listOf(session.following))
                     }
                 }
             }
             when (over) {
                 Over.NOTHING -> Unit
                 Over.BOARDS -> {
-                    val album = remember { session.album(today()) }
-                    MakeAhead(maker, listOf(album.days[0], album.endless[0], album.newBonus))
+                    /* a sheet may lie open past midnight, or while the phone is given another date */
+                    var day by remember { mutableIntStateOf(today()) }
+                    LaunchedEffect(Unit) {
+                        while (true) {
+                            delay(10_000)
+                            day = today()
+                        }
+                    }
+                    val album = remember(day) { session.album(day) }
+                    MakeAhead(maker, listOf(album.today, album.newEndless, album.newBonus))
                     BoardsSheet(
-                        album, session.key, maker.wanted, light, prints, faces, maxWidth, foot,
+                        album, session.key, wanted, light, prints, faces, foot, session::keepsake,
                         open = { key ->
                             maker.open(key) {
                                 stage.start(key)
@@ -220,6 +236,10 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
                             clock.painter.light = it
                             clock.show()
                         },
+                        leave = {
+                            maker.forget()
+                            day = today()
+                        },
                         close = close,
                     )
                 }
@@ -229,49 +249,13 @@ fun TarnApp(session: Session, settings: Settings, senses: Senses = Silence, outl
     }
 }
 
-/**
- * Makes boards on another thread, because one can take a second or more on a slow phone. Everything else happens on the main thread, which
- * is the one [scope] uses.
- */
-private class Maker(private val session: Session, private val scope: CoroutineScope) {
-    /** Boards that are being made, so that none is made twice. */
-    private val going = HashMap<String, Deferred<Board?>>()
-    private var job: Job? = null
-
-    /** The board the player waits for. */
-    var wanted by mutableStateOf<String?>(null)
-        private set
-
-    suspend fun make(key: String) {
-        if (session.ready(key)) return
-        val board = going.getOrPut(key) { scope.async(Dispatchers.Default) { Session.boardOf(key) } }.await()
-        going -= key
-        if (board != null) session.prepared(key, board)
-    }
-
-    /** Runs [open] at once if the board with this [key] is there, and otherwise as soon as it is. While the player waits for one, asking again changes nothing. */
-    fun open(key: String, open: () -> Unit) {
-        if (wanted != null) return
-        if (session.ready(key)) return open()
-        wanted = key
-        job = scope.launch {
-            make(key)
-            wanted = null
-            open()
-        }
-    }
-
-    /** The player no longer waits. The board is still made to the end, and is there the next time. */
-    fun forget() {
-        job?.cancel()
-        wanted = null
-    }
-}
-
-/** The boards the player is likely to ask for next. */
+/** The boards the player is likely to ask for next, for as long as this stands. */
 @Composable
 private fun MakeAhead(maker: Maker, keys: List<String>) {
-    LaunchedEffect(maker, keys) { for (key in keys) maker.make(key) }
+    DisposableEffect(maker, keys) {
+        maker.ahead(keys)
+        onDispose { maker.ahead(emptyList()) }
+    }
 }
 
 /**

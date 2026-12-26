@@ -233,16 +233,20 @@ class Show {
     if (this.ahead && this.ahead.key === key) return this.build(Infinity);
     return this.specOf(key);
   }
-  /* makes the board that Next will open, a little in each frame */
-  foresee() {
-    const key = this.after(this.key);
-    if (key[0] === 'p') return;
+  /* opening the board with this key makes nothing */
+  ready(key) {
+    return key[0] === 'p' || key === this.key || !!(this.ahead && this.ahead.key === key && this.ahead.spec);
+  }
+  /* works for so many ms on a board that will be opened, the one of Next or one the player asked for. True when it is there. Only one is
+     made at a time: another key drops the one before */
+  foresee(key = this.after(this.key), ms = AHEAD) {
+    if (this.ready(key)) return true;
     if (!this.ahead || this.ahead.key !== key) {
       const a = { key, end: 0, spec: null };
       a.work = this.def.making(key[0], +key.slice(1), () => performance.now() < a.end);
       this.ahead = a;
     }
-    this.build(AHEAD);
+    return !!this.build(ms);
   }
   /* goes on with it for so many ms, and returns it when it is there */
   build(ms) {
@@ -311,6 +315,7 @@ class Show {
       /* looking at a finished picture again is not a sitting with a board. It was counted when it was finished */
       if (!this.over) Log.open(this.id, key, asked);
       else if (!this.done[key]) this.record();
+      if (key[0] === 'b') Store.set(this.def.saves + '.bonus', Math.max(this.opened, +key.slice(1)));
       this.save();
     }
   }
@@ -327,14 +332,35 @@ class Show {
     const next = this.def.path.find((e) => !this.done[e.key]);
     return next ? next.key : 'e' + (Store.get(this.def.saves + '.far', 0) + 1);
   }
+  /* the highest bonus board that was ever opened */
+  get opened() {
+    return Store.get(this.def.saves + '.bonus', 0);
+  }
   /* the path as the boards sheet shows it. A tile says how far along its shore a board stands. The names only say what a shore is about,
-     until the owner chooses others. Kotlin has the same names in Session.kt */
+     until the owner chooses others. open: the player has come this far, to the board after the furthest finished one or by opening one
+     there. The others show their name until they are asked for more. Kotlin has the same in Album.kt */
   get shores() {
-    const path = this.def.path;
+    const path = this.def.path,
+      far = path.reduce((a, e, i) => (this.done[e.key] ? Math.min(i + 1, path.length - 1) : a), 0),
+      here = Math.max(far, this.place(this.key));
     return [...new Set(path.map((e) => e.shore))].map((n) => {
       const name = ['Open water', 'Moss', 'Spires', 'Quartz', 'The ring'][n - 1] || `Shore ${n}`;
-      return { name, tiles: path.filter((e) => e.shore === n).map((e, i) => ({ key: e.key, label: String(i + 1), say: `${name}, ${i + 1}` })) };
+      return {
+        name,
+        open: path.findIndex((e) => e.shore === n) <= here,
+        tiles: path.filter((e) => e.shore === n).map((e, i) => ({ key: e.key, label: String(i + 1), say: `${name}, ${i + 1}` })),
+      };
     });
+  }
+  /* what a screen reader adds to the name of a finished board. How many places there are is only said of the path, where it is known without
+     making the board */
+  found(key) {
+    const d = this.done[key];
+    if (!d) return '';
+    const n = Math.max(1, (d.ways || []).length),
+      all = this.place(key) < 0 ? 0 : this.def.path[this.place(key)].board.ends;
+    if (!all) return `, finished, ${n} resting place${n > 1 ? 's' : ''} found`;
+    return n >= all ? ', finished, every resting place found' : `, finished, ${n} of ${all} resting places found`;
   }
   /* over is only a note for whoever reads the storage: start() works it out again. A made board is saved whole, so that opening the game
      never has to make it */

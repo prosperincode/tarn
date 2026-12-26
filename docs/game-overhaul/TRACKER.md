@@ -5,10 +5,10 @@
 | | |
 |---|---|
 | **Overall status** | IMPLEMENTING |
-| **Last changed** | 26 December 2026, end of the tenth session |
-| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, in commit `94833c6`. 008, in commit `7ff739d`. The play log mended, 009 closed, 010 and 011: in the commit "Complete the path with fifty boards". The trial of 012: in commit `f5d55a1`. 012: in commit `7b706c6`. 018: in the commit "Fill wide windows with the lake" |
-| **Next task** | 013, Album and path sheet |
-| **Waiting for the owner** | Nothing that holds up 013. Q-05, Q-08 and Q-13 can be answered at any time. See `QUESTIONS.md` |
+| **Last changed** | 26 December 2026, end of the eleventh session |
+| **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, in commit `94833c6`. 008, in commit `7ff739d`. The play log mended, 009 closed, 010 and 011: in the commit "Complete the path with fifty boards". The trial of 012: in commit `f5d55a1`. 012: in commit `7b706c6`. 018: in commit `39b1fda`. 013: in the commit "Keep every finished board and every day" |
+| **Next task** | 014, Places found |
+| **Waiting for the owner** | Nothing that holds up 014. Q-05, Q-08 and Q-13 can be answered at any time. See `QUESTIONS.md` |
 
 ## Tasks
 
@@ -26,7 +26,7 @@
 | [010](implementation/010-shores-two-and-three.md) | Shores two and three | 008 | COMPLETE | session of 25 December 2026, eighth | All 8 | Web 10,513, Kotlin 80; all twenty played in the web game, first and last of each shore on an emulator (API 35) | VERIFIED: a fresh reviewer found no "must" and two "should", both settled | | None |
 | [011](implementation/011-shores-four-and-five.md) | Shores four and five | 010 | COMPLETE | session of 25 December 2026, eighth | All 7 | Web 11,362, Kotlin 80; all twenty played in the web game, first and last of each shore on an emulator (API 35) | VERIFIED: a fresh reviewer found no "must" and two "should", both settled | | None |
 | [012](implementation/012-each-shore-its-own-place.md) | Each shore its own place | 011 | COMPLETE | session of 25 December 2026, ninth | All 8 | Web 12,012, Kotlin 82; shore 1 the same value for value; contrast of every mark on all 40 boards; browser and emulator (API 35). "No late frame" could not be shown on an emulator: in 019 | VERIFIED: no "must", two "should", both mended | | None |
-| [013](implementation/013-album-and-path-sheet.md) | Album and path sheet | 001, 003, 008 | READY | none | none | none | none | | See the order below |
+| [013](implementation/013-album-and-path-sheet.md) | Album and path sheet | 001, 003, 008 | COMPLETE | session of 26 December 2026, eleventh | All 8 | Web 14,912, Kotlin 100; browser and emulators, phone (API 35) and tablet (API 36), 320 dp with text at twice the size, late frames in EVIDENCE | VERIFIED, fresh reviewer | | None |
 | [014](implementation/014-places-found.md) | Places found | 006, 008 | READY | none | none | none | none | | See the order below |
 | [015](implementation/015-touch-feedback.md) | Touch feedback | 004 | READY | none | none | none | none | | See the order below; Q-10 to complete |
 | [016](implementation/016-sound-by-ear.md) | Sound by ear | 004 | READY | none | none | none | none | | See the order below; Q-04 between its parts |
@@ -37,7 +37,7 @@
 | [021](implementation/021-release-build.md) | Release build | 001 to 020, 022 | BLOCKED | none | none | none | none | Q-08 | Owner answers Q-08 and has tested the app |
 | [022](implementation/022-shore-chords.md) | Shore chords | 012, 016 | NOT_STARTED | none | none | none | none | | Wait for 016 |
 
-**Suggested order** when several are ready: 013, 014, 015, 016, 017. Then 022, 019, 020. Then the owner tests the whole app, and 021 makes it ready for the Play Store.
+**Suggested order** when several are ready: 014, 015, 016, 017. Then 022, 019, 020. Then the owner tests the whole app, and 021 makes it ready for the Play Store.
 
 ## What each status means
 
@@ -63,8 +63,8 @@
 
 | | Before the overhaul | Now |
 |---|---|---|
-| `node tests/run.js` | 1,253 checks pass | 13,805 pass, 1 to 3 min |
-| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 87 pass |
+| `node tests/run.js` | 1,253 checks pass | 14,912 pass, 1 to 5 min |
+| `:shared:jvmTest` | 37 tests pass, 1 min 32 s | 100 pass |
 | Path boards | 16, one a mirror of another | 50, all new |
 | New boards that begin with a taller pile | 0 of 16 | 43 of 50 |
 | Moves of the stored answers that go further than one place | 37% | 61% on the fifty |
@@ -108,6 +108,8 @@
 | 2026-12-25 | 012 | READY to BLOCKED | Steps 1 and 2 are done: a trial of five shores in the web game behind `LOOK.shore = 'five'`, and one page of pictures. It waits for Q-03 |
 | 2026-12-25 | 012 | BLOCKED to COMPLETE | The owner answered Q-03 with A, five shores. Hills, light, the change between them and the finished pictures, on the web and in the app. Not checked: any real phone, so also not "no late frame at the change of shore" |
 | 2026-12-26 | 018 | READY to COMPLETE | The lake fills any window, on the web and in the app, and the board stands in a box of at most 520 in the middle. The app is marked as a game. A soft shade lies behind the end line, on phones too: the only thing that changed there. Not checked: any real tablet, folding phone or phone, Android 17, a mouse in the app, browsers other than Chromium |
+| 2026-12-26 | 013 | READY to COMPLETE | Every finished board can be found again and every day from 1 January 2026 to today can be played, on the web and in the app: a month to walk back through, all endless and all bonus boards, and shores that fold beyond the furthest one reached. Not checked: any real phone, TalkBack's voice, browsers other than Chromium, the iPhone part (not even compiled) |
+| 2026-12-26 | 020 | Still BLOCKED | 013 was the last task it waited for. Now only the answer to Q-05 is missing |
 
 ## The first shore, played
 
@@ -190,13 +192,16 @@ By the same AI, in the same way. Nobody has felt them yet.
 | `BoardPicture.kt`, the plain board | No test covers it. It also measures each number the first time it is shown, now up to four in one frame. Only on phones that cannot draw the lake | 019, or whoever changes it next |
 | A pile picked while a new board is still rising | Its rings, and now the sums, show at piles that are still under water. The rings always did. Nothing goes wrong | Nobody yet. A matter of taste |
 | `LakeSurface.android.kt`, `resolution()` | When frames are late and the lake lowers its sharpness, one frame shows it too large and out of place. Seen in a film of the emulator, not looked for on a phone. It was so before 003, and it breaks "nothing flashes" | 019, sooner if a phone shows it |
-| `TarnApp.kt`, class `Maker` | No test covers the waiting: two who wait for the same board, a wait that is left, a late board. Read by a reviewer, no fault found | 013, which works on the sheet |
-| The web, a tile not made ahead | Making its board holds the page up, up to 1 s in a slow browser. The app does not | 013, if the web version matters by then |
+| `TarnApp.kt`, class `Maker` | No test covers the waiting | Done in 013: it is in `shared/` now, and `AlbumTest` covers it |
+| The web, a tile not made ahead | Making its board held the page up | Done in 013: 12 ms a frame |
+| The web, the first small or large picture of a visit | It sets up a lake for pictures, which holds the page up once, up to 1 s in the browser here. It was so before 013 | Nobody, unless the web version matters |
+| The boards sheet, a board in the middle of play | Opening another board from the sheet drops the moves made on the open one, because one open board is saved. A tap on the tile of the open board begins it anew. It was so before 013. "No lost progress" in `CLAUDE.md` speaks against it | The owner decides whether it matters. See the end of the session log of 013 |
+| A month at 320 dp | A day is 42 wide and 50 high, under 48, because seven columns do not fit. From 360 dp on it is 48 or more | Nobody |
 | Endless and daily boards with spires | On 38 of 40 the stored answer never meets a spire. In random games one closes a move in about half | Done for the path in 010: on every board of the third shore a spire closes a move on the way of the stored answer. Made boards are as they were |
 | Made boards, and "always building the tallest pile fails" in `GAME_SPEC.md` | The maker tries six games. With lucky ties 78 of the 103 stored boards can be finished that way, with a chance of 19% at most (`b5`, `b8`) and mostly under 5%. The rule was meant to stop a habit from winning, and it does | Whoever changes the maker next. Until then the sentence means "in six games" |
 | Spires on small boards | They seldom matter. With 7 stones and a tall pile standing, only two boards were found on which two spires each change 10% of positions. One spire that changes 30% was found on one board each of 6 and 7 stones, and on 10 in 2,341 seeds of 8 stones. See R16 | Settled in 010: the first spire board has 8 stones and 34%. See R17 |
 | A ring together with moss | It decides nothing, because the last pile always stands on the moss. The old boards 14 and 16 also have a ring that decides nothing | Settled in 011: the last board has no moss. The daily and endless boards never have both |
-| `shell.js` and `Sheet.kt` | No test loads either. The list of the path is tested, what is drawn from it is not | 013, which works on both |
+| `shell.js` and `Sheet.kt` | No test loads either. Since 013 everything they show comes from `album.js` and `Album.kt`, which are tested. How it is drawn, focus and the way back were only looked at | Nobody yet |
 | The web, site data cleared while the game is open | The game writes its board, its moves and its log down again as the page closes, so nothing is cleared. A second tab with Tarn does the same when it closes | Nobody yet |
 | The web, a page that comes back out of the browser's memory | It is loaded anew, so it needs its server at that moment. Chrome keeps such pages in memory even with `no-store` | Whoever puts the web game on a server |
 | Path boards on the first shore, 2 and 9 | Board 2 gives no choice, and the big moment of board 9 comes first. Both do what the task asks | The owner, when playing 2 and 9 |

@@ -100,11 +100,17 @@ A **move** is `[cell, direction]`. Directions: 0 right, 1 down, 2 left, 3 up.
 
 ## The boards sheet
 
-Today's board, the path, endless boards, two lights (colour sets) and a bonus board. Finished boards show their picture, so the sheet is also the album. Nothing is locked: any path board can be opened at any time. The path stands under the name of each shore: Open water, Moss, Spires, Quartz and The ring. The names say what a shore is about and nothing more; the owner may choose others. A tile says how far along its shore the board stands.
+Today's board and the days before it, the path, endless boards, two lights (colour sets) and bonus boards. Finished boards show their picture, so the sheet is also the album, and every finished board can be found again. Nothing is locked, and nothing says or marks what is missing: no count, no streak, no mark on a day that was not played.
 
-The daily uses the phone's own date. The sheet says "The same board for everyone. A day you miss is only a day you missed."
+- **Tiles** stand five in a row at every width. Of the days, the endless and the bonus boards the sheet shows two rows, the newest first. Behind a wide button lies the rest: "All days" always, "All endless boards" and "All bonus boards" only when there are more than two rows.
+- **The path** stands under the name of each shore: Open water, Moss, Spires, Quartz and The ring. The names say what a shore is about and nothing more; the owner may choose others. A tile says how far along its shore the board stands. The shores are open up to the one with the board after the furthest finished one, or with the open board if that is further. A later shore shows only its name. A tap opens it, another one folds it up again, and it is forgotten when the sheet closes. So a new player sees one open shore and four names.
+- **All days** opens a month: the month of the open board if that is a daily, else this one. Seven columns, each day under its weekday, and the week begins as the phone says. A finished day has its picture, any other is a plain number, and a day still to come is not there. Two arrows go a month back or on. The first month is January 2026, or that of the first finished day if it is earlier; at either end the arrow is gone. The page is always six weeks high, so the arrows stay where they are.
+- **Back**, by key, gesture or the button at the bottom, is one step: from a month or a list to the sheet, which stands where it was left, and from there to the game. A tap beside the sheet goes to the game at once.
+- **A screen reader** hears the shore, the place and the state: "Moss, 3, finished, 2 of 3 resting places found". For a made board it is only how many were found, because how many there are is known when the board is made.
 
-In the app, a board that is not there yet is made while the sheet stays: its tile is a little dimmed and a second tap on any tile changes nothing. "Next" waits in the same way. Going elsewhere ends the wait. Today's board, the next endless and the next bonus board are made as soon as the sheet opens, and the board after this one as soon as the finished picture stands. On the web the next board is made in the same moment, 4 ms a frame; opening any other tile there makes it on the spot and can hold the page up for a moment.
+The daily uses the phone's own date. The sheet says "The same board for everyone. A day you miss is only a day you missed." A day that was finished while the phone's clock was wrong, and lies after today, is not shown until its day comes. It is not lost.
+
+In the app, a board that is not there yet is made while the sheet stays: its tile is a little dimmed and a second tap on any tile changes nothing. "Next" waits in the same way. Going elsewhere ends the wait. Today's board, the next endless and the next bonus board are made as soon as the sheet opens, and the board after this one as soon as the finished picture stands. On the web the next board is made in the same moment, 4 ms a frame, and a board that was asked for from the sheet 12 ms a frame, while its tile waits in the same way.
 
 Buttons marked **AD** are placeholders and give the reward at once.
 

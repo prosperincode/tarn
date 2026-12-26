@@ -28,6 +28,23 @@ internal actual fun dayLabel(day: Int): String {
     return NSDateFormatter().apply { setLocalizedDateFormatFromTemplate("dMMM") }.stringFromDate(date)
 }
 
+internal actual fun monthLabel(month: Int): String {
+    val parts = NSDateComponents().apply {
+        year = (month / 100).toLong()
+        this.month = (month % 100).toLong()
+        day = 1
+    }
+    val date = calendar.dateFromComponents(parts) ?: return "${month % 100}"
+    return NSDateFormatter().apply { setLocalizedDateFormatFromTemplate("yMMMM") }.stringFromDate(date)
+}
+
+/* here the days are counted from Sunday, which is 1 */
+internal actual fun week(): Week {
+    val first = NSCalendar.currentCalendar.firstWeekday.toInt()
+    val letters = NSDateFormatter().veryShortStandaloneWeekdaySymbols
+    return Week((first + 5) % 7 + 1, List(7) { letters[(first - 1 + it) % 7].toString() })
+}
+
 /* an iPhone has no back button */
 @Composable
 internal actual fun OnBack(enabled: Boolean, act: () -> Unit) = Unit

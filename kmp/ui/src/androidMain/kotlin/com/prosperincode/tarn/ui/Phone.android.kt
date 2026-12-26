@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import java.time.DateTimeException
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.time.temporal.WeekFields
 import java.util.Locale
 
 internal actual fun today(): Int = LocalDate.now().run { year * 10000 + monthValue * 100 + dayOfMonth }
@@ -16,6 +18,17 @@ internal actual fun dayLabel(day: Int): String = try {
 } catch (e: DateTimeException) {
     /* a damaged save */
     "${day % 100}"
+}
+
+internal actual fun monthLabel(month: Int): String {
+    val here = Locale.getDefault()
+    return LocalDate.of(month / 100, month % 100, 1).format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(here, "yMMMM"), here))
+}
+
+internal actual fun week(): Week {
+    val here = Locale.getDefault()
+    val first = WeekFields.of(here).firstDayOfWeek
+    return Week(first.value, List(7) { first.plus(it.toLong()).getDisplayName(TextStyle.NARROW, here) })
 }
 
 @Composable
