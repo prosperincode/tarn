@@ -118,7 +118,7 @@ Measured on a Galaxy Note 10 Lite (see `EVIDENCE.md`). The script part of a fram
 
 ## Sound and vibration
 
-| Event | Sound | Buzz (ms) |
+| Event | Sound | Buzz in the web game (ms) |
 |---|---|---|
 | Press a pile | stone, pitch from its height, very quiet | 5 |
 | Aim at a legal landing | pure 659 Hz tick | 4 |
@@ -134,3 +134,25 @@ Under everything is a very quiet drone during play, and a slightly fuller one in
 - `sounds/` has 54 files covering every pitch and length the first sixteen boards used. Newer boards use the same lengths, and now and then a pitch between two files. All are at the same peak level; `playAtGain` in `sounds.json` is the level to play each one at. The reverb is already in them.
 - For a pitch that has no file, play the nearest one a little faster or slower.
 - I have checked these files by measurement, not by ear. Listen before you commit to them.
+
+### Touches in the Android app
+
+A phone's motor can do better than a buzz of so many milliseconds, so the app asks for touches by name, always in the same call as the sound. A skip can be felt too: the skips are what is being counted. `Touch.kt` is the only copy of this table. **Nobody has felt any of it yet**: the strengths are first values.
+
+| Touch | When | Fine touches | Android's ready-made ones | Landings only (ms) |
+|---|---|---|---|---|
+| AIM | The aim changes to a place it can land | low tick 0.3 | tick | – |
+| PICK_UP | A pile is pressed | low tick 0.4 | tick | – |
+| SKIP_1, SKIP_2, SKIP_3 | Each skip but the last. SKIP_3 for the third and all later ones | tick 0.35, 0.5, 0.7 | tick | – |
+| UNDO | One move is taken back | tick 0.5 | tick | – |
+| LAND_SOFT | A landing makes 2 or 3 stones | thud 0.4 | click | 14 |
+| LAND | 4 to 6 | thud 0.6 | click | 18 |
+| LAND_DEEP | 7 or more | thud 0.85 | heavy click | 24 |
+| RELEASE | The sun lifts | thud 0.5, 90 ms of rest, thud 0.8 | heavy click | – |
+
+- **Which column a phone gets** is settled once, when the app starts. Fine touches (Android's primitives) need Android 12 and a motor that can do the low tick, the tick and the thud: a touch with one it cannot do would not be felt at all. Otherwise the ready-made ones, from Android 10 on, unless the motor says it cannot do the tick or the click. Otherwise landings only.
+- **Two touches less than 50 ms apart** feel like a blur, so only the stronger is felt. The table has the weakest first.
+- **Skips and landings have three strengths each**, every one about 1.4 times the one before. Android's advice: less, or more than three, cannot be told apart.
+- **Among the fine touches only a skip and an undo are a plain tick.** The aim often comes one beat before the first skip, and as a tick it would be counted with them. The ready-made effects have only one light one, so there the pick-up, the aim and the skips feel the same.
+- **The only switch is the phone's own** setting for touch vibration. The game's sound button does not change it.
+- **In a debug build** a long press on Tarn's icon offers "Touches", a page that plays each one by name.

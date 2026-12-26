@@ -14,6 +14,7 @@ import com.prosperincode.tarn.rules.Outlook
 import com.prosperincode.tarn.rules.board
 import com.prosperincode.tarn.sound.Note
 import com.prosperincode.tarn.sound.Senses
+import com.prosperincode.tarn.sound.Touch
 import kotlinx.serialization.json.*
 import java.io.File
 import kotlin.math.abs
@@ -45,7 +46,7 @@ class MotionTest {
     @Test
     fun everythingMovesAsInTheWebGame() {
         val heard = replay(file) { drawn.list("runs")[it].jsonObject }
-        assertEquals(setOf("stone", "drop", "pure", "click", "refuse", "drone", "hush", "buzz", "deep", "chord"), heard, "the recording has every sound of play")
+        assertEquals(setOf("stone", "drop", "pure", "click", "refuse", "drone", "hush", "deep", "chord") + Touch.entries.filter { it !in SKIPS }.map { it.name }, heard, "the recording has every sound of play")
     }
 
     @Test
@@ -101,6 +102,7 @@ class MotionTest {
             val sketches = sketched(nth).list("pictures").map { it.jsonObject }.associateBy { it.num("f").toInt() }
             val painter = LakePainter(stage, Light.valueOf(run.getValue("light").jsonPrimitive.content.uppercase()))
             val picture = LakeFrame()
+            val skips = ArrayList<List<Any>>()
             var e = 0
             for (f in 0 until run.num("end").toInt()) {
                 ear.frame = f
@@ -122,7 +124,10 @@ class MotionTest {
                     }
                 }
                 while (answers.isNotEmpty() && answers.first().first <= f) answers.removeFirst().second()
+                val before = stage.flights.associateWith { it.skip }
                 stage.tick(rate(f))
+                /* one that has landed is no longer among the flights */
+                for (x in stage.flights) if (!x.home && x.skip > before.getValue(x)) skips += listOf(f, SKIPS[minOf(x.skip, SKIPS.size) - 1])
                 sketches[f]?.let {
                     /* the beads of water fly at random, so they cannot be compared */
                     stage.beads.clear()
@@ -135,7 +140,8 @@ class MotionTest {
             }
             assertEquals(events.size, e)
 
-            val sounds = run.list("sounds").map { it.jsonArray }
+            assertEquals<List<Any>>(skips, ear.skips, "$key skips are felt as they fly")
+            val sounds = run.list("sounds").map { it.jsonArray }.map { if (it[1].jsonPrimitive.content == "buzz") JsonArray(listOf(it[0], JsonPrimitive(felt(it.drop(2)).name))) else it }
             sounds.zip(ear.heard).forEachIndexed { i, (a, b) -> assertEquals(a[0].jsonPrimitive.int, b[0], "$key sound $i ${b[1]} in its frame"); same("$key sound $i", a.drop(1), b.drop(1)) }
             assertEquals(sounds.size, ear.heard.size, "$key sounds")
             ear.heard.forEach { heard.merge(it[1].toString(), 1, Int::plus) }
@@ -149,12 +155,32 @@ class MotionTest {
     private class Ear : Senses {
         var frame = 0
         val heard = ArrayList<List<Any>>()
+
+        /** The web game does not vibrate for a skip, so these are not in its recording. */
+        val skips = ArrayList<List<Any>>()
         private fun add(vararg what: Any) = heard.add(listOf(frame, *what)).let { }
         override fun play(note: Note, wait: Float) = add(note.timbre.name.lowercase(), note.pitch, note.level, note.seconds, wait)
         override fun drone(note: Note?) = if (note == null) add("hush", 0.5) else add("drone", note.pitch, note.level)
-        override fun buzz(ms: Int) = add("buzz", ms)
-        override fun buzz(on: Int, off: Int, again: Int) = add("buzz", on, off, again)
+        override fun touch(touch: Touch) {
+            if (touch !in SKIPS) return add(touch.name)
+            skips += listOf(frame, touch)
+            /* a skip sounds like a drop or a stone for 0.55 s, and nothing comes between that and its touch */
+            val (at, timbre, _, _, seconds) = heard.last()
+            assertTrue(at == frame && timbre in setOf("drop", "stone") && seconds == 0.55f, "$touch without its sound, after ${heard.last()}")
+        }
         override fun sound(on: Boolean) = Unit
+    }
+
+    /** What the app lets be felt where the web game vibrates for [ms] milliseconds. */
+    private fun felt(ms: List<JsonElement>): Touch = when (val v = ms.map { it.jsonPrimitive.int }) {
+        listOf(4) -> Touch.AIM
+        listOf(5) -> Touch.PICK_UP
+        listOf(6) -> Touch.UNDO
+        listOf(12), listOf(14) -> Touch.LAND_SOFT
+        listOf(16), listOf(18), listOf(20) -> Touch.LAND
+        listOf(22), listOf(24) -> Touch.LAND_DEEP
+        listOf(12, 60, 18) -> Touch.RELEASE
+        else -> error("a new vibration: $v")
     }
 
     private fun same(at: String, want: List<JsonElement>, got: List<Any>) {
@@ -302,5 +328,9 @@ class MotionTest {
             near("pile dp", v[6], p.lift, 0.02f) { "$at lift" }
         }
         want.list("water").forEachIndexed { i, a -> near("water", a.jsonPrimitive.float, stage.water.height[57 + i * 397], 0.002f) { at } }
+    }
+
+    private companion object {
+        val SKIPS = listOf(Touch.SKIP_1, Touch.SKIP_2, Touch.SKIP_3)
     }
 }

@@ -58,8 +58,7 @@ class MixerTest {
         val notes = LinkedHashSet<Note>()
         override fun play(note: Note, wait: Float) = notes.add(note).let { }
         override fun drone(note: Note?) = note?.let { notes.add(it) }.let { }
-        override fun buzz(ms: Int) = Unit
-        override fun buzz(on: Int, off: Int, again: Int) = Unit
+        override fun touch(touch: Touch) = Unit
         override fun sound(on: Boolean) = Unit
     }
 
@@ -175,8 +174,7 @@ class MixerTest {
         val score = Score(object : Senses {
             override fun play(note: Note, wait: Float) = m.play(note, wait)
             override fun drone(note: Note?) { m.drone = note?.file ?: Mixer.NONE }
-            override fun buzz(ms: Int) = Unit
-            override fun buzz(on: Int, off: Int, again: Int) = Unit
+            override fun touch(touch: Touch) = Unit
             override fun sound(on: Boolean) = Unit
         })
         score.board()

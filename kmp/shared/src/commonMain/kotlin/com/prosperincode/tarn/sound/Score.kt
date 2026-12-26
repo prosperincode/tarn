@@ -5,8 +5,9 @@ import kotlin.math.min
 import kotlin.math.pow
 
 /**
- * What is heard and felt for each thing that happens. Pitches, levels, lengths and vibrations come from view.js and kit.js, and
- * data/motion.json holds this class to them. Every note is made here, before play starts.
+ * What is heard and felt for each thing that happens. Pitches, levels and lengths come from view.js and kit.js, and
+ * data/motion.json holds this class to them. The web game vibrates for so many milliseconds where this class asks for a [Touch],
+ * and not at all for a skip. Every note is made here, before play starts.
  */
 class Score(private val to: Senses) {
     private val press = List(13) { Note(Timbre.STONE, pitch(it, 147.0), 0.045f, 0.25f) }
@@ -32,7 +33,7 @@ class Score(private val to: Senses) {
     /** A pile of [stones] is under the thumb. */
     fun press(stones: Int) {
         to.play(press[tall(stones)])
-        to.buzz(5)
+        to.touch(Touch.PICK_UP)
     }
 
     /** Open water is touched. */
@@ -41,11 +42,14 @@ class Score(private val to: Senses) {
     /** The thumb points somewhere the pile can land. */
     fun aim() {
         to.play(ready)
-        to.buzz(4)
+        to.touch(Touch.AIM)
     }
 
     /** A pile that goes [places] comes off the water, or off another pile, for the [nth] time. The pitch rises with every skip. */
-    fun skip(places: Int, nth: Int, pile: Boolean) = to.play((if (pile) offPile else offWater)[min(places - nth - 1, TALLEST - 1)])
+    fun skip(places: Int, nth: Int, pile: Boolean) {
+        to.play((if (pile) offPile else offWater)[min(places - nth - 1, TALLEST - 1)])
+        to.touch(if (nth == 1) Touch.SKIP_1 else if (nth == 2) Touch.SKIP_2 else Touch.SKIP_3)
+    }
 
     /** A landing made a pile of [stones]. The taller, the lower. */
     fun land(stones: Int) {
@@ -53,7 +57,7 @@ class Score(private val to: Senses) {
         to.play(landing[k])
         to.play(click[min(stones, TALLEST - 1)])
         if (stones > 3) to.play(low[k])
-        to.buzz(8 + min(16, stones * 2))
+        to.touch(if (stones < 4) Touch.LAND_SOFT else if (stones < 7) Touch.LAND else Touch.LAND_DEEP)
     }
 
     fun refuse() = to.play(refused)
@@ -61,7 +65,7 @@ class Score(private val to: Senses) {
     /** A move is taken back. A rewind gets softer with every one [before] it, down to half. */
     fun undo(before: Int = 0) {
         to.play(back[min(before, back.lastIndex)])
-        to.buzz(6)
+        to.touch(Touch.UNDO)
     }
 
     /** The finished cairn holds still. */
@@ -76,7 +80,7 @@ class Score(private val to: Senses) {
         to.drone(fuller)
         landings.forEachIndexed { i, n -> to.play(replay[n], 0.25f + i * 0.17f) }
         chord.forEachIndexed { i, n -> to.play(n, 0.5f + landings.size * 0.17f + i * 0.09f) }
-        to.buzz(12, 60, 18)
+        to.touch(Touch.RELEASE)
     }
 
     companion object {

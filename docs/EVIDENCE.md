@@ -194,3 +194,14 @@ All 13 boards of the path with more than one resting place, with every pile's pl
 - **The flat web version:** the inside of a mark was 1.00 to 1.65 to 1 against the same water without it by the moon, so on some water only its edge was left. The stone is stronger there now, and stills show it. Not measured again at the final strength.
 - **On the emulator (API 35):** the lake in both lights, and the plain board, which a build made for it had to force. One mark after the first finish and "Again", two after the second, none on the finished picture.
 - **A reader who was told nothing** saw stills of boards with marks, in colour and in grey, 320 wide, and did not take a mark for a pile, a ring, a number or a place to land. That was an AI, not a person.
+
+### Touches in the app, 26 December 2026
+
+**Nobody has felt them.** An emulator cannot shake, but Android writes down what it is asked for (`dumpsys vibrator_manager`). All of this on an emulator of its own, Android 15, whose motor says it can do every primitive.
+
+- **Board 3 of the path, played with real drags** (moves of 1, 2, 3 and 4 places, one undo, the release): exactly the touches of the table, each once. In the move of 4 places: tick 0.35, 0.5, 0.7 and thud 0.6, 156 to 213 ms after one another (a skip is 185). The release: thud 0.5, then thud 0.8 after 90 ms.
+- **The other two ways, each in a build that forced it:** the ready-made one asks for tick, click and heavy click, and all were played. The old one asks for 14, 18 and 24 ms at landings and for nothing else.
+- **With touch vibration off in the phone's settings** the same game asked 25 times, and Android ignored all 25 ("ignored_for_settings").
+- **Android 8 (API 26):** the app starts, a whole board and the page of touches work, without a crash. That image has no motor, so the way for old phones has never run on a phone that is old.
+- **The page with the touches** is in the debug build. The `speed` build has neither its class, nor its words, nor the entry in the icon's menu, and its touches are the same.
+- **Late frames could not be settled on the emulator.** `speed` build, board 1 solved three times, two runs each: more than 25 ms in 376 of 978 and 257 of 1,285 frames with touches, 202 of 1,190 and 207 of 1,214 without. The runs of one build differ as much as the two builds. On the game's own thread a touch is one message left for another thread, as before. For task 019, on a phone.

@@ -2,6 +2,18 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 26 December 2026, thirteenth session: 015, a small language of touches
+
+- **Did:** all eight steps, in the app only. Ten touches with names, in `Touch.kt`: how each is made in three ways, which way a phone gets, and the 50 ms rule. `Score` asks for one in the same call as the sound, `Motor` makes all effects when the app starts. A page in debug builds plays each one: long press on Tarn's icon, "Touches". **Nobody has felt any of it,** so the task is IMPLEMENTED and not COMPLETE.
+- **Differs from the task, each in `DECISIONS.md`:** the aim is a low tick; API 30 gets the ready-made effects; a missing heavy click does not cost a phone its skips; landings on old phones are 14, 18 and 24 ms; 017 comes before 016.
+- **Checks:** before: 15,020 and 104. After: web 15,020 pass, `:shared:jvmTest` 110 pass, 0 failed. New: `TouchTest` (6 tests); `MotionTest` holds the touches to the web's milliseconds and the skips to the flights. No file in `data/` or `game/` changed.
+- **Seen on emulators of its own:** API 35: a whole board with an undo and the release, and what Android was asked for; the other two ways in builds that forced them; with the phone's switch off all 25 requests ignored; the page opened from the icon. API 26: a whole board and the page, no crash, but that image has no motor. The `speed` build has the touches and not the page.
+- **Review:** a fresh reader, one Must (a sentence), one Should (the aim could be counted as a skip), both mended. In `reviews/phase-reviews.md`.
+- **Not checked:** how anything feels; any real phone; Android 9 to 14 and 16; late frames, which the emulator could not settle; the pulse on an old phone; the iPhone part, not compiled.
+- **Good to know:** `adb shell dumpsys vibrator_manager` lists the last vibrations with their strengths and times. It keeps about twenty and does not print them in order: sort by time. An emulator for API 26 was made in a temporary folder with `ANDROID_AVD_HOME`, so none was added to the owner's. The tests were run in parts at the same time by a script outside the project: each file of `tests/` in a process of its own, 41 to 118 s instead of up to 5 min, the same 15,020 checks; and Gradle with six test processes.
+- **Left on the machine:** nothing running, apart from Gradle's own daemon.
+- **Next:** 017.
+
 ## 26 December 2026, twelfth session: 014, marks where the cairn has rested
 
 - **Did:** steps 1 to 4 and 6, on the web and in the app. When a board that was finished before is played again, a small flat stone just under the water lies at each place where its cairn has rested. Taken once, when the board opens. Not on boards with one resting place, not on the finished picture, not in films.

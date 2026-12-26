@@ -11,6 +11,7 @@ import com.prosperincode.tarn.rules.Sim
 import com.prosperincode.tarn.sound.Note
 import com.prosperincode.tarn.sound.Senses
 import com.prosperincode.tarn.sound.Silence
+import com.prosperincode.tarn.sound.Touch
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -298,7 +299,7 @@ class PlayTest {
             }
             assertEquals(0 to 8, t.session.moves.size to at.size)
             at.forEachIndexed { i, s -> assertTrue(s - (0.35f + 0.22f * i) in -1e-4f..dt + 1e-4f, "move $i came at $s, frames of $dt") }
-            assertEquals(8 to 8, ear.heard.count { it == "STONE" } to ear.heard.count { it == "buzz" })
+            assertEquals(8 to 8, ear.heard.count { it == "STONE" } to ear.heard.count { it == "UNDO" })
         }
         val t = played(8)
         t.undoDown()
@@ -615,8 +616,7 @@ class PlayTest {
         val heard = ArrayList<String>()
         override fun play(note: Note, wait: Float) { heard += note.timbre.name }
         override fun drone(note: Note?) { heard += "drone" }
-        override fun buzz(ms: Int) { heard += "buzz" }
-        override fun buzz(on: Int, off: Int, again: Int) { heard += "buzz" }
+        override fun touch(touch: Touch) { heard += touch.name }
         override fun sound(on: Boolean) = Unit
     }
 

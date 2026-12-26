@@ -506,3 +506,19 @@ Of the 24 faults the tests caught 18, and one made them run for ever. The five o
 After the tests were added to, seven faults were put in, the four the reviewer had missed a test for among them: all caught.
 
 **Not looked at by the reviewer:** Kotlin while it runs, an emulator, the whole of `tests/run.js`, the lake in grey, the release.
+
+## 015, 26 December 2026
+
+**By:** a fresh reviewer, read only, who put 11 faults into a copy and read Android's own sources.
+
+**Verdict:** CHANGES_REQUESTED for one sentence, and VERIFIED once that and the "should" are mended, without a new review. No fault in the running code. The mended parts were looked at by the author only.
+
+| Finding | Grade | Settled |
+|---|---|---|
+| `LOOK_MOTION_SOUND.md` said that no knock has more than three strengths. The tick had four, with the aim | Must | Mended, with the next one |
+| The aim was a tick of 0.3, comes about one beat before the first skip (0.35), and would be counted with the skips | Should | Mended: a low tick. Where a phone has only the ready-made effects both are still the same; Q-10 a asks about it in real play |
+| No test held the ready-made effects, the lengths of the pulses or the kind of the aim (three faults missed) | Could | Mended: `aSkipFeelsLikeNothingElseInItsMove`. The three faults were put in again, one at a time: all caught |
+| While the desk is busy, as when the sounds are read at the start, touches come late and close together | Could | Left, older than this task. In the tracker, "Noticed" |
+| `PORTING.md` claimed the phone's switch for every version, seen only on Android 15 | Could | Mended: it says so |
+
+**Not looked at by the reviewer:** any phone or emulator, how anything feels, late frames, the debug page on a screen, the full test suites.

@@ -13,6 +13,7 @@ import com.prosperincode.tarn.rules.Sim
 import com.prosperincode.tarn.sound.Note
 import com.prosperincode.tarn.sound.Senses
 import com.prosperincode.tarn.sound.Silence
+import com.prosperincode.tarn.sound.Touch
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -274,7 +275,7 @@ class AheadTest {
 
     private class Ticks : Senses by Silence {
         var n = 0
-        override fun buzz(ms: Int) { if (ms == 4) n++ }
+        override fun touch(touch: Touch) { if (touch == Touch.AIM) n++ }
         override fun play(note: Note, wait: Float) = Unit
     }
 

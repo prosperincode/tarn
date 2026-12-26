@@ -232,3 +232,12 @@ A trial script outside the project made 150 boards by the rules in the blueprint
 - **Not settled:** what Compose Multiplatform 1.13 itself says about `BackHandler` was not found. It works on Android 15 and 16.
 - **A row that is used again keeps what it remembers.** So each tile has a `key`, or it could show another board's picture until its own is there. This follows from how `remember` works; the fault itself was not filmed.
 - **How long a day takes to make:** every day from 1 January to 26 December 2026 was made and finished by its own answer, by script. The slowest took 0.73 s on this computer.
+
+## R22. Touch feedback again, and what a motor says about itself (task 015)
+
+- **Sources:** the three pages of R2, and the references of [`Vibrator`](https://developer.android.com/reference/android/os/Vibrator) and [`VibrationEffect`](https://developer.android.com/reference/android/os/VibrationEffect). Read 26 December 2026; their own dates are 26 October to 23 December 2026. Signatures checked in the SDK used here, 37.1.
+- **Still true:** 50 ms or more between two knocks, steps of 1.4 times or more, a composition with one missing primitive plays nothing at all. **New to us:** not more than three strengths of one primitive, because more cannot be told apart. `delay` counts from the end of the primitive before, not from its beginning.
+- **`areAllEffectsSupported` has three answers:** yes, no and "unknown", for phones that do not say. `createPredefined` has a pattern of Android's own to fall back on.
+- **Seen on the emulator (API 35):** its motor lists the click and the tick but no heavy click. Asked with a fallback, as `createPredefined` does, a heavy click is played ("finished"). Without one it is "ignored_unsupported". So a missing heavy click must not cost a phone its skips.
+- **An emulator cannot shake, but it writes down what it is asked for:** `adb shell dumpsys vibrator_manager`, under "Recent vibrations": each effect with its strengths, its time, and whether it was played, cut short by the next, or "ignored_for_settings". The image of API 26 has no motor at all.
+- **`VibrationEffect.Builder`** (Android 16 of late 2026) has fallbacks of its own. Not used: too few phones have it.

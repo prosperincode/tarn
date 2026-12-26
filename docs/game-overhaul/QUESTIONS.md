@@ -72,7 +72,16 @@ A cheap one and one with a 120 Hz screen would settle the open questions about s
 
 ## Q-10. Can you try the vibration by hand?
 
-Five minutes with the phone. Until then task 015 can be built but not completed. **Answer:**
+Five minutes with the phone. The touches are built (26 December 2026), and nobody has felt them.
+
+1. Connect the phone with USB debugging on. In PowerShell: `cd C:\rn\GAMES\Tarn\kmp; ./gradlew :androidApp:installDebug`
+2. Press Tarn's icon long and choose "Touches". The first line says what this phone can do. Try each button.
+3. Play a few boards. Then answer:
+   - **a.** Without looking, can you count the skips of a move of three places? Try it in play, not only with the button "Three places", which leaves out the pick-up and the aim. Do those two get counted as well? On board 3: the middle stone to the right, that pile to the left, then the pile of three to the right goes three places: two skips and the landing.
+   - **b.** Is anything tiring?
+   - **c.** Is anything missing?
+
+**Answer:**
 
 ## Q-11. A test with other people
 

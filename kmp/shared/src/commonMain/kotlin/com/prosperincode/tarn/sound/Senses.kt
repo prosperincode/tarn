@@ -38,13 +38,10 @@ interface Senses {
     /** Keeps [note] going under everything, until another takes over or null fades it out. */
     fun drone(note: Note?)
 
-    /** Vibrates for [ms] milliseconds. */
-    fun buzz(ms: Int)
+    /** Lets [touch] be felt. */
+    fun touch(touch: Touch)
 
-    /** Vibrates twice, with a pause between. */
-    fun buzz(on: Int, off: Int, again: Int)
-
-    /** The player's own choice. It does not change vibration. */
+    /** The player's own choice. It does not change what is felt. */
     fun sound(on: Boolean)
 }
 
@@ -52,7 +49,6 @@ interface Senses {
 object Silence : Senses {
     override fun play(note: Note, wait: Float) = Unit
     override fun drone(note: Note?) = Unit
-    override fun buzz(ms: Int) = Unit
-    override fun buzz(on: Int, off: Int, again: Int) = Unit
+    override fun touch(touch: Touch) = Unit
     override fun sound(on: Boolean) = Unit
 }

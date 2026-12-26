@@ -18,6 +18,7 @@ import com.prosperincode.tarn.sound.Note
 import com.prosperincode.tarn.sound.SOUND_FILES
 import com.prosperincode.tarn.sound.Senses
 import com.prosperincode.tarn.sound.Timbre
+import com.prosperincode.tarn.sound.Touch
 import com.prosperincode.tarn.sound.readWav
 
 /**
@@ -36,7 +37,7 @@ class Speaker(private val context: Context) : Senses {
 
     /** Whatever may take a moment is done here, one thing after another. */
     private val desk = Handler(thread.looper) { m ->
-        motor.buzz(m.what, m.arg1, m.arg2)
+        motor.play(Touch.entries[m.what], m.getWhen())
         true
     }
 
@@ -60,12 +61,8 @@ class Speaker(private val context: Context) : Senses {
         if (focus == Focus.OURS) mixer?.drone = bed
     }
 
-    override fun buzz(ms: Int) {
-        desk.sendEmptyMessage(ms)
-    }
-
-    override fun buzz(on: Int, off: Int, again: Int) {
-        desk.obtainMessage(on, off, again).sendToTarget()
+    override fun touch(touch: Touch) {
+        desk.sendEmptyMessage(touch.ordinal)
     }
 
     override fun sound(on: Boolean) {
