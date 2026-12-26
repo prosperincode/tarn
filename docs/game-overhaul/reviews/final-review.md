@@ -30,7 +30,7 @@
 - Both lights. Sound off, touch off. A call, headphones out, another app playing.
 - Closing, killing, turning, folding, new text size, new display size, in each phase.
 - TalkBack through one board. Text at twice the size at 320 dp.
-- No network. Everything works that worked before.
+- Without a network. Everything works but ads, their form and the payment.
 - What the free version offers, in every state of payment.
 
 ## Result

@@ -2,6 +2,19 @@
 
 Newest first. One entry for each session: date, task, what was done, checks with numbers, what was not done or not checked, changed files, next.
 
+## 26 December 2026, seventeenth session: 020, the design of the free version
+
+- **Did:** the owner first pasted the prompt with everything empty, and nothing was changed. Then they answered Q-05: "B+, rules yes, $4.99". Steps 1 and 2 of 020: the rules in `CLAUDE.md` changed, the design written into section 13 of the blueprint (what is free, when ads begin, every sentence, the states of the payment, what happens without a network), and the building split into 023 to 029.
+- **Found in Google's own pages (R26):** an ad between boards should come before the button "Next" and not after it, so it does in the design. A banner is advised against where people play, and may cost all ads in the app. Q-05 had not said that, so the owner is asked again. The old ads library only gets repairs now.
+- **Asked:** Q-14, five points. Nothing is built before the owner has read the design.
+- **No code changed,** nor any test, board or recorded file. No library, no permission.
+- **Checks:** before and after: web 15,020 pass, `:shared:jvmTest` 133 pass, 0 failed. The room for a banner was reckoned for 153 boards in eight windows, and by the reviewer again.
+- **Review:** a fresh reader, four Must, eight Should, all settled. In `reviews/phase-reviews.md`. The reader did not see the text after the changes.
+- **Not checked:** how any of it looks, because nothing is built. What the payment library answers without a network, how soon it sees a refund, and what it says in a country without payments (025). That a hint counts as an allowed reward, and that the consent form may wait until the tenth board, are our reading of Google's pages, not Google's words.
+- **Good to know:** `support.google.com` and `developers.google.com` can be read with `curl` and a browser's name. The web suites can run side by side, each with `run.js` and the others left out: 2 min 25 s instead of 5 min 31 s. The checks of `run.js` itself (2,768) are then counted once.
+- **Left on the machine:** nothing running, apart from Gradle's own daemon.
+- **Next:** the owner's answers: Q-14, and the listening list. Without one of them no task is READY.
+
 ## 26 December 2026, sixteenth session: Q-05, how the free version earns, looked at again
 
 - **Did:** the owner's prompt came with the listening list empty, so 015 and 016 were left alone and nothing was guessed. As the prompt asked for that case, the session went to Q-05. What comparable puzzle games do and earn is in R25, with how far each source can be trusted. Q-05 is written anew: four options, what each earns and costs, a table of the rules each would change, and what is asked of the owner.

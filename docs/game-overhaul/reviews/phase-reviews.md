@@ -586,3 +586,27 @@ After the tests were added to, seven faults were put in, the four the reviewer h
 | B+ earns 10 to 15% more than B; two meanings of "light"; D is no rival of B; prices are from the US App Store; the 15% needs enrolling; and four more | Could | Mended |
 
 **Not looked at by the reviewer:** the text after these changes, the tracker, the log and the next prompt, the original reports of Appodeal and PeopleFun, the App Store pages, the CodyCross film, the pages on billing versions, `app-ads.txt` and the consent form's setup.
+
+## 020, the design of the free version, 26 December 2026
+
+**By:** a fresh reviewer, read only, who compared the design with the owner's answer and with today's code, reckoned the banner table again for all 153 boards, and read the quoted pages of Google. No code was changed, so there was none to review.
+
+**Verdict:** four "must", eight "should", five "could". All settled the same day, by the author only.
+
+| Finding | Grade | Settled |
+|---|---|---|
+| 025 can only be finished with the Play Console, which comes with 021, which waits for 026 to 028, which wait for 025 | Must | `DEPENDENCIES.md`: 025 and 026 count as done when only the Play Console or AdMob is missing |
+| "This phone cannot pay" was taken for "not bought". It can also mean an expired card, and would have taken a purchase away | Must | Only a complete list of purchases changes anything |
+| An ad that was asked for could arrive late, over a board in play | Must | Whoever goes elsewhere no longer waits, and a late ad is never shown by itself |
+| The consent form could arrive late, over the next board | Must | Loaded apart from being shown. Not there in time, it waits for the next picture |
+| The state of the payment would travel in Android's backup | Should | A file of its own, left out of the backup |
+| Arrows were missing in the table of states | Should | Added: a purchase can be found pending or already owned |
+| The first finished board of each visit would hardly ever have an ad, and 120 seconds counted from the opening of the app too. The owner was not told | Should | One ad is loaded right after opening. The 120 seconds count only from the last ad, as Q-05 said |
+| Q-14 made the banner's risk look smaller than Google does | Should | Google's own sentence stands there now |
+| A bonus board that was earned could be lost while it is made | Should | Written down in the moment of the reward |
+| A second tap on the hint would cost a second hint for the same move | Should | One hint belongs to one position |
+| "Play without ads" could lead to a sheet without an offer | Should | Only shown when the offer is there |
+| Two pages still said "no network" | Should | Mended |
+| Five smaller ones: two sentences, the strip after a payment, hints before 026, and a trap in `Seeker` | Could | Mended |
+
+**Not looked at by the reviewer:** the text after these changes, the test suites, how anything looks, the test cards, what comes with the payment library, the next prompt and the log.

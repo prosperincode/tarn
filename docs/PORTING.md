@@ -117,7 +117,7 @@ Ticked for the Android app, 24 December 2026. See `EVIDENCE.md`.
 - [ ] Take out the trial sounds of task 016, or make those that were chosen part of the game.
 - [ ] The owner has tested it and is content.
 - [ ] Set `dev: false` in `app.js`.
-- [ ] Replace or remove the **AD** buttons. Today they give their reward for nothing. In the Android app both lights and the bonus boards are simply open, with no AD mark. The owner's plan (24 December 2026) is a free game supported by ads, with one payment that removes them. Two rules in `CLAUDE.md` need the owner's word before that is built: "no network calls", and what an ad may stand between or give.
+- [ ] Replace or remove the **AD** buttons. Today they give their reward for nothing. In the Android app both lights and the bonus boards are simply open, with no AD mark. The owner's plan (24 December 2026) is a free game supported by ads, with one payment that removes them. The owner chose how on 26 December 2026: `docs/game-overhaul/MASTER_BLUEPRINT.md`, section 13. It is built in tasks 023 to 029.
 - [ ] Give "Picture" a real share button (done in the Android app). Pressing and holding the picture is a browser feature and probably will not work inside an app. Capacitor's Share and Filesystem plugins do this.
 - [ ] Check the name, make a real icon, and swap in the original font files.
 - [x] Check the sheets with the phone's text size turned up.

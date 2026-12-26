@@ -300,3 +300,39 @@ Read 26 December 2026. **Read** means the page's text was read. **Extract** mean
 **Without a source, our own judgement:** that most players stop at a wall (C), and that more ad networks pay more.
 
 **Not found:** how many buy the removal of ads in puzzle games today; what a banner costs in players; any figures for a game with Tarn's rule. **Not known:** how long a person takes for one of Tarn's boards, which decides how many ads two minutes apart really are.
+
+## R26. Google's rules for ads and the payment, and what a banner takes from the board (task 020)
+
+Read 26 December 2026, the pages' own text. None shows a date.
+
+| Finding | Source |
+|---|---|
+| **Banners:** they should not stand next to buttons or "on a game play screen where users are continuously interacting with the app". That "can put your app or your account at risk if too many accidental clicks occur, and we recommend against such an implementation". The first page adds that some of what it discourages may not be against policy, and that not following it "may result in Google disabling ad serving to your app". An ad **over** content is against policy | [Guidance](https://support.google.com/admob/answer/6128877?hl=en), [discouraged](https://support.google.com/admob/answer/6275345?hl=en) |
+| What it recommends instead: a border that takes no touch between ad and app, at the top or the bottom, and a fixed room, so that nothing jumps when the ad comes | [Recommended](https://support.google.com/admob/answer/6275335?hl=en) |
+| **Full-screen ads:** "strongly recommended" before any "Continue" or "Next level" button; an ad after "Next" "can be surprising". Where people tap a lot, a pause after the level. Load it beforehand | [Recommended](https://support.google.com/admob/answer/6201350?hl=en) |
+| Not on opening or leaving the app, at most one for every two actions, never two in a row | [Disallowed](https://support.google.com/admob/answer/6201362?hl=en) |
+| Google Play calls an ad unexpected when somebody "clicked on a button expecting to start their user journey". The end of a level, and after the score screen, are allowed. Ads asked for are outside this rule | [Explained](https://support.google.com/googleplay/android-developer/answer/12271244?hl=en) |
+| **Ads with a reward:** say before each one what must be done and what it gives. No words that push towards one choice. Something usable only in the app is allowed. A hint is not named; that it is allowed is our reading | [Policy](https://support.google.com/admob/answer/7313578?hl=en) |
+| **Consent:** ask at every start of the app whether a form is due, and ask for no ad before `canRequestAds()`. A way back to the choices where Google requires it. The page does not say how late the first form may come, so "at the tenth board" is our reading too | [UMP](https://developers.google.com/admob/android/privacy) |
+| **The old ads library is in maintenance.** The new one, GMA Next-Gen, is at 1.7.0, from Android 7 (API 24) on | [Next-Gen](https://developers.google.com/admob/android/next-gen/quick-start) |
+| An app that says it is silent gets fewer video ads | [Settings](https://developers.google.com/admob/android/next-gen/global-settings) |
+| Large banners are 50 to 150 dp high, at most a fifth of the screen. The lowest height of the ordinary kind was not found | [Banner](https://developers.google.com/admob/android/banner/anchored-adaptive) |
+| **Payment:** open only what is `PURCHASED`; confirm within three days or it is given back; ask again whenever the app comes back. An app without a server may confirm by itself | [Integrate](https://developer.android.com/google/play/billing/integrate), [life of a purchase](https://developer.android.com/google/play/billing/lifecycle/one-time) |
+| Test cards: approved, refused, slow and approved, slow and refused. In tests an unconfirmed purchase goes back after three minutes. To buy again, refund and revoke in the Play Console | [Test](https://developer.android.com/google/play/billing/test/one-time). Read by a helper |
+| Billing 9.2.1 asks for `com.android.vending.BILLING` only, and for API 23 | The manifest inside the library's own file, from Google's Maven store. Not looked at: what it brings with it |
+| A privacy policy must stand in the store entry **and in the app** | [User data](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en) |
+
+**Not found:** what the payment library answers without a network, and how soon it sees a refund. 025 tries both.
+
+**What a strip at the bottom takes from the board.** The sums of `Layout.kt` for all 153 stored boards, with the strip (the ad and 16 dp above it) taken off the window. Width of a place on the smallest board, in dp, and the most a board shrinks:
+
+| Window, phone's own strip | No banner | Ad 60 high | Ad 90 high |
+|---|---|---|---|
+| 320 x 568, 0 | 56.9 | 46.0, 19%; 45 boards under 48 | 40.4, 29% |
+| 360 x 640, 48 | 59.8 | 50.5, 15% | 44.9, 25%; 45 boards under 48 |
+| 360 x 740, 24 | 64.1 | 64.1, 12% | 61.2, 17% |
+| 360 x 800, 24 | 64.1 | 64.1, 11% | 64.1, 15% |
+| 412 x 915, 24 | 73.3 | 73.3, 9% | 73.3, 13% |
+| 800 x 1280, 24 | 92.5 | 92.5, 0% | 92.5, 0% |
+
+These are sums, not pictures. How it looks has been seen by nobody.

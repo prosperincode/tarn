@@ -8,7 +8,7 @@
 | Q-02 | BLOCKING | 010, 011 | **Answered 25 December 2026: A, 50 boards** |
 | Q-03 | | 012 | **Answered 25 December 2026: A, five shores** |
 | Q-04 | BLOCKING | 016, after its first part (and 022) | Open |
-| Q-05 | BLOCKING | 020 | Open. Rewritten with research, 26 December 2026 |
+| Q-05 | BLOCKING | 020 | **Answered 26 December 2026: B+, all rule changes, $4.99** |
 | Q-06 | NON_BLOCKING | 001 | Open. The default, A, is built. B would now be a small change |
 | Q-07 | NON_BLOCKING | 003, 008 | Open, default in use |
 | Q-08 | BLOCKING | 021 | Open |
@@ -17,6 +17,7 @@
 | Q-11 | | 009 | **Answered 25 December 2026: no, never** |
 | Q-12 | | 009 | Fell away with Q-11 |
 | Q-13 | NON_BLOCKING | 021 | Open, default in use |
+| Q-14 | BLOCKING | Completing 020, and 023 to 029 | Open |
 
 ## Q-01. May the light tell the player that a board is lost?
 
@@ -115,7 +116,9 @@ Nobody can say. The few small games that gave numbers are hard to compare: $0.88
 2. **Is there a rule in the table that must not change?**
 3. **The price.** Yours to choose. In the US App Store others ask $1.99 (Infinity Loop), $4.99 (Flow Free, with all its packs), $9.99 and more (Arrows) and $14.99 (Sudoku.com). If you want a number from me: $4.99. After Google's share that is $4.24, about twice the $2.10 of ad money that an average puzzle player on Android in the US brings.
 
-A short answer is enough, such as "B+, rules yes, 4.99". **Answer:**
+A short answer is enough, such as "B+, rules yes, 4.99". **Answer (26 December 2026):** B+. In the owner's words: "B+, rules yes, $4.99". So every rule in the table may change as it says. The design is in the blueprint, section 13, and waits for the owner's reading: Q-14.
+
+Two things in the text above were put differently in the design, because of what Google writes (R26): the ad comes *before* the buttons of the finished picture, not after a tap on "Next", and Google advises against a banner on a screen where people play. Both are in Q-14.
 
 ## Q-06. Should a finished board wait on its picture when the app is opened again?
 
@@ -129,7 +132,9 @@ A short answer is enough, such as "B+, rules yes, 4.99". **Answer:**
 
 Name, application ID (it can never change after the first upload), icon, signing key, and the kind of Play account. A personal account opened after 13 November 2023 needs at least 12 testers for 14 days without a break.
 
-Added 26 December 2026: if the app sells anything, Google shows your full legal address on Google Play, taken from your payments profile. From 1 March 2027 it also shows a phone number and address for every personal account that counts as a trader, which includes earning from ads regularly. Every account must say by 1 February 2027 whether it is a trader. So decide which address and number that should be before you open the account. **Answer:**
+Added 26 December 2026: if the app sells anything, Google shows your full legal address on Google Play, taken from your payments profile. From 1 March 2027 it also shows a phone number and address for every personal account that counts as a trader, which includes earning from ads regularly. Every account must say by 1 February 2027 whether it is a trader. So decide which address and number that should be before you open the account.
+
+Added with the answer to Q-05: the free version also needs, from you, an **AdMob account** (Google checks it, up to two weeks in rare cases), a **website** with the privacy policy and the file `app-ads.txt`, and the **ages** Tarn is for. I recommend 13 and older: for younger children Google has stricter rules for ads. Task 029 prepares the texts. **Answer:**
 
 ## Q-09. Which other Android phones could you borrow?
 
@@ -159,3 +164,17 @@ Fell away with Q-11.
 ## Q-13. May Tarn turn sideways on a tablet?
 
 **Default: A. No.** It stays an upright game everywhere. On a tablet held sideways Android then shows it upright in the middle, with black at both sides, and the player can choose "Full screen" in Android's settings. B: on tablets and open folding phones it turns with the screen, and the lake fills it at once. It is built and tested for that; only the lock would have to go on large screens, a few lines. Phones stay upright either way. **Answer:**
+
+## Q-14. Is the design of the free version right?
+
+It is one page: [section 13 of the blueprint](MASTER_BLUEPRINT.md#13-the-free-version), with every sentence the player reads. Nothing is built. Five points in it go further than Q-05 or differ from it, so look at these first. **"Yes to all" is enough,** or name what you want changed, a sentence included.
+
+| # | Point | I recommend | If you say no |
+|---|---|---|---|
+| 1 | **The banner has a risk that Q-05 did not name.** Google writes that a banner should not stand "on a game play screen where users are continuously interacting", and that it can put the app or the account at risk "if too many accidental clicks occur". It adds that not following this "may result in Google disabling ad serving to your app". It is advice, not a ban, and the two games closest to Tarn do it. But that would end **all** ad income, and the banner is only 9 to 13% of it | **Keep it, built last and kept apart:** a strip of its own under the lake, 32 dp from undo, not on the smallest phones, and with one line in the code to take it out. If Google warns, it goes the same day. That Google warns first is not certain | Plain B, about 10 to 15% less ad money |
+| 2 | **When the ad between boards comes.** Q-05 said "when the picture is left". Google strongly recommends *before* the button "Next", because an ad after a tap surprises | After the whole sunrise the end line stands alone for two and a half seconds, with "An ad comes next". Then the ad, then the picture again with its buttons | After the tap on "Next". Google calls that surprising |
+| 3 | **"Play without ads" on the finished picture,** a small line under the buttons, only right after an ad. So far offers stand on the sheet only | Yes. That is the moment when somebody wants it. How much it brings I could not find | The payment is only on the sheet |
+| 4 | **The first three hints are free,** then each costs an ad | Yes, so that a player knows what the ad is for. Our own judgement, without a source | Every hint costs an ad from the first |
+| 5 | **"Next" after a bonus board** goes to the path, not to another bonus board, unless the player has paid. Otherwise one ad would open them all | Yes | Bonus boards are in fact free after the first |
+
+**Answer:**

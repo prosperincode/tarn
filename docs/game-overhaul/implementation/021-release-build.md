@@ -16,7 +16,7 @@ Blueprint section 12 and 14. D-019, D-020. `PORTING.md`, "Before you ship". Rese
 
 ## 4. Depends on
 
-All tasks from 001 to 020, and 022, COMPLETE or closed. If the owner wants to upload earlier with a smaller game, that is a change to `DECISIONS.md`, and this line changes with it. Q-08 answered. The owner has tested the app on their own phone and is content.
+All tasks from 001 to 020, and 022 to 029, COMPLETE or closed. **One exception:** 025, 026 and 029 can only be finished with an app in the Play Console and an AdMob account. If nothing but that is missing they may be IMPLEMENTED here. Then the owner uploads the first signed build for themselves alone, on the internal track, tries the payment there, and the three are finished before anything goes further. If the owner wants to upload earlier with a smaller game, that is a change to `DECISIONS.md`, and this line changes with it. Q-08 answered. The owner has tested the app on their own phone and is content.
 
 ## 5. Code (check before relying on it)
 

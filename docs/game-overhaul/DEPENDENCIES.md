@@ -1,6 +1,6 @@
 # What waits for what
 
-**A task may start only when every task in its row is COMPLETE** (or closed as not wanted, see `README.md`) **and every answer it needs before starting is given.** The number of a task says nothing about when it may start.
+**A task may start only when every task in its row is COMPLETE** (or closed as not wanted, see `README.md`) **and every answer it needs before starting is given.** One exception: 025 and 026 count as done for 026, 027, 028, 029 and 019 when they are IMPLEMENTED and nothing is missing but the Play Console or AdMob. The number of a task says nothing about when it may start.
 
 | Task | Waits for tasks | Needs before starting | Needs in the middle or to complete |
 |---|---|---|---|
@@ -22,10 +22,17 @@
 | 016 Sound by ear | 004 | | Q-04. Part one need not wait for Q-10 |
 | 017 Play without seeing | 001, 005, 006 | | |
 | 018 Wide screens | 001 | | |
-| 019 Speed, heat, battery | 005, 011, 012, 015, 018 | A real phone | Q-09, optional |
-| 020 Free version | 013 | Q-05 | |
-| 021 Release build | 001 to 020, 022 | Q-08, and the owner has tested the app | |
+| 019 Speed, heat, battery | 005, 011, 012, 015, 018, 028 | A real phone | Q-09, optional |
+| 020 Free version, the design | 013 | Q-05 | Q-14 |
+| 021 Release build | 001 to 020, 022 to 029. 025, 026 and 029 may lack what needs the Play Console or AdMob | Q-08, and the owner has tested the app | |
 | 022 Shore chords | 012, 016 | | |
+| 023 Offers and payment states | 020 | | |
+| 024 One good move | 023 | | |
+| 025 Payment | 023 | | Q-08, the product in the Play Console |
+| 026 Ads asked for | 024, 025 | | Q-08, the AdMob account |
+| 027 Ads between boards | 026 | | |
+| 028 Banner | 027 | | |
+| 029 Papers | 026 | | Q-08, website and ages |
 | Final review | 021 | | |
 
 ## The shape
@@ -47,7 +54,8 @@ graph LR
   006 --> 017
   001 --> 018 --> 019
   019 --> 021
-  020 --> 021
+  020 --> 023 --> 024 --> 026 --> 027 --> 028 --> 019
+  023 --> 025 --> 026 --> 029 --> 021
   022 --> 021
   014 --> 021
   017 --> 021
@@ -56,7 +64,7 @@ graph LR
 
 Lines that follow from others are left out of the picture. The table is complete, and it counts.
 
-**The longest way:** 002, 003, 007, 008, 010, 011, 012, 019, 021, final review. What it waits for besides code is the owner: their answers, and their own test of the app before 021.
+**The longest way that is left:** 020, 023, 024 or 025, 026, 027, 028, 019, 021, final review. What it waits for besides code is the owner: their answers, and their own test of the app before 021.
 
 ## Tasks that touch the same files
 
@@ -70,6 +78,7 @@ One task at a time, always, because everything is done on one branch. If a task 
 | `LakePen.kt`, `LakePainter.kt` | 006, 012, 014, 018 |
 | `TarnApp.kt` | 001, 004, 005, 013, 017, 018 |
 | `Score.kt`, `Mixer.kt`, `Motor.kt` | 004, 015, 016, 022 |
+| `Offers.kt`, `Sheet.kt`, `TarnApp.kt`, manifest | 023 to 028 |
 
 ## What can go on while the owner is away
 

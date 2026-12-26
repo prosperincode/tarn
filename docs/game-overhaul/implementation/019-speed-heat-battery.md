@@ -16,7 +16,7 @@ Blueprint section 11. `mobile-performance.md`, proposals 1 to 4.
 
 ## 4. Depends on
 
-005, 011, 012, 015 and 018 COMPLETE (012 may be closed as not wanted). A phone from the owner. Q-09 is optional.
+005, 011, 012, 015, 018 and 028 COMPLETE (012 and 028 may be closed as not wanted). The banner is drawn beside the lake during play, so measure with and without it. A phone from the owner. Q-09 is optional.
 
 ## 5. Code (check before relying on it)
 

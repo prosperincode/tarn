@@ -4,11 +4,13 @@
 
 | Priority | Size | Status when planned | Lead | With |
 |---|---|---|---|---|
-| P2 | L, to be split when Q-05 is answered | BLOCKED (Q-05) | Owner, then architect | UI, QA |
+| P2 | L, split on 26 December 2026: this file is the design only | BLOCKED (Q-05) | Owner, then architect | UI, QA |
+
+**Q-05 was answered on 26 December 2026: B+, rules yes, $4.99.** Steps 1 and 2 are done: the design is in the blueprint, section 13, and the building is 023 to 029. What is left here is the owner's reading (Q-14). Steps 3 to 5 and sections 5, 7 and 12 live on in the new tasks; where this file differs from them, they count.
 
 ## 2. Objective
 
-Whatever the owner decides about ads and payment is built, keeps the calm, and never sells a hint, a move or a way past a board.
+Whatever the owner decides about ads and payment is built, keeps the calm as far as the choice allows, and never sells a way past a board.
 
 ## 3. Design to follow
 
@@ -29,7 +31,7 @@ Q-05 was written anew on 26 December 2026 with the research in R25. **If the own
 1. With the answers in hand, write the design into the blueprint through change control: what is free, what is offered, where, in which words, and what happens without a network.
 2. Split this task into smaller ones and add them to the tracker: payment; ads and consent, if any; the paper work (privacy policy text, Data safety answers).
 3. What holds for every answer:
-   - an offer stands only in the sheet or on the finished picture, never during play, and can always be left alone;
+   - an offer stands only in the sheet or on the finished picture, and for a hint at the board, and can always be left alone. No ad comes by itself over a board;
    - the whole path, undo, saving and the album work without a network and without paying;
    - what was bought is kept on the phone and can be restored;
    - a failed or slow connection never holds up the game;
@@ -51,11 +53,11 @@ Google Play Billing, current version and rules; consent rules for ads if chosen;
 
 ## 10. Questions
 
-Q-05.
+Q-05, answered. Q-14.
 
 ## 11. Accepted when
 
-Written with the design in step 1. At the least: the points in step 3 are tested, in flight mode as well; and the owner has read every offer and said yes.
+The owner has read section 13 of the blueprint, with every sentence in it, and said yes (Q-14). What they want changed is changed there and in 023 to 029. The points in step 3 are tested in those tasks.
 
 ## 12. Checks
 

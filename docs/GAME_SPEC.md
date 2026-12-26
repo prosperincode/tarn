@@ -129,7 +129,7 @@ The daily uses the phone's own date. The sheet says "The same board for everyone
 
 In the app, a board that is not there yet is made while the sheet stays: its tile is a little dimmed and a second tap on any tile changes nothing. "Next" waits in the same way. Going elsewhere ends the wait. Today's board, the next endless and the next bonus board are made as soon as the sheet opens, and the board after this one as soon as the finished picture stands. On the web the next board is made in the same moment, 4 ms a frame, and a board that was asked for from the sheet 12 ms a frame, while its tile waits in the same way.
 
-Buttons marked **AD** are placeholders and give the reward at once.
+Buttons marked **AD** are placeholders and give the reward at once. How the free version will earn is decided but not built: `docs/game-overhaul/MASTER_BLUEPRINT.md`, section 13. Until then this page says what is there.
 
 ## The picture
 

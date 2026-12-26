@@ -16,7 +16,7 @@ The game is to be made better in many sessions, each beginning with no memory of
 | `LISTENING_LIST.md` | One page for the owner's ears and hands, for Q-04 and Q-10 |
 | `DEPENDENCIES.md` | What waits for what |
 | `PROJECT_BASELINE.md` | The game before the overhaul, with findings F1 to F14 |
-| `RESEARCH_LOG.md` | What was looked up or measured, R1 to R25 |
+| `RESEARCH_LOG.md` | What was looked up or measured, R1 to R26 |
 | `specialist-reports/` | Thirteen points of view. Where they differ from the blueprint, the blueprint wins |
 | `reviews/` | How work is reviewed, and what was found |
 
@@ -40,7 +40,7 @@ If two places disagree, in this order: the owner's words, git, `CLAUDE.md`, `TRA
 - Do the steps in order. If a step turns out wrong, use "Change control" in `DECISIONS.md`.
 - A question only the owner can answer: write it in `QUESTIONS.md`, go on with what does not depend on it, or set the task to BLOCKED. Do not guess, and do not ask again what is answered there.
 - Look things up when the task says so. Write the source, the version and the date in `RESEARCH_LOG.md`.
-- The rules of `CLAUDE.md` hold throughout: calm, no network, drag and tap, less motion, generated files made by their tools, both languages kept alike.
+- The rules of `CLAUDE.md` hold throughout: calm, no network in the game itself, drag and tap, less motion, generated files made by their tools, both languages kept alike.
 - Write down where you are after every finished step, so that a session cut short loses little.
 - Test data that is made again by the code under test can hide a mistake. Say beforehand which numbers should change, then look at the difference.
 

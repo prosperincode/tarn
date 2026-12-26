@@ -5,10 +5,10 @@
 | | |
 |---|---|
 | **Overall status** | IMPLEMENTING |
-| **Last changed** | 26 December 2026, end of the sixteenth session |
+| **Last changed** | 26 December 2026, end of the seventeenth session |
 | **Built so far** | 001, in commit `7df1b63`. 002, in commit `888b5cb`. 004, in commit `fbf0aff`. 005, in commit `98bb78e`. 006, in commit `255c8a6`. 003, in commit `e49810d`. 007, in commit `94833c6`. 008, in commit `7ff739d`. The play log mended, 009 closed, 010 and 011: in the commit "Complete the path with fifty boards". The trial of 012: in commit `f5d55a1`. 012: in commit `7b706c6`. 018: in commit `39b1fda`. 013: in commit `85f98cf`. 014: in commit `9bbd9a8`. 015, not yet felt: in commit `bc7fe55`. 017: in commit `98dc5cf`. 016, part one: in commit `7b1690d` |
-| **Next task** | **None is READY: everything that is left waits for the owner.** With the answers to `LISTENING_LIST.md`: complete 015, then 016 part two, then 022. With the answer to Q-05: 020, which does not wait for the other two |
-| **Waiting for the owner** | **One sitting of about 35 minutes with [LISTENING_LIST.md](LISTENING_LIST.md) answers Q-04 (sound) and Q-10 (touch).** It frees 015, 016 and 022, and with them 019, which also needs a phone. **Q-05, how the free version earns, frees 020: one line is enough.** It was written anew with research on 26 December 2026. Q-08 frees 021. Q-13 can be answered at any time. See `QUESTIONS.md` |
+| **Next task** | **None is READY: everything that is left waits for the owner.** With the answer to Q-14: 020 is COMPLETE and 023 begins. With the answers to `LISTENING_LIST.md`: complete 015, then 016 part two, then 022 |
+| **Waiting for the owner** | **Q-14: read the design of the free version,** [section 13 of the blueprint](MASTER_BLUEPRINT.md#13-the-free-version), about ten minutes. "Yes to all" is enough. It frees 023 to 029. **One sitting of about 35 minutes with [LISTENING_LIST.md](LISTENING_LIST.md) answers Q-04 (sound) and Q-10 (touch).** It frees 015, 016 and 022. Q-08 frees 021 and the ends of 025, 026 and 029. Q-13 can be answered at any time. See `QUESTIONS.md` |
 
 ## Tasks
 
@@ -32,12 +32,19 @@
 | [016](implementation/016-sound-by-ear.md) | Sound by ear | 004 | BLOCKED | session of 26 December 2026, fifteenth | 4, the end of part one. **Never heard** | Web 15,020, Kotlin 133; what Android was sent, read on an emulator (API 35); loudness of every sound in EVIDENCE | Part one: a fresh reviewer, one "must" (a row of the list), three "should", all mended | Q-04 | The owner listens (`LISTENING_LIST.md`). Then part two |
 | [017](implementation/017-play-without-seeing.md) | Play without seeing | 001, 005, 006 | COMPLETE | session of 26 December 2026, fourteenth | All 9 | Web 15,020, Kotlin 125; boards 1 to 3 finished with TalkBack 15 on an emulator (API 35) by its own gestures; late frames with TalkBack off as before | A fresh reviewer: one "must" (a sentence in `GAME_SPEC.md`), three "should", all mended | | None. **Nobody has heard the voice** |
 | [018](implementation/018-wide-screens.md) | Wide screens | 001 | COMPLETE | session of 26 December 2026, tenth | All 9 | Web 13,805, Kotlin 87; browser; tablet emulator (API 36) and phone emulator (API 35); end line on all 50 boards | VERIFIED: a fresh reviewer found no "must" and five "should", four mended, one left with its reason | | None. Q-13 may change the lock |
-| [019](implementation/019-speed-heat-battery.md) | Speed, heat, battery | 005, 011, 012, 015, 018 | NOT_STARTED | none | none | none | none | | Wait; needs a phone |
-| [020](implementation/020-free-version.md) | Free version | 013 | BLOCKED | none | none | none | none | Q-05 | Owner answers Q-05, written anew with research (R25) |
-| [021](implementation/021-release-build.md) | Release build | 001 to 020, 022 | BLOCKED | none | none | none | none | Q-08 | Owner answers Q-08 and has tested the app |
+| [019](implementation/019-speed-heat-battery.md) | Speed, heat, battery | 005, 011, 012, 015, 018, 028 | NOT_STARTED | none | none | none | none | | Wait; needs a phone |
+| [020](implementation/020-free-version.md) | Free version, the design | 013 | BLOCKED | session of 26 December 2026, seventeenth | 2 of 2: rules changed, design in the blueprint, split into 023 to 029 | Web 15,020, Kotlin 133; no code changed; room for a banner reckoned for 153 boards (R26) | The design: a fresh reviewer, four "must", eight "should", all mended | Q-14 | The owner reads section 13 of the blueprint. Then COMPLETE, and 023 READY |
+| [021](implementation/021-release-build.md) | Release build | 001 to 020, 022 to 029 | BLOCKED | none | none | none | none | Q-08 | Owner answers Q-08 and has tested the app |
 | [022](implementation/022-shore-chords.md) | Shore chords | 012, 016 | NOT_STARTED | none | none | none | none | | Wait for 016 |
+| [023](implementation/023-offers-and-payment-states.md) | Offers and payment states | 020 | BLOCKED | none | none | none | none | Q-14 | Owner reads the design. Then the first to build |
+| [024](implementation/024-one-good-move.md) | One good move | 023 | BLOCKED | none | none | none | none | Q-14 | Wait for 023 |
+| [025](implementation/025-payment.md) | Payment | 023 | BLOCKED | none | none | none | none | Q-14; Q-08 to complete | Wait for 023 |
+| [026](implementation/026-ads-asked-for.md) | Ads asked for, and consent | 024, 025 | BLOCKED | none | none | none | none | Q-14; Q-08 to complete | Wait for 024 and 025 |
+| [027](implementation/027-ads-between-boards.md) | Ads between boards | 026 | BLOCKED | none | none | none | none | Q-14 | Wait for 026 |
+| [028](implementation/028-banner.md) | Banner | 027 | BLOCKED | none | none | none | none | Q-14, point 1 | Wait for 027 |
+| [029](implementation/029-papers.md) | Papers for ads and payment | 026 | BLOCKED | none | none | none | none | Q-14; Q-08 to complete | Wait for 026 |
 
-**Suggested order** once the answers are there: 015 (strengths in `Touch.kt`), 016 part two, 022, 019, 020. Then the owner tests the whole app, and 021 makes it ready for the Play Store.
+**Suggested order** once the answers are there: 015 (strengths in `Touch.kt`), 023, 024, 025, 026, 027, 028, 029; 016 part two and 022 whenever the listening is done; then 019. Then the owner tests the whole app, and 021 makes it ready for the Play Store.
 
 ## What each status means
 
@@ -116,6 +123,7 @@
 | 2026-12-26 | 017 | READY to COMPLETE | In the app, while a screen reader is on, every pile is an item that says its height, its place and what is special about it, with its legal moves as actions. A pile keeps its item when it moves, so the reader stays with it. Without a listening service nothing is there and nothing changed. Boards 1 to 3 were finished on an emulator by a script that knew only what TalkBack said. Not checked: the voice as it sounds, any real phone, other versions of TalkBack and Android, other screen readers, the iPhone part (not compiled) |
 | 2026-12-26 | 016 | READY to BLOCKED | Part one. A page to listen by, `LISTENING_LIST.md`, for Q-04 and Q-10 together. Three trial sounds with a switch each, all off, on a page "Sounds" in debug builds: water, and the octave above the drone and above the refused tone. Without them the mixer gives the same samples as before, and the release has nothing of them. Every sound was measured: on a speaker that plays nothing below 200 Hz the drone and the refused tone nearly go, and a landing of 12 stones falls 10 dB behind a small one. **Never heard by anybody.** Also not checked: any real phone or speaker, a call that comes in (the emulator could not settle it), headphones pulled out |
 | 2026-12-26 | 020 | Still BLOCKED | No code changed. The owner's prompt came with the listening list empty, so 015 and 016 are as they were. As the prompt asked, Q-05 was looked at again: what comparable games do and earn (R25), four options and a new recommendation, B+: ads between boards and a banner after ten quiet boards, a hint for an ad, one payment that removes all ads. It would change several rules, listed in Q-05, which stand until the owner says yes. Q-08 now says what Google shows of a developer who sells something. Not checked: most figures are estimates or come from companies that sell ads |
+| 2026-12-26 | 020 | BLOCKED to IN_PROGRESS to BLOCKED | The owner answered Q-05: "B+, rules yes, $4.99". Steps 1 and 2 are done. The rules in `CLAUDE.md` are changed, the design stands in section 13 of the blueprint with every sentence and the states of the payment, and the building is split into 023 to 029, all BLOCKED on Q-14. Google's own pages changed two things: the ad comes before the buttons of the finished picture, and the banner has a risk that Q-05 did not name (R26). No code, library or permission. Not checked: how anything of it looks, because nothing is built |
 
 ## The first shore, played
 
@@ -223,4 +231,4 @@ By the same AI, in the same way. Nobody has felt them yet.
 | A voice and the sound of the game | With TalkBack the game's sounds and the voice come at the same time. Whether they get in each other's way has been heard by nobody | The owner, if they ever try TalkBack. 016 may ask |
 | A lost board opened again, on a slow phone | If the answer comes more than half a second after the board, the board's line is said twice, the second time with "This cannot be finished from here" | Nobody yet |
 | Q-05, how the free version earns | Its recommendation was older than the owner's rule that revenue comes first | Done in the sixteenth session: R25, and Q-05 written anew |
-| How long a person takes for a board | Nobody knows. With ads at most every two minutes it decides how many there are. The web game's play log keeps the time of every sitting played there | 020, if the owner chooses ads between boards |
+| How long a person takes for a board | Nobody knows. With ads at most every two minutes it decides how many there are. The web game's play log keeps the time of every sitting played there | 027, and the owner when playing |

@@ -6,14 +6,14 @@ Read `docs/GAME_SPEC.md` before touching rules, `docs/LOOK_MOTION_SOUND.md` befo
 
 ## Rules that always hold
 
-- Calm: no clocks, lives, streaks, lost progress or punishment. Nothing flashes or shakes.
+- Calm: no clocks, lives, streaks, lost progress or punishment. Nothing in the game flashes or shakes. What an ad shows is not ours to promise.
 - Undo is free and endless. Every move is saved.
 - One thumb, portrait. Drag and tap must both work.
 - Colour is never the only difference between two things.
 - Reduced motion is respected.
 - Rules stay separate from drawing. `rules.js` must run with no screen.
-- No network calls. Fonts are bundled.
-- Ads, if any, are optional and sit between boards. They may give a palette or a bonus board, never a hint, a move or a way past a board.
+- The game itself needs no network, and the web game makes no network calls. In the Android app only the ads, their consent form and the payment may use it, and without it everything but those works. Fonts are bundled.
+- Ads (the owner's choice of 26 December 2026, designed in section 13 of `docs/game-overhaul/MASTER_BLUEPRINT.md`, not built yet): none by itself before ten boards are finished. After that a full-screen ad may come between two boards, never over one, and a banner may stand under the board. For an ad the player asks for, there may be a light, a bonus board or one good move, never a way past a board. One payment removes them all. The path, undo, saving and the album are never sold.
 - Do not choose the final name, theme, price or launch order. Those are the owner's.
 
 ## How to work
@@ -37,7 +37,7 @@ Read `docs/GAME_SPEC.md` before touching rules, `docs/LOOK_MOTION_SOUND.md` befo
 - `restedOn()` in `kit.js` and `rested` in `Session.kt` say which places are marked because the cairn has rested there. They are taken once, when a board opens. A cairn can only rest where a pile stood at the start, so a mark in the middle of its place would never be seen. If `BED` or `pen.bed` in `view.js` changes, change `Layout.kt`, `LakePainter.kt` and `BoardPicture.kt` too.
 - `album.js` and `Album.kt` (with `Days.kt`) say which boards the sheet, a month and a list show, and what a screen reader hears of each. If one changes, change the other. Every finished board must be found somewhere, no day after today may be, and nothing may count or mark what is missing. `Sheet.kt` and `shell.js` only draw it and have no test: look at them on an emulator and in a browser. `node tools/fill_album.js` writes a save with 200 finished boards for both, in `tools/sheets/`.
 - `Reading.kt` puts the board into words for a screen reader, `BoardItems.kt` gives each pile an unseen place on the lake, and `Stage.act` plays an action through `send`, as a tap does. The words say what is, never what to do. Compose cannot move a reader's focus, so an item belongs to its pile for as long as that stands: keep `key(item.id)` with nothing between it and the loop, and keep the line's place from the start of a board to its end. The items are there only while `listening()` says so. A new sentence needs its test in `ReadingTest`; what TalkBack makes of it can only be heard on an emulator with TalkBack (R23 in `docs/game-overhaul/RESEARCH_LOG.md` says how).
-- Anything the free version offers goes in the "Something extra" section of the sheet.
+- Anything the free version offers goes in the "Something extra" section of the sheet. Two things stand elsewhere: the button for a hint at the board, and the second light under "Light".
 - In the app, `Score.kt` decides what is heard and felt, `Mixer.kt` adds it together, and `Speaker.kt` plays it. Nothing may load, be created or wait during play.
 - The trial sounds of task 016 are not part of the game. `Trial.kt`, `TrialApp.kt`, `SoundPage.kt` and `assets/trial` are in `androidApp/src/debug` and must stay out of the release; `node tools/make_trials.js` makes the files. The mixer knows them only as a `Layer`, which the game does not have. `TrialTest` in `shared` reads `Trial.kt` from there, holds the game without them to be the same sample for sample, and prints how loud everything is.
 - What is felt in the app has a name. `Touch.kt` says how each touch is made in three ways, which way a phone gets, and which of two close together is felt, so its order (the weakest first) matters. `Motor.kt` only carries it out. The web game keeps its milliseconds. A long press on Tarn's icon in a debug build opens `TouchPage.kt`, which plays each one; it is in `src/debug` and must stay out of the release. An emulator cannot shake, but `adb shell dumpsys vibrator_manager` lists what was asked for.
